@@ -8,12 +8,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletReplaceParams;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.client.api.helper.TextHelper;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -62,6 +64,20 @@ public class EnchantmentHelper extends BaseHelper<Holder<Enchantment>> {
     public EnchantmentHelper(Holder<Enchantment> base, int level) {
         super(base);
         this.level = level;
+    }
+
+    /**
+     * Wraps a list of enchantment holders and their levels.
+     * @param enchantments the item's enchantments
+     * @return a list of enchantment helpers
+     * @since 2.3.0
+    */
+    static List<EnchantmentHelper> wrapEnchantments(ItemEnchantments enchantments) {
+        List<EnchantmentHelper> helpers = new ArrayList<>();
+        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+            helpers.add(new EnchantmentHelper(enchantment, enchantments.getLevel(enchantment)));
+        }
+        return helpers;
     }
 
     /** Resolves an enchantment identifier through the current connection's enchantment registry.

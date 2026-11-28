@@ -2,7 +2,6 @@ package com.jsmacrosce.jsmacros.client.api.helper.inventory;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -151,12 +150,7 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
      * @since 1.8.4
      */
     public List<EnchantmentHelper> getEnchantments() {
-        List<EnchantmentHelper> enchantments = new ArrayList<>();
-        ItemEnchantments lv = base.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        for (Holder<Enchantment> enchantment : lv.keySet()) {
-            enchantments.add(new EnchantmentHelper(enchantment, lv.getLevel(enchantment)));
-        }
-        return enchantments;
+        return EnchantmentHelper.wrapEnchantments(base.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
     }
 
     /**

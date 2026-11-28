@@ -15,11 +15,24 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.component.UseCooldown;
+import net.minecraft.world.item.component.UseRemainder;
+import net.minecraft.world.item.component.WritableBookContent;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import org.jetbrains.annotations.Nullable;
@@ -186,6 +199,158 @@ public final class ItemStackComponentsHelper {
     public PotionContentsHelper getPotionContents() {
         PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
         return contents == null ? null : new PotionContentsHelper(contents);
+    }
+
+    /**
+     * Reads the nutrition of this stack, including any changes to the item's defaults.
+     *
+     * @return the food properties, or {@code null} if the component is absent
+     */
+    @Nullable
+    public FoodComponentHelper getFood() {
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        return food == null ? null : new FoodComponentHelper(food);
+    }
+
+    /**
+     * Reads how this stack is consumed, including its use duration, animation, and configured effects.
+     *
+     * @return the consumable component, or {@code null} if it is absent
+     */
+    @Nullable
+    public ConsumableComponentHelper getConsumable() {
+        Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+        return consumable == null ? null : new ConsumableComponentHelper(consumable);
+    }
+
+    /**
+     * Reads the configured remainder after item use, such as the glass bottle left by a potion.
+     *
+     * @return a copy of the remainder stack, or {@code null} if the component is absent
+     */
+    @Nullable
+    public ItemStackHelper getUseRemainder() {
+        UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
+        if (remainder == null) {
+            return null;
+        }
+        //? if >=26.1 {
+        /*return new ItemStackHelper(remainder.convertInto().create());
+        *///? } else {
+        return new ItemStackHelper(remainder.convertInto().copy());
+        //? }
+    }
+
+    /**
+     * Reads a signed book's metadata and formatted pages.
+     *
+     * @return the written book contents, or {@code null} if the component is absent
+     */
+    @Nullable
+    public WrittenBookContentsHelper getWrittenBookContents() {
+        WrittenBookContent book = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        return book == null ? null : new WrittenBookContentsHelper(book);
+    }
+
+    /**
+     * Reads the plain-text pages stored in a book and quill.
+     *
+     * @return the writable book contents, or {@code null} if the component is absent
+     */
+    @Nullable
+    public WritableBookContentsHelper getWritableBookContents() {
+        WritableBookContent book = stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+        return book == null ? null : new WritableBookContentsHelper(book);
+    }
+
+    /**
+     * Reads enchantments stored for transfer to another item, such as those in an enchanted book.
+     * Use {@link ItemStackHelper#getEnchantments()} for enchantments applied to the stack itself.
+     *
+     * @return the stored enchantments with levels, or {@code null} if the component is absent
+     */
+    @Nullable
+    public List<EnchantmentHelper> getStoredEnchantments() {
+        ItemEnchantments enchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
+        return enchantments == null ? null : EnchantmentHelper.wrapEnchantments(enchantments);
+    }
+
+    /**
+     * Reads a firework rocket's flight duration and explosions.
+     *
+     * @return the rocket data, or {@code null} if the component is absent
+     */
+    @Nullable
+    public FireworksHelper getFireworks() {
+        Fireworks fireworks = stack.get(DataComponents.FIREWORKS);
+        return fireworks == null ? null : new FireworksHelper(fireworks);
+    }
+
+    /**
+     * Reads the explosion stored on a firework star.
+     *
+     * @return the explosion, or {@code null} if the component is absent
+     */
+    @Nullable
+    public FireworkExplosionHelper getFireworkExplosion() {
+        FireworkExplosion explosion = stack.get(DataComponents.FIREWORK_EXPLOSION);
+        return explosion == null ? null : new FireworkExplosionHelper(explosion);
+    }
+
+    /**
+     * Reads this stack's mining rules and durability cost per block.
+     *
+     * @return the tool component, or {@code null} if it is absent
+     */
+    @Nullable
+    public ToolComponentHelper getTool() {
+        Tool tool = stack.get(DataComponents.TOOL);
+        return tool == null ? null : new ToolComponentHelper(tool);
+    }
+
+    /**
+     * Lists the stack's configured attribute modifiers and the equipment slots they apply to.
+     *
+     * @return the modifier entries, or {@code null} if the component is absent
+     */
+    @Nullable
+    public List<ItemAttributeModifierHelper> getAttributeModifiers() {
+        ItemAttributeModifiers attributes = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        return attributes == null ? null : attributes.modifiers().stream().map(ItemAttributeModifierHelper::new).toList();
+    }
+
+    /**
+     * Reads the cooldown the item is configured to start on use. For the player's current
+     * cooldown progress, use {@link ItemStackHelper#getCooldownProgress()}.
+     *
+     * @return the cooldown settings, or {@code null} if the component is absent
+     */
+    @Nullable
+    public UseCooldownHelper getUseCooldown() {
+        UseCooldown cooldown = stack.get(DataComponents.USE_COOLDOWN);
+        return cooldown == null ? null : new UseCooldownHelper(cooldown);
+    }
+
+    /**
+     * Reads the dye color applied to a stack, for example dyed leather armor.
+     *
+     * @return the 24-bit RGB color, or {@code null} if the component is absent
+     */
+    @Nullable
+    public Integer getDyedColor() {
+        DyedItemColor color = stack.get(DataComponents.DYED_COLOR);
+        return color == null ? null : color.rgb() & 0xFFFFFF;
+    }
+
+    /**
+     * Reads custom model data that resource packs can use to change the item's appearance.
+     *
+     * @return the custom model data, or {@code null} if the component is absent
+     */
+    @Nullable
+    public CustomModelDataHelper getCustomModelData() {
+        CustomModelData modelData = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+        return modelData == null ? null : new CustomModelDataHelper(modelData);
     }
 
     /**

@@ -2,24 +2,60 @@ package com.jsmacrosce;
 
 //? if >=26.1 {
 /*import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.server.network.Filterable;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.component.UseCooldown;
+import net.minecraft.world.item.component.UseRemainder;
+import net.minecraft.world.item.component.WritableBookContent;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.PlaySoundConsumeEffect;
+import net.minecraft.world.item.consume_effects.RemoveStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.TeleportRandomlyConsumeEffect;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +80,12 @@ public final class ItemStackComponentsTest {
         checkEffectiveComponents();
         checkStoredItems();
         checkPotionContents();
+        checkConsumption();
+        checkBooks();
+        checkEnchantments();
+        checkFireworks();
+        checkToolAndCooldown();
+        checkAppearance();
         System.out.println("ItemStackComponents: " + checks + " checks passed");
     }
 
@@ -132,6 +174,183 @@ public final class ItemStackComponentsTest {
         check(effects.get(1).getRaw() != customEffect && effects.get(1).getRaw().getDuration() == 12, "stored duration on a copied effect");
         arrow.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER));
         check(components.getPotionContents().getEffects().isEmpty(), "present potion contents can have zero effects");
+    }
+
+    private static void checkConsumption() {
+        ItemStack stack = new ItemStack(Items.POTION);
+        var components = new ItemStackHelper(stack).getComponents();
+        check(components.getConsumable() == null && components.getUseRemainder() == null, "missing use components");
+        var effect = new MobEffectInstance(MobEffects.SPEED, 40);
+        var removalTag = HolderSet.emptyNamed(BuiltInRegistries.MOB_EFFECT,
+                TagKey.create(Registries.MOB_EFFECT, ResourceLocation.parse("test:removable")));
+        stack.set(DataComponents.CONSUMABLE, new Consumable(1.25f, ItemUseAnimation.DRINK, SoundEvents.GENERIC_DRINK, false,
+                List.of(new ClearAllStatusEffectsConsumeEffect(), new ApplyStatusEffectsConsumeEffect(List.of(effect), 0.25f),
+                        new RemoveStatusEffectsConsumeEffect(HolderSet.direct(MobEffects.SPEED)),
+                        new RemoveStatusEffectsConsumeEffect(removalTag), new TeleportRandomlyConsumeEffect(),
+                        new PlaySoundConsumeEffect(SoundEvents.GENERIC_DRINK))));
+        var use = components.getConsumable();
+        check(use.getDurationSeconds() == 1.25f && use.getDurationTicks() == 25, "consumable duration units");
+        check(use.getAnimation().equals("drink") && !use.hasParticles(), "consumable animation and particles");
+        check(use.getSoundId().equals("minecraft:entity.generic.drink"), "consumable sound");
+        check(components.getFood() == null, "consumable does not imply nutrition");
+        var effects = use.getEffects();
+        check(effects.getFirst().getTypeId().equals("minecraft:clear_all_effects")
+                && effects.getFirst().getAppliedEffects() == null, "consumable effect order and action type");
+        var apply = effects.get(1);
+        check(apply.getApplyProbability() == 0.25f, "configured chance for status effect group");
+        check(apply.getAppliedEffects().getFirst().getRaw() != effect
+                && apply.getAppliedEffects().getFirst().getRaw().getDuration() == 40, "copied consumption status effect");
+        check(effects.get(2).getRemovedEffectIds().equals(List.of("minecraft:speed"))
+                && effects.get(2).getRemovedEffectTagId() == null, "explicit removal effect targets");
+        check(effects.get(3).getRemovedEffectIds().isEmpty()
+                && effects.get(3).getRemovedEffectTagId().equals("test:removable"), "unloaded effect tag preserves ID");
+        check(effects.get(4).getTeleportDiameter() == 16
+                && effects.get(5).getSoundId().equals("minecraft:entity.generic.drink"), "teleport and sound effects");
+
+        stack.set(DataComponents.FOOD, new FoodProperties(5, 2.5f, true));
+        check(components.getFood().getHunger() == 5 && components.getFood().getSaturation() == 2.5f
+                && components.getFood().isAlwaysEdible(), "nutrition follows the stack");
+        stack.set(DataComponents.USE_REMAINDER, new UseRemainder(
+                ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.GLASS_BOTTLE))));
+        var remainder = components.getUseRemainder();
+        check(remainder.getItemId().equals("minecraft:glass_bottle"), "configured use remainder");
+        remainder.getRaw().setCount(0);
+        check(components.getUseRemainder().getCount() == 1, "use remainder is detached");
+    }
+
+    private static void checkBooks() {
+        ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
+        var components = new ItemStackHelper(stack).getComponents();
+        var styled = Component.literal("First").withStyle(net.minecraft.ChatFormatting.BOLD);
+        stack.set(DataComponents.WRITTEN_BOOK_CONTENT,
+                new WrittenBookContent(new Filterable<>("Title", Optional.of("Filtered title")), "Author", 3,
+                        List.of(new Filterable<>(styled, Optional.of(Component.literal("Filtered"))),
+                                Filterable.passThrough(Component.literal("Second"))), true));
+        var book = components.getWrittenBookContents();
+        check(book.getTitle().equals("Title") && book.getTitle(true).equals("Filtered title")
+                && book.getAuthor().equals("Author") && book.getGeneration() == 3, "written book metadata");
+        check(book.getPages().getFirst().getString().equals("First")
+                && book.getPages().getFirst().getRaw().getStyle().isBold(), "written pages keep formatting");
+        check(book.getPages(true).getFirst().getString().equals("Filtered")
+                && book.getPages(true).get(1).getString().equals("Second"), "filtered pages use stored alternate with fallback");
+        check(components.getWritableBookContents() == null, "written and writable data are separate");
+        stack.set(DataComponents.WRITABLE_BOOK_CONTENT,
+                new WritableBookContent(List.of(new Filterable<>("Draft", Optional.of("Filtered draft")), Filterable.passThrough("Page two"))));
+        var draft = components.getWritableBookContents();
+        check(draft.getPages().equals(List.of("Draft", "Page two"))
+                && draft.getPages(true).equals(List.of("Filtered draft", "Page two")), "writable pages are plain text");
+    }
+
+    private static void checkEnchantments() {
+        ItemStack stack = new ItemStack(Items.ENCHANTED_BOOK);
+        var helper = new ItemStackHelper(stack);
+        var components = helper.getComponents();
+        check(components.getStoredEnchantments() == null, "no stored enchantment component");
+        stack.set(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        check(components.getStoredEnchantments().isEmpty(), "present but empty stored enchantments");
+        var cost = new Enchantment.Cost(1, 1);
+        var definition = Enchantment.definition(HolderSet.empty(), 1, 5, cost, cost, 1, EquipmentSlotGroup.MAINHAND);
+        var enchantment = Holder.direct(new Enchantment(Component.literal("Fixture"), definition, HolderSet.empty(), DataComponentMap.EMPTY));
+        var stored = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        stored.set(enchantment, 4);
+        stack.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+        check(components.getStoredEnchantments().getFirst().getLevel() == 4
+                && helper.getEnchantments().isEmpty(), "stored enchantments are separate from applied ones");
+        var applied = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        applied.set(enchantment, 2);
+        stack.set(DataComponents.ENCHANTMENTS, applied.toImmutable());
+        check(components.getStoredEnchantments().getFirst().getLevel() == 4
+                && helper.getEnchantments().getFirst().getLevel() == 2, "existing applied enchantment access still works");
+    }
+
+    private static void checkFireworks() {
+        ItemStack stack = new ItemStack(Items.FIREWORK_ROCKET);
+        var components = new ItemStackHelper(stack).getComponents();
+        var startColors = new IntArrayList(new int[]{0x112233, 0x445566});
+        var explosion = new FireworkExplosion(FireworkExplosion.Shape.CREEPER, startColors,
+                new IntArrayList(new int[]{0xABCDEF}), true, false);
+        stack.set(DataComponents.FIREWORKS, new Fireworks(2, List.of(FireworkExplosion.DEFAULT, explosion)));
+        var rocket = components.getFireworks();
+        check(rocket.getFlightDuration() == 2 && rocket.getExplosions().size() == 2, "rocket flight setting and explosions");
+        check(rocket.getExplosions().getFirst().getShape().equals("small_ball")
+                && rocket.getExplosions().get(1).getShape().equals("creeper"), "explosions preserve stored order");
+        check(components.getFireworkExplosion() == null, "rocket list is separate from the star component");
+        stack.set(DataComponents.FIREWORK_EXPLOSION, explosion);
+        var star = components.getFireworkExplosion();
+        var colorSnapshot = star.getColors();
+        check(colorSnapshot.equals(List.of(0x112233, 0x445566)) && star.getFadeColors().equals(List.of(0xABCDEF)), "firework colors");
+        check(star.hasTrail() && !star.hasTwinkle(), "firework appearance flags");
+        startColors.set(0, 0);
+        check(colorSnapshot.getFirst() == 0x112233, "firework color list is detached");
+    }
+
+    private static void checkToolAndCooldown() {
+        ItemStack stack = new ItemStack(Items.DIAMOND_PICKAXE);
+        var components = new ItemStackHelper(stack).getComponents();
+        var stone = HolderSet.direct(Blocks.STONE.builtInRegistryHolder());
+        var pickaxeBlocks = HolderSet.emptyNamed(BuiltInRegistries.BLOCK, BlockTags.MINEABLE_WITH_PICKAXE);
+        stack.set(DataComponents.TOOL, new Tool(List.of(Tool.Rule.deniesDrops(stone), Tool.Rule.minesAndDrops(stone, 6),
+                Tool.Rule.minesAndDrops(pickaxeBlocks, 6)), 1, 2, false));
+        var tool = components.getTool();
+        var state = new BlockStateHelper(Blocks.STONE.defaultBlockState());
+        check(tool.getDamagePerBlock() == 2 && !tool.canDestroyBlocksInCreative(), "configured tool durability and creative flags");
+        check(tool.getRules().getFirst().getMiningSpeed() == null
+                && Boolean.FALSE.equals(tool.getRules().getFirst().getCorrectForDrops()), "unspecified speed differs from false drops");
+        check(tool.getRules().getFirst().getBlockIds().equals(List.of("minecraft:stone"))
+                && tool.getRules().getFirst().getBlockTagId() == null, "explicit tool targets");
+        check(tool.getRules().getLast().getBlockIds().isEmpty()
+                && tool.getRules().getLast().getBlockTagId().equals("minecraft:mineable/pickaxe"), "unloaded block tag preserves ID");
+        check(tool.getMiningSpeed(state) == 6 && !tool.isCorrectForDrops(state), "tool settings use first matching rule per property");
+        check(tool.getMiningSpeed(new BlockStateHelper(Blocks.DIRT.defaultBlockState())) == tool.getDefaultMiningSpeed(), "fallback speed");
+
+        var modifier = new AttributeModifier(ResourceLocation.parse("test:mining"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS,
+                ItemAttributeModifiers.builder().add(Attributes.ATTACK_SPEED, modifier, EquipmentSlotGroup.MAINHAND).build());
+        var entry = components.getAttributeModifiers().getFirst();
+        check(entry.getModifierId().equals("test:mining") && entry.getAttributeId().equals("minecraft:attack_speed"), "separate attribute and modifier IDs");
+        check(entry.getAmount() == 0.5 && entry.getOperation().equals("add_multiplied_base")
+                && entry.getSlotGroup().equals("mainhand"), "attribute modifier settings");
+
+        stack.set(DataComponents.USE_COOLDOWN, new UseCooldown(1.25f));
+        var cooldown = components.getUseCooldown();
+        check(cooldown.getDurationSeconds() == 1.25f && cooldown.getDurationTicks() == 25
+                && cooldown.getGroupId() == null, "configured cooldown without custom group");
+        stack.set(DataComponents.USE_COOLDOWN, new UseCooldown(2, Optional.of(ResourceLocation.parse("test:shared"))));
+        check(components.getUseCooldown().getGroupId().equals("test:shared"), "custom cooldown group");
+    }
+
+    private static void checkAppearance() {
+        ItemStack stack = new ItemStack(Items.LEATHER_HELMET);
+        var components = new ItemStackHelper(stack).getComponents();
+        check(components.getDyedColor() == null && components.getCustomModelData() == null, "absent appearance components");
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(0xFF264080));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(1.5f), List.of(true), List.of("winter"), List.of(0x264080)));
+        check(components.getDyedColor() == 0x264080, "dye RGB");
+        var model = components.getCustomModelData();
+        check(model.getFloats().equals(List.of(1.5f)) && model.getFlags().equals(List.of(true))
+                && model.getStrings().equals(List.of("winter")) && model.getColors().equals(List.of(0x264080)), "four custom model data lists");
+
+        var playerType = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("minecraft:player")).orElseThrow();
+        stack.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setAsset(EquipmentAssets.LEATHER)
+                .setCameraOverlay(ResourceLocation.parse("test:overlay")).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
+                .setAllowedEntities(playerType).setDispensable(false).setSwappable(false)
+                .setDamageOnHurt(false).setEquipOnInteract(true).setCanBeSheared(true).build());
+        var equip = components.getEquippable();
+        check(equip.getEquipmentAssetId().equals("minecraft:leather")
+                && equip.getCameraOverlayId().equals("test:overlay")
+                && equip.getEquipSoundId().equals("minecraft:item.armor.equip_leather"), "equipment appearance and sound");
+        check(!equip.isDispensable() && !equip.isSwappable()
+                && !equip.takesDamageOnHurt() && equip.canEquipOnInteract(), "configured equip flags");
+        check(equip.getAllowedEntityTypeIds().equals(List.of("minecraft:player")) && equip.getAllowedEntityTypeTagId() == null,
+                "equip restriction lists explicit entities");
+        check(equip.canBeSheared() && equip.getShearingSoundId().equals("minecraft:item.shears.snip"), "equip shearing settings");
+
+        var allowedTypes = HolderSet.emptyNamed(BuiltInRegistries.ENTITY_TYPE,
+                TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse("test:wearers")));
+        stack.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setAllowedEntities(allowedTypes).build());
+        equip = components.getEquippable();
+        check(equip.getAllowedEntityTypeIds().isEmpty()
+                && equip.getAllowedEntityTypeTagId().equals("test:wearers"), "unloaded entity type tag preserves ID");
     }
 
     private static void check(boolean success, String message) {
