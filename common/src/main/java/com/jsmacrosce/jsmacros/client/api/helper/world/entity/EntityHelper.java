@@ -85,6 +85,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+//? if >=26.2 {
+/*import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+*///? }
+
 //? if >=1.21.11 {
 /*import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
@@ -726,7 +730,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
             return new PlayerEntityHelper<>((Player) e);
         }
 
-        if (e instanceof Mob) {
+        if (e instanceof Mob mob) {
             // Merchants
             if (e instanceof Villager) {
                 return new VillagerEntityHelper((Villager) e);
@@ -792,6 +796,11 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
             } else if (e instanceof Witch) {
                 return new WitchEntityHelper(((Witch) e));
             }
+            //? if >=26.2 {
+            /*if (mob instanceof MagmaCube magmaCube) {
+                return new SlimeEntityHelper(magmaCube);
+            }
+            *///? }
 
             // Animals
             if (e instanceof Animal) {
@@ -868,6 +877,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
                     return new FishEntityHelper<>(((AbstractFish) e));
                 }
             }
+            return new MobEntityHelper<>(mob);
         }
 
         // Projectiles

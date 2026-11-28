@@ -4,8 +4,15 @@ import net.minecraft.world.entity.monster.Slime;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
 
+//? if >=26.2 {
+/*import com.jsmacrosce.doclet.DocletIgnore;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+import org.jetbrains.annotations.ApiStatus;
+*///? }
+
 /**
- * Provides access to a slime's size and whether it is tiny.
+ * Reads the size of a slime or magma cube.
  * <pre>
  * const slimes = World.getEntities(32, "slime");
  * if (slimes !== null) {
@@ -24,7 +31,11 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
  */
 @DocletCategory("Entity Helpers")
 @SuppressWarnings("unused")
+//? if >=26.2 {
+/*public class SlimeEntityHelper extends MobEntityHelper<AbstractCubeMob> {
+*///? } else {
 public class SlimeEntityHelper extends MobEntityHelper<Slime> {
+//? }
 
     /**
      * Wraps the supplied slime and retains its reference for this helper.
@@ -35,10 +46,17 @@ public class SlimeEntityHelper extends MobEntityHelper<Slime> {
         super(base);
     }
 
+    // Magma cubes no longer extend Slime, but scripts still receive the same helper.
+    //? if >=26.2 {
+    /*@ApiStatus.Internal
+    @DocletIgnore
+    public SlimeEntityHelper(MagmaCube base) {
+        super(base);
+    }
+    *///? }
+
     /**
-     * Returns the slime's current size. Its maximum health is the square of its size, and its attack damage equals its size.
-     *
-     * @return the slime's size.
+     * @return the current size of the slime or magma cube
      * @since 1.8.4
      */
     public int getSize() {
@@ -46,9 +64,7 @@ public class SlimeEntityHelper extends MobEntityHelper<Slime> {
     }
 
     /**
-     * Returns whether this slime is tiny (size 1 or less); tiny slimes do not deal melee damage.
-     *
-     * @return {@code true} if the slime is tiny; {@code false} otherwise.
+     * @return {@code true} if the slime or magma cube is size 1 or smaller
      * @since 1.8.4
      */
     public boolean isSmall() {
