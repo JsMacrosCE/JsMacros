@@ -78,8 +78,7 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
 
     /**
      * Returns an input cell. Coordinates are zero-based, with {@code x} increasing left to right
-     * and {@code z} top to bottom. The player's inventory screen accepts its 2-by-2 cell
-     * coordinates even though its reported dimensions are zero.
+     * and {@code z} top to bottom.
      *
      * @param x zero-based column, increasing left to right
      * @param z zero-based row, increasing top to bottom
@@ -106,19 +105,13 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
     }
 
     /**
-     * Returns the input-grid width reported by this container. The player's inventory screen
-     * reports zero despite having a 2-by-2 crafting grid.
-     *
-     * @return the reported input-grid width
+     * @return the number of columns in the input grid
      * @since 1.8.4
      */
     public abstract int getCraftingWidth();
 
     /**
-     * Returns the input-grid height reported by this container. The player's inventory screen
-     * reports zero despite having a 2-by-2 crafting grid.
-     *
-     * @return the reported input-grid height
+     * @return the number of rows in the input grid
      * @since 1.8.4
      */
     public abstract int getCraftingHeight();

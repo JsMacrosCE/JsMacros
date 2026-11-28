@@ -5,6 +5,8 @@ import net.minecraft.world.inventory.InventoryMenu;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 
+import java.util.Objects;
+
 /** The player's inventory screen, including its crafting result, input grid, equipment, and hotbar.
  * <pre>
  * const inv = Player.openInventory();
@@ -25,9 +27,7 @@ public class PlayerInventory extends RecipeInventory<InventoryScreen> {
     }
 
     /**
-     * Returns the item currently in the player's crafting result slot. Read the 2-by-2 input
-     * grid with {@link #getInput(int, int)}; the crafting dimensions reported by this class are
-     * zero.
+     * Reads the result shown next to the player's 2-by-2 crafting grid.
      *
      * @return the current crafting result
      * @since 1.8.4
@@ -39,7 +39,8 @@ public class PlayerInventory extends RecipeInventory<InventoryScreen> {
 
     /**
      * Returns the item in the player's 2-by-2 crafting grid. Coordinates are zero-based, with
-     * {@code x} increasing left to right and {@code y} top to bottom.
+     * {@code x} increasing left to right and {@code y} top to bottom. An out-of-range
+     * coordinate throws {@link IndexOutOfBoundsException}.
      *
      * @param x column in the grid, from 0 to 1
      * @param y row in the grid, from 0 to 1
@@ -47,37 +48,37 @@ public class PlayerInventory extends RecipeInventory<InventoryScreen> {
      * @since 1.8.4
      */
     public ItemStackHelper getInput(int x, int y) {
-        return getSlot(x + y * 2 + 1);
+        int width = getCraftingWidth();
+        Objects.checkIndex(x, width);
+        Objects.checkIndex(y, getCraftingHeight());
+        return getSlot(InventoryMenu.CRAFT_SLOT_START + x + y * width);
     }
 
     /**
-     * Returns 0; this value does not describe the player's 2-by-2 crafting grid. Use
-     * {@link #getInput(int, int)} to read its cells.
+     * @return the number of columns in the player's crafting grid (2)
      * @since 1.8.4
      */
     @Override
     public int getCraftingWidth() {
-        return 0;
+        return inventory.getMenu().getGridWidth();
     }
 
     /**
-     * Returns 0; this value does not describe the player's 2-by-2 crafting grid. Use
-     * {@link #getInput(int, int)} to read its cells.
+     * @return the number of rows in the player's crafting grid (2)
      * @since 1.8.4
      */
     @Override
     public int getCraftingHeight() {
-        return 0;
+        return inventory.getMenu().getGridHeight();
     }
 
     /**
-     * Returns 0 despite the four crafting cells; {@link #getInput()} therefore returns an
-     * empty grid.
+     * @return the four input slots, excluding the result slot
      * @since 1.8.4
      */
     @Override
     public int getCraftingSlotCount() {
-        return 0;
+        return getInputSize();
     }
 
     /**

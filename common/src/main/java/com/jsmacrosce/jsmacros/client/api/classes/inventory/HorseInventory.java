@@ -1,7 +1,6 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
-import net.minecraft.world.entity.EquipmentSlot;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.access.IAbstractMountInventoryScreen;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
@@ -49,14 +48,13 @@ public class HorseInventory extends Inventory<HorseInventoryScreen> {
     }
 
     /**
-     * Reports whether the mount can use a saddle slot. This is false for an untamed, baby, or
-     * dead mount; it does not report whether the mount currently has a saddle.
+     * Reports whether the saddle slot is enabled in this menu, regardless of its contents.
      *
      * @return {@code true} if the mount can be saddled, {@code false} otherwise.
      * @since 1.8.4
      */
     public boolean canBeSaddled() {
-        return horse.canUseSlot(EquipmentSlot.SADDLE);
+        return handler.getSlot(0).isActive();
     }
 
     /**
@@ -81,14 +79,13 @@ public class HorseInventory extends Inventory<HorseInventoryScreen> {
     }
 
     /**
-     * Reports whether the mount can use the body-armor slot; it does not indicate whether
-     * armor is equipped.
+     * Reports whether the body-armor slot is enabled in this menu, regardless of its contents.
      *
-     * @return {@code true} if the mount can equip armor, {@code false} otherwise.
+     * @return {@code true} if the slot accepts equipment, including llama carpets
      * @since 1.8.4
      */
     public boolean hasArmorSlot() {
-        return horse.canUseSlot(EquipmentSlot.BODY);
+        return handler.getSlot(1).isActive();
     }
 
     /**
@@ -112,7 +109,8 @@ public class HorseInventory extends Inventory<HorseInventoryScreen> {
     }
 
     /**
-     * Returns the number of carried slots: 15 for a chested mount, otherwise 0.
+     * Returns the number of carried slots. Chested donkeys and mules have 15; a chested
+     * llama's capacity depends on its strength. Mounts without a chest have none.
      *
      * @return the number of carried slots
      * @since 1.8.4

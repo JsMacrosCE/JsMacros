@@ -9,14 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
-//? if >=1.21.11 {
-/*import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
-*///? } else {
-import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
-//? }
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +17,6 @@ import com.jsmacrosce.doclet.*;
 import com.jsmacrosce.jsmacros.api.math.Pos2D;
 import com.jsmacrosce.jsmacros.client.JsMacros;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
-import com.jsmacrosce.jsmacros.client.access.IAbstractMountInventoryScreen;
 import com.jsmacrosce.jsmacros.client.access.IInventory;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 import com.jsmacrosce.jsmacros.client.api.library.impl.FClient;
@@ -135,8 +126,8 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 return new BrewingStandInventory((BrewingStandScreen) s);
             } else if (s instanceof CartographyTableScreen) {
                 return new CartographyInventory((CartographyTableScreen) s);
-            } else if (s instanceof FurnaceScreen) {
-                return new FurnaceInventory((FurnaceScreen) s);
+            } else if (s instanceof AbstractFurnaceScreen<?> furnaceScreen) {
+                return new FurnaceInventory(furnaceScreen);
             } else if (s instanceof GrindstoneScreen) {
                 return new GrindStoneInventory((GrindstoneScreen) s);
             } else if (s instanceof SmithingScreen) {
@@ -669,6 +660,7 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
 
     /**
      * Returns this inventory's menu slot indices grouped by region name.
+     * In a Crafter, {@code preview} identifies the recipe preview, which cannot be taken.
      *
      * @return slot indices grouped by region name
      * @since 1.1.3
@@ -690,6 +682,7 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 type Furnace          = _invio | 'fuel';
                 type BrewingStand     = _invio | 'fuel';
                 type Crafting         = _invio;
+                type Crafter          = _inv | 'input' | 'preview';
                 type Enchantment      = _inv | 'lapis' | 'item';
                 type Loom             = _inv | 'output' | 'pattern' | 'dye' | 'banner';
                 type Stonecutter      = _invio;
@@ -708,6 +701,7 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 | Furnace
                 | BrewingStand
                 | Crafting
+                | Crafter
                 | Enchantment
                 | Loom
                 | Stonecutter
@@ -751,15 +745,29 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
     }
 
     /**
-     * Returns the inventory screen's top-left position, not the position of the specified slot.
+     * Locates the top-left corner of a slot in the current layout of the wrapped screen.
+     * A synthetic inventory screen has no on-screen origin until opened.
+     * Use {@link #getScreenPos()} for the panel origin returned by older JsMacros versions.
      *
-     * @param slot menu slot index; accessing it validates the index and fails if it is out of range
-     * @return the screen's top-left position
+     * @param slot menu slot index
+     * @return the slot position in scaled GUI coordinates
      * @since 1.8.4
      */
     public Pos2D getSlotPos(int slot) {
-        Slot s = handler.getSlot(slot);
-        return new Pos2D(((IInventory) inventory).jsmacros$getX(), ((IInventory) inventory).jsmacros$getY());
+        Slot itemSlot = handler.getSlot(slot);
+        return getScreenPos().add(itemSlot.x, itemSlot.y);
+    }
+
+    /**
+     * Returns the top-left corner of the inventory panel. A synthetic inventory screen
+     * has no on-screen origin until opened.
+     *
+     * @return the panel position in scaled GUI coordinates
+     * @since 2.3.0
+     */
+    public Pos2D getScreenPos() {
+        IInventory screen = (IInventory) inventory;
+        return new Pos2D(screen.jsmacros$getX(), screen.jsmacros$getY());
     }
 
     private Map<String, int[]> getMapInternal() {
@@ -784,6 +792,12 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 map.remove("craft_out");
             }
         } else {
+            if (inventory instanceof CrafterScreen) {
+                // The recipe preview comes after the player slots.
+                --slots;
+                map.put("input", JsMacros.range(slots - 9 - 27));
+                map.put("preview", new int[]{slots});
+            }
             map.put("hotbar", JsMacros.range(slots - 9, slots));
             map.put("main", JsMacros.range(slots - 9 - 27, slots - 9));
             if (inventory instanceof CreativeModeInventoryScreen) {
@@ -793,7 +807,7 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 map.put("container", JsMacros.range(slots - 9 - 27));
             } else if (inventory instanceof BeaconScreen) {
                 map.put("slot", new int[]{slots - 9 - 27 - 1});
-            } else if (inventory instanceof BlastFurnaceScreen || inventory instanceof FurnaceScreen || inventory instanceof SmokerScreen) {
+            } else if (inventory instanceof AbstractFurnaceScreen<?>) {
                 map.put("output", new int[]{slots - 9 - 27 - 1});
                 map.put("fuel", new int[]{slots - 9 - 27 - 2});
                 map.put("input", new int[]{slots - 9 - 27 - 3});
@@ -815,15 +829,18 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
             } else if (inventory instanceof StonecutterScreen) {
                 map.put("output", new int[]{slots - 9 - 27 - 1});
                 map.put("input", new int[]{slots - 9 - 27 - 2});
-            } else if (inventory instanceof HorseInventoryScreen) {
-                AbstractHorse h = (AbstractHorse) ((IAbstractMountInventoryScreen) this.inventory).jsmacros_getEntity();
-                if (h.canUseSlot(EquipmentSlot.SADDLE)) {
+            } else if (inventory instanceof HorseInventoryScreen
+                //? if >=1.21.11 {
+                /*|| inventory instanceof NautilusInventoryScreen
+                *///? }
+            ) {
+                if (handler.getSlot(0).isActive()) {
                     map.put("saddle", new int[]{0});
                 }
-                if (h.canUseSlot(EquipmentSlot.BODY)) {
+                if (handler.getSlot(1).isActive()) {
                     map.put("armor", new int[]{1});
                 }
-                if (h instanceof AbstractChestedHorse && ((AbstractChestedHorse) h).hasChest()) {
+                if (slots - 9 - 27 > 2) {
                     map.put("container", JsMacros.range(2, slots - 9 - 27));
                 }
             } else if (inventory instanceof AnvilScreen || inventory instanceof MerchantScreen || inventory instanceof SmithingScreen || inventory instanceof GrindstoneScreen || inventory instanceof CartographyTableScreen) {
