@@ -150,13 +150,87 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
             }
         }
     }
+    // Release notes already drive the GitHub and Modrinth release bodies. They are
+    // Markdown fragments: no frontmatter, no H1. Turn each stable note into a routed
+    // guide page here instead of keeping a second changelog that would drift. The
+    // site Sync consumes the result as an ordinary source directory, so a removed
+    // release cannot stay behind as a stale page.
+    val changelogSource = File(docsRoot, "changelog-content")
+    tasks.register("stageGuideChangelog") {
+        group = "documentation"
+        description = "Wraps docs/releases notes as guide changelog pages"
+        val releases = rootProject.file("docs/releases")
+        inputs.dir(releases)
+        outputs.dir(changelogSource)
+        doLast {
+            project.delete(changelogSource)
+            val notes = releases.listFiles { file ->
+                file.isFile && file.name.matches(Regex("""\d+\.\d+\.\d+\.md"""))
+            }.orEmpty().sortedByDescending { note ->
+                // Numeric ordering, so 2.10.0 follows 2.9.0 rather than preceding it.
+                note.nameWithoutExtension.split('.').fold(0) { value, part -> value * 1000 + part.toInt() }
+            }
+            val destination = File(changelogSource, "guide/changelog")
+            destination.mkdirs()
+            notes.forEach { note ->
+                val version = note.nameWithoutExtension
+                val body = note.readText().trim()
+                File(destination, "$version.md").writeText(
+                    buildString {
+                        appendLine("---")
+                        appendLine("description: \"Changes in JsMacrosCE $version.\"")
+                        appendLine("outline: deep")
+                        appendLine("---")
+                        appendLine("# JsMacrosCE $version")
+                        appendLine()
+                        appendLine(body)
+                    }
+                )
+            }
+            // Prefer the first Highlight as the index summary. It is the sentence
+            // the release author already chose for readers scanning the changes.
+            fun firstHighlight(body: String): String? {
+                var inHighlights = false
+                for (line in body.lineSequence()) {
+                    if (line.startsWith("## ")) {
+                        inHighlights = line.trim() == "## Highlights"
+                    } else if (inHighlights && line.startsWith("- ")) {
+                        return line.removePrefix("- ").trim()
+                    }
+                }
+                return null
+            }
+            val index = buildString {
+                appendLine("---")
+                appendLine("description: \"Release notes for every stable JsMacrosCE release, newest first.\"")
+                appendLine("outline: false")
+                appendLine("---")
+                appendLine("# What's new")
+                appendLine()
+                appendLine("Release notes for each stable JsMacrosCE release, newest first.")
+                appendLine("For downloads and pre-release builds, see")
+                appendLine("[Modrinth](https://modrinth.com/mod/jsmacrosce/versions) or")
+                appendLine("[GitHub releases](https://github.com/JsMacrosCE/JsMacros/releases).")
+                notes.forEach { note ->
+                    val version = note.nameWithoutExtension
+                    appendLine()
+                    appendLine("## [JsMacrosCE $version](/guide/changelog/$version)")
+                    firstHighlight(note.readText())?.let { appendLine(); appendLine(it) }
+                }
+            }
+            File(destination, "index.md").writeText(index)
+        }
+    }
     tasks.register<Sync>("copyVitepressDoc") {
         group = "documentation"
         description = "Assembles a VitePress site with a selector for the selected Minecraft targets"
-        dependsOn("generateVitepressDoc")
+        dependsOn("generateVitepressDoc", "stageGuideChangelog")
         from(rootProject.file("docs/vitepress")) {
             exclude("node_modules/**", ".vitepress/cache/**", ".vitepress/dist/**", "content/*/sidebar-data.json")
         }
+        // Generated changelog pages are part of this Sync's sources, not extra files
+        // written afterwards, so they survive the next assembly.
+        from(changelogSource) { into("content") }
         targets.forEach { minecraft ->
             from(File(docsRoot, "targets/$minecraft/vitepress/content")) { into("content") }
             // The same pages as plain markdown, published at the page route plus `.md`.

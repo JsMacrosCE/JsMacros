@@ -23,6 +23,8 @@ world](/guide/game/player-and-world), [item components](/guide/game/item-compone
 [key binds](/guide/game/keybinds),
 [HUD drawing](/guide/ui/hud-and-draw2d), or [custom screens](/guide/ui/screens).
 
+To see what changed in the latest release, read [What's new](/guide/changelog/).
+
 ## How the guide is organised
 
 - **Concepts** explain the runtime: how scripts start and stop, why callbacks are

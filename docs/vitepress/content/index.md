@@ -49,6 +49,8 @@ that version. Use the version selector to move between targets.
   library or class name. [How to read the API reference](/guide/reference/how-to-read)
   explains the page layout.
 - **Confused by a type name?** Read [Script type namespaces](/guide/advanced/script-types).
+- **Updating from an older release?** See [What's new](/guide/changelog/) for the
+  changes and any migration steps.
 
 ## Community
 

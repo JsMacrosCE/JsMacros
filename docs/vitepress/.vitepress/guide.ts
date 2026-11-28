@@ -16,7 +16,8 @@ export function createGuideSidebar(apiPrefix?: string): DefaultTheme.SidebarItem
       text: 'Guide',
       items: [
         { text: 'Overview', link: '/guide/' },
-        { text: 'Install and first script', link: '/guide/getting-started' }
+        { text: 'Install and first script', link: '/guide/getting-started' },
+        { text: "What's new", link: '/guide/changelog/' }
       ]
     },
     {

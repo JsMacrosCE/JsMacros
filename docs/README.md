@@ -9,6 +9,15 @@ remains supported. VitePress is the primary website. The guide lives under
 `docs/vitepress/content/guide/`; guide links written as `/api/...` are
 rewritten to the latest generated snapshot at build time.
 
+The guide's changelog is generated from the same `docs/releases/<x.y.z>.md`
+files that are embedded in GitHub and Modrinth release bodies. Do not add a
+second hand-written changelog. `stageGuideChangelog` wraps each stable note with
+frontmatter and a title, builds `/guide/changelog/` from the first Highlight of
+each release, and writes the result under `build/docs/changelog-content/`.
+`copyVitepressDoc` consumes that directory as a source, so a removed release
+cannot leave a stale page. Release notes are fragments, so the wrapper supplies
+the H1 and page description; edit the source note, not the generated page.
+
 ## Minecraft targets are separate snapshots
 
 Every invocation of a doclet receives exactly one common project's generated
@@ -143,7 +152,8 @@ npm ci   # first time only
 npm run dev
 ```
 
-Re-run `copyVitepressDoc` after editing files under `docs/vitepress`; the task
+Re-run `copyVitepressDoc` after editing files under `docs/vitepress` or
+`docs/releases`; the task
 preserves `node_modules` and the VitePress cache.
 
 The website build allows Node a 12 GiB heap, bounds VitePress build concurrency
