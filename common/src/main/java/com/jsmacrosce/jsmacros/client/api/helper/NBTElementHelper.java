@@ -27,17 +27,8 @@ import java.util.stream.Collectors;
  * const player = Player.getPlayer();
  * if (player === null) { throw new Error("not in a world"); }
  *
- * // an item's data, which is a compound
- * const nbt = player.getMainHand().getNBT();
+ * const nbt = player.getMainHand().getComponents().getCustomData();
  * if (nbt !== null) {
- *   // ask the helper type before reaching into it
- *   if (nbt instanceof NBTHelpers.Compound) {
- *     for (const key of nbt.getKeys()) {
- *       Chat.log(`${key}: ${nbt.asString(key)}`);
- *     }
- *   }
- *
- *   // and the game's own pretty-printed form, as styled text
  *   Chat.log(nbt.asText().getString());
  * }
  * </pre>
@@ -80,10 +71,10 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
      * <pre>
      * const player = Player.getPlayer();
      * if (player === null) { throw new Error("not in a world"); }
-     * const nbt = player.getMainHand().getNBT();
+     * const nbt = player.getMainHand().getComponents().getChanges();
      * if (nbt !== null) {
      *   // a key at the top level
-     *   const damage = nbt.resolve("Damage");
+     *   const damage = nbt.resolve('"minecraft:damage"');
      *   if (damage !== null) {
      *     for (const element of damage) {
      *       Chat.log(`Damage is ${element.asString()}`);
@@ -292,7 +283,7 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
      * <pre>
      * const player = Player.getPlayer();
      * if (player !== null) {
-     *   const nbt = player.getMainHand().getNBT();
+     *   const nbt = player.getMainHand().getComponents().get("minecraft:damage");
      *   if (nbt instanceof NBTHelpers.Number) {
      *     Chat.log(`as int ${nbt.asInt()}, as double ${nbt.asDouble()}`);
      *   }
@@ -380,7 +371,7 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
      * <pre>
      * const player = Player.getPlayer();
      * if (player !== null) {
-     *   const nbt = player.getMainHand().getNBT();
+     *   const nbt = player.getMainHand().getComponents().get("minecraft:container");
      *   if (nbt instanceof NBTHelpers.List) {
      *     Chat.log(`${nbt.length()} entries, held type ${nbt.getHeldType()}`);
      *   }
@@ -464,8 +455,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
      * <pre>
      * const player = Player.getPlayer();
      * if (player !== null) {
-     *   const nbt = player.getMainHand().getNBT();
-     *   if (nbt instanceof NBTHelpers.Compound) {
+     *   const nbt = player.getMainHand().getComponents().getCustomData();
+     *   if (nbt !== null) {
      *     Chat.log(nbt.getKeys());
      *   }
      * }

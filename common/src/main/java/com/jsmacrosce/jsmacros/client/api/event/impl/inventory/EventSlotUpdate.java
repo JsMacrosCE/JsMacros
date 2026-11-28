@@ -68,10 +68,10 @@ public class EventSlotUpdate extends BaseEvent {
      */
     public final ItemStackHelper oldStack;
     /**
-     * what is in the {@code slot} now, wrapped in an {@link ItemStackHelper}. Read the id from
-     * {@link ItemStackHelper#getItemID() getItemID()}, the count from
-     * {@link ItemStackHelper#getCount() getCount()} and the data from
-     * {@link ItemStackHelper#getNBT() getNBT()}.<br>
+     * What is in the {@code slot} now, wrapped in an {@link ItemStackHelper}. Read the ID from
+     * {@link ItemStackHelper#getItemId()}, the count from {@link ItemStackHelper#getCount()},
+     * and the item data from {@link ItemStackHelper#getComponents()}.
+     *
      * For an emptied slot this is an empty stack rather than {@code null}, so check it with
      * {@link ItemStackHelper#isEmpty() isEmpty()} before reading anything off it.
      */

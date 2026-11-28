@@ -49,20 +49,13 @@ import java.util.stream.Collectors;
  * {@link #getCreative()} exposes setters that modify this same stack; use {@link #copy()} first to
  * preserve the original.
  * <pre>
- * // a stack, and the things worth knowing about it
- * const stack = Client.getRegistryManager().getItemStack("minecraft:diamond_sword", `[{id:"minecraft:sharpness",lvl:5}]`);
- * Chat.log(`${stack.getCount()} of ${stack.getName().getString()}`);
- * Chat.log(`${stack.getItemId()}, ${stack.getDurability()} of ${stack.getMaxDurability()} durability`);
- *
- * // the enchantments on it, with their levels
- * for (const ench of stack.getEnchantments()) {
- *   Chat.log(ench.getRomanLevelName().getString());
+ * const stack = Player.getPlayer()?.getMainHand();
+ * if (stack != null) {
+ *   const maxDamage = stack.getComponents().getMaxDamage();
+ *   if (maxDamage !== null) {
+ *     Chat.log(`${stack.getName().getString()}: ${stack.getDurability()} of ${maxDamage} durability`);
+ *   }
  * }
- *
- * // and the two ways of asking whether two stacks match
- * const fresh = Client.getRegistryManager().getItemStack("minecraft:diamond_sword");
- * Chat.log(`same item: ${stack.isItemEqual(fresh)}`);
- * Chat.log(`same everything: ${stack.isNBTEqual(fresh)}`);
  * </pre>
  *
  * @author Wagyourtail
@@ -356,10 +349,10 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * The maximum damage value for this stack; unlike {@link #getMaxDurability()}, this comes from
-     * the stack's item.
+     * The stack's effective maximum damage, including any override on the stack.
+     * Like {@link #getMaxDurability()}, this returns zero if the component is absent.
      *
-     * @return the maximum damage value for the stack's item.
+     * @return the maximum damage a stack can sustain
      * @since 1.8.4
      */
     public int getMaxDamage() {
@@ -429,14 +422,27 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
+     * Reads this stack's effective components and its changes from the item's defaults.
+     *
+     * @return a read-only view that reflects changes to this stack
+     * @since 2.3.0
+     */
+    public ItemStackComponentsHelper getComponents() {
+        return new ItemStackComponentsHelper(base);
+    }
+
+    /**
      * Returns this stack's component changes encoded as an NBT compound, or {@code null} when the
      * component patch is empty. The returned data uses Minecraft's component names.
      *
-     * @return the components on this stack, or {@code null} if it has none.
+     * @return the serialized changes, or {@code null} if the patch is empty
      * @since 1.1.6, was a {@link String} until 1.5.1
+     * @deprecated use {@code getComponents().getChanges()}. An empty patch returns an empty
+     *         compound from the replacement rather than {@code null}.
      */
     @Nullable
-    @DocletReplaceReturn("NBTElementHelper$NBTCompoundHelper")
+    @Deprecated(since = "2.3.0")
+    @DocletIgnore
     public NBTElementHelper<?> getNBT() {
         DataComponentPatch changes = base.getComponentsPatch();
         if (changes.isEmpty()) return null;

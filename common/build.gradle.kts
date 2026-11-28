@@ -260,8 +260,15 @@ if (stonecutter.current.parsed >= "26.1") {
         classpath = sourceSets["test"].runtimeClasspath
         mainClass.set("com.jsmacrosce.jsmacros.client.api.helper.world.entity.BlockAimTest")
     }
+    val testItemStackComponents = tasks.register<JavaExec>("testItemStackComponents") {
+        group = "verification"
+        description = "Checks typed item component reads without starting a client"
+        dependsOn(tasks.named("testClasses"))
+        classpath = sourceSets["test"].runtimeClasspath
+        mainClass.set("com.jsmacrosce.ItemStackComponentsTest")
+    }
     tasks.named("check") {
-        dependsOn(testBlockStateHelper, testBlockAim)
+        dependsOn(testBlockStateHelper, testBlockAim, testItemStackComponents)
     }
 }
 
