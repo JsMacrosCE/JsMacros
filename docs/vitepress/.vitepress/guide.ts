@@ -34,6 +34,7 @@ export function createGuideSidebar(apiPrefix?: string): DefaultTheme.SidebarItem
       text: 'Working with the game',
       items: [
         { text: 'Player and world', link: '/guide/game/player-and-world' },
+        { text: 'Item components', link: '/guide/game/item-components' },
         { text: 'Key binds and input', link: '/guide/game/keybinds' },
         { text: 'Custom commands', link: '/guide/game/custom-commands' },
         { text: 'HTTP and WebSockets', link: '/guide/game/requests' }

@@ -19,7 +19,8 @@ If you want to look up an exact signature or a raw Minecraft type, use the
 4. [Learn what the game thread means for your script](/guide/concepts/threading)
 
 After that, read the pages for what you want to build: [the player and the
-world](/guide/game/player-and-world), [key binds](/guide/game/keybinds),
+world](/guide/game/player-and-world), [item components](/guide/game/item-components),
+[key binds](/guide/game/keybinds),
 [HUD drawing](/guide/ui/hud-and-draw2d), or [custom screens](/guide/ui/screens).
 
 ## How the guide is organised

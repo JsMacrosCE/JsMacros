@@ -152,6 +152,8 @@ rest of the queue. For key presses that should behave like a real key, see
 
 ## Related pages
 
+- [Item components](/guide/game/item-components) for reading a stack's durability,
+  effects, and stored items.
 - [Threading and the main thread](/guide/concepts/threading)
 - [Key binds and input](/guide/game/keybinds)
 - [HUD and Draw2D](/guide/ui/hud-and-draw2d)
