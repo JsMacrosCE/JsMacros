@@ -48,12 +48,12 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-          cache: 'gradle'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          cache-overwrite-existing: true
+          # Dev Build warms the full matrix; avoid saving a Gradle cache for every version.
+          cache-read-only: true
 
       # `classes` runs stonecutterGenerate, resource processing and compilation.
       # The packaging task (registered in stonecutter.gradle.kts) picks remapJar or jar by
@@ -99,12 +99,9 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-          cache: 'gradle'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
-        with:
-          cache-overwrite-existing: true
 
       # These subprojects share a Java 21 binary and compile against the oldest
       # supported core (1.21.5), independently of stonecutter.active.
@@ -141,12 +138,9 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-          cache: 'gradle'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
-        with:
-          cache-overwrite-existing: true
 
       - name: Set up Node
         uses: actions/setup-node@v7
