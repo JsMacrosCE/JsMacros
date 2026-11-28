@@ -49,9 +49,11 @@ import java.util.stream.Stream;
 
 /**
  * Reads the current components of an item stack. Typed getters and ID lookup include the item's
- * defaults, with any changes or removals made to this stack. Use {@link #getChanges()} to read
- * only the saved changes. This view follows the stack passed to it; it does not follow a slot
- * when the slot gets a different stack.
+ * defaults, with any changes or removals made to this stack. Use {@link #getIds()} and
+ * {@link #get(String)} to read components that have no typed getter, and
+ * {@link ItemHelper#getStackWithNbt(String)} to build a new stack from the same component syntax.
+ * Use {@link #getChanges()} to read only the saved changes. This view follows the stack passed to
+ * it; it does not follow a slot when the slot gets a different stack.
  * <pre>
  * const components = Player.getPlayer()?.getMainHand().getComponents();
  * if (components != null) {

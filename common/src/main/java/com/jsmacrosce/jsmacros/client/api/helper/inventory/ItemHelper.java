@@ -365,7 +365,8 @@ public class ItemHelper extends BaseHelper<Item> {
 
     /**
      * Parses {@code nbt} as the component syntax appended to this item's ID and returns a stack with
-     * those components. The stack count is always one.
+     * those components. The stack count is always one. To read components from an existing stack
+     * instead of building one, use {@link ItemStackHelper#getComponents()}.
      * <pre>
      * // a named and damaged tool
      * const sword = Client.getRegistryManager().getItem("minecraft:diamond_sword");
