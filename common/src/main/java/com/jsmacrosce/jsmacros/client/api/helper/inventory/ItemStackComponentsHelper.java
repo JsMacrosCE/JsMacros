@@ -19,6 +19,10 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.BundleContents;
+//? if >=26.3 {
+/*import net.minecraft.world.item.component.BrewingFuel;
+import net.minecraft.world.item.component.CookingFuel;
+*///? }
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
@@ -27,6 +31,7 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
@@ -35,6 +40,7 @@ import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -374,6 +380,56 @@ public final class ItemStackComponentsHelper {
         ArmorTrim trim = stack.get(DataComponents.TRIM);
         return trim == null ? null : new ArmorTrimHelper(trim);
     }
+
+    /**
+     * Reads the lodestone tracker stored on the stack, such as a compass linked to a lodestone.
+     * A tracker can be present even after Minecraft has cleared its target.
+     *
+     * @return the tracker, or {@code null} if the component is absent
+     */
+    @Nullable
+    public LodestoneTrackerHelper getLodestoneTracker() {
+        LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
+        return tracker == null ? null : new LodestoneTrackerHelper(tracker);
+    }
+
+    /**
+     * Reads the numeric ID that identifies a filled map's saved data.
+     *
+     * @return the map ID, which can be zero, or {@code null} if the stack has no map ID
+     */
+    @Nullable
+    public Integer getMapId() {
+        MapId mapId = stack.get(DataComponents.MAP_ID);
+        return mapId == null ? null : mapId.id();
+    }
+
+    //? if >=26.3 {
+
+    // /**
+    // * Reads how this stack fuels a furnace, including any speed multiplier. Burn time and speed
+    // * can be fixed values or resolve through data-pack number providers.
+    // *
+    // * @return the fuel settings, or {@code null} if the component is absent
+    // */
+    // @Nullable
+    // public CookingFuelHelper getCookingFuel() {
+    // CookingFuel fuel = stack.get(DataComponents.COOKING_FUEL);
+    // return fuel == null ? null : new CookingFuelHelper(fuel);
+    // }
+
+    // /**
+    // * Reads how this stack fuels a brewing stand, including any speed multiplier. Uses and speed
+    // * can be fixed values or resolve through data-pack number providers.
+    // *
+    // * @return the fuel settings, or {@code null} if the component is absent
+    // */
+    // @Nullable
+    // public BrewingFuelHelper getBrewingFuel() {
+    // BrewingFuel fuel = stack.get(DataComponents.BREWING_FUEL);
+    // return fuel == null ? null : new BrewingFuelHelper(fuel);
+    // }
+    //? }
 
     @Nullable
     private static DataComponentType<?> findComponentType(String id) {

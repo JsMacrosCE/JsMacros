@@ -5,6 +5,8 @@ package com.jsmacrosce;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentMap;
@@ -13,6 +15,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+//? if >=26.3 {
+// import net.minecraft.resources.ResourceKey;
+//?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.network.Filterable;
@@ -33,6 +38,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.BundleContents;
+//? if >=26.3 {
+// import net.minecraft.world.item.component.BrewingFuel;
+// import net.minecraft.world.item.component.CookingFuel;
+// import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+// import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+//?}
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
@@ -41,6 +52,7 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
@@ -55,7 +67,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.saveddata.maps.MapId;
 
 import java.util.List;
 import java.util.Optional;
@@ -86,6 +100,10 @@ public final class ItemStackComponentsTest {
         checkFireworks();
         checkToolAndCooldown();
         checkAppearance();
+        checkNavigationItems();
+        //? if >=26.3 {
+        // checkFuels();
+        //?}
         System.out.println("ItemStackComponents: " + checks + " checks passed");
     }
 
@@ -352,6 +370,66 @@ public final class ItemStackComponentsTest {
         check(equip.getAllowedEntityTypeIds().isEmpty()
                 && equip.getAllowedEntityTypeTagId().equals("test:wearers"), "unloaded entity type tag preserves ID");
     }
+
+    private static void checkNavigationItems() {
+        ItemStack compass = new ItemStack(Items.COMPASS);
+        var compassComponents = new ItemStackHelper(compass).getComponents();
+        check(compassComponents.getLodestoneTracker() == null, "compass without a tracker");
+
+        var targetPos = new BlockPos.MutableBlockPos(12, 70, -9);
+        compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(
+                Optional.of(GlobalPos.of(Level.NETHER, targetPos)), false));
+        var tracker = compassComponents.getLodestoneTracker();
+        var pos = tracker.getTargetPos();
+        check("minecraft:the_nether".equals(tracker.getTargetDimension())
+                && pos.getX() == 12 && pos.getY() == 70 && pos.getZ() == -9, "lodestone target dimension and position");
+        check(!tracker.isTracked() && pos.getRaw() != targetPos, "untracked targets are readable and positions are immutable");
+
+        compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.empty(), true));
+        tracker = compassComponents.getLodestoneTracker();
+        check(tracker.isTracked() && tracker.getTargetPos() == null
+                && tracker.getTargetDimension() == null, "tracker remains present after clearing its target");
+
+        ItemStack map = new ItemStack(Items.FILLED_MAP);
+        var mapComponents = new ItemStackHelper(map).getComponents();
+        check(mapComponents.getMapId() == null, "map without an assigned ID");
+        map.set(DataComponents.MAP_ID, new MapId(0));
+        check(mapComponents.getMapId() == 0 && mapComponents.get("map_id").asNumberHelper().asInt() == 0, "zero is a valid map ID");
+        map.set(DataComponents.MAP_ID, new MapId(42));
+        check(mapComponents.getMapId() == 42, "existing view sees an updated map ID");
+        map.remove(DataComponents.MAP_ID);
+        check(mapComponents.getMapId() == null, "removed map ID is absent");
+    }
+
+    //? if >=26.3 {
+    // private static void checkFuels() {
+    //     ItemStack furnaceFuel = new ItemStack(Items.COAL);
+    //     var components = new ItemStackHelper(furnaceFuel).getComponents();
+    //     check(components.getCookingFuel() == null && components.getBrewingFuel() == null, "no fuel components");
+
+    //     furnaceFuel.set(DataComponents.COOKING_FUEL,
+    //             new CookingFuel(new ResolvableInt.Constant(1600), new ResolvableFloat.Constant(1.5F)));
+    //     var cooking = components.getCookingFuel();
+    //     check(cooking.getBurnTimeTicks() == 1600 && cooking.getBurnTimeProviderId() == null, "constant cooking time");
+    //     check(cooking.getSpeedMultiplier() == 1.5F && cooking.getSpeedMultiplierProviderId() == null, "constant cooking speed");
+
+    //     var burnProvider = ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, ResourceLocation.parse("test:burn_time"));
+    //     var speedProvider = ResourceKey.create(Registries.CONTEXT_FLOAT_PROVIDER, ResourceLocation.parse("test:speed"));
+    //     furnaceFuel.set(DataComponents.COOKING_FUEL,
+    //             new CookingFuel(new ResolvableInt.Reference(burnProvider), new ResolvableFloat.Reference(speedProvider)));
+    //     cooking = components.getCookingFuel();
+    //     check(cooking.getBurnTimeTicks() == null && "test:burn_time".equals(cooking.getBurnTimeProviderId()), "provider cooking time");
+    //     check(cooking.getSpeedMultiplier() == null && "test:speed".equals(cooking.getSpeedMultiplierProviderId()), "provider cooking speed");
+
+    //     ItemStack brewingFuel = new ItemStack(Items.BLAZE_POWDER);
+    //     var brewingComponents = new ItemStackHelper(brewingFuel).getComponents();
+    //     brewingFuel.set(DataComponents.BREWING_FUEL,
+    //             new BrewingFuel(new ResolvableInt.Constant(20), new ResolvableFloat.Constant(1F)));
+    //     var brewing = brewingComponents.getBrewingFuel();
+    //     check(brewing.getUses() == 20 && brewing.getUsesProviderId() == null, "constant brewing uses");
+    //     check(brewing.getSpeedMultiplier() == 1F && brewing.getSpeedMultiplierProviderId() == null, "constant brewing speed");
+    // }
+    //?}
 
     private static void check(boolean success, String message) {
         checks++;

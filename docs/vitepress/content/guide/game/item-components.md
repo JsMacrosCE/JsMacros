@@ -46,6 +46,8 @@ and its component view again.
 | Rocket flight duration and explosions, or a firework star's appearance | `getFireworks()`, `getFireworkExplosion()` |
 | Mining rules, attribute modifiers, or configured cooldown | `getTool()`, `getAttributeModifiers()`, `getUseCooldown()` |
 | Equipment rules, trim, dye color, or resource-pack model data | `getEquippable()`, `getArmorTrim()`, `getDyedColor()`, `getCustomModelData()` |
+| A compass's lodestone target or a filled map's ID | `getLodestoneTracker()`, `getMapId()` |
+| Furnace or brewing fuel settings (26.3 and later) | `getCookingFuel()`, `getBrewingFuel()` |
 
 A few readings answer different questions even on the same stack:
 
@@ -79,14 +81,15 @@ stored filtered version when available.
 ## Look up a component by ID
 
 Use `getIds()` to discover which components are present, then `get(id)` to read one
-that has no typed getter. For example, hold a filled map to look up its map ID:
+that has no typed getter. For example, hold an enchanted golden apple to inspect
+its rarity:
 
 ```js
 const components = Player.getPlayer()?.getMainHand().getComponents();
 if (components != null) {
-  const mapId = components.get("minecraft:map_id");
-  if (mapId !== null) {
-    Chat.log(mapId.toString());
+  const rarity = components.get("minecraft:rarity");
+  if (rarity !== null) {
+    Chat.log(rarity.asString());
   }
 }
 ```
