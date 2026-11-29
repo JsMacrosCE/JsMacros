@@ -51,6 +51,12 @@ public final class EntityHelpers {
     public static final Class<EndCrystalEntityHelper> EndCrystal = EndCrystalEntityHelper.class;
     public static final Class<ItemFrameEntityHelper> ItemFrame = ItemFrameEntityHelper.class;
     public static final Class<PaintingEntityHelper> Painting = PaintingEntityHelper.class;
+    //? if >=1.21.10 {
+    /*public static final Class<MannequinEntityHelper> Mannequin = MannequinEntityHelper.class;
+    *///?}
+    //? if >=26.3 {
+    /*public static final Class<CushionEntityHelper> Cushion = CushionEntityHelper.class;
+    *///?}
     public static final Class<DisplayEntityHelper> Display = DisplayEntityHelper.class;
     public static final Class<BlockDisplayEntityHelper> BlockDisplay = BlockDisplayEntityHelper.class;
     public static final Class<ItemDisplayEntityHelper> ItemDisplay = ItemDisplayEntityHelper.class;
@@ -59,6 +65,14 @@ public final class EntityHelpers {
     public static final Class<BlazeEntityHelper> Blaze = BlazeEntityHelper.class;
     public static final Class<CreeperEntityHelper> Creeper = CreeperEntityHelper.class;
     public static final Class<CreakingEntityHelper> Creaking = CreakingEntityHelper.class;
+    public static final Class<BreezeEntityHelper> Breeze = BreezeEntityHelper.class;
+    public static final Class<BoggedEntityHelper> Bogged = BoggedEntityHelper.class;
+    //? if >=1.21.10 {
+    /*public static final Class<CopperGolemEntityHelper> CopperGolem = CopperGolemEntityHelper.class;
+    *///?}
+    //? if >=26.2 {
+    /*public static final Class<SulfurCubeEntityHelper> SulfurCube = SulfurCubeEntityHelper.class;
+    *///?}
     public static final Class<DrownedEntityHelper> Drowned = DrownedEntityHelper.class;
     public static final Class<EndermanEntityHelper> Enderman = EndermanEntityHelper.class;
     public static final Class<GhastEntityHelper> Ghast = GhastEntityHelper.class;
@@ -69,6 +83,7 @@ public final class EntityHelpers {
     public static final Class<PillagerEntityHelper> Pillager = PillagerEntityHelper.class;
     public static final Class<ShulkerEntityHelper> Shulker = ShulkerEntityHelper.class;
     public static final Class<SlimeEntityHelper> Slime = SlimeEntityHelper.class;
+    public static final Class<SkeletonEntityHelper> Skeleton = SkeletonEntityHelper.class;
     public static final Class<SpellcastingIllagerEntityHelper> SpellcastingIllager = SpellcastingIllagerEntityHelper.class;
     public static final Class<SpiderEntityHelper> Spider = SpiderEntityHelper.class;
     public static final Class<VexEntityHelper> Vex = VexEntityHelper.class;
@@ -85,6 +100,12 @@ public final class EntityHelpers {
     // Including parent helpers lets scripts check for any horse-like helper, not just one entity ID.
     public static final Class<AbstractHorseEntityHelper> AbstractHorse = AbstractHorseEntityHelper.class;
     public static final Class<HorseEntityHelper> Horse = HorseEntityHelper.class;
+    public static final Class<CamelEntityHelper> Camel = CamelEntityHelper.class;
+    public static final Class<SnifferEntityHelper> Sniffer = SnifferEntityHelper.class;
+    public static final Class<ArmadilloEntityHelper> Armadillo = ArmadilloEntityHelper.class;
+    //? if >=1.21.6 {
+    public static final Class<HappyGhastEntityHelper> HappyGhast = HappyGhastEntityHelper.class;
+    //? }
     public static final Class<DonkeyEntityHelper> Donkey = DonkeyEntityHelper.class;
     public static final Class<LlamaEntityHelper> Llama = LlamaEntityHelper.class;
     public static final Class<AllayEntityHelper> Allay = AllayEntityHelper.class;
@@ -94,6 +115,8 @@ public final class EntityHelpers {
     public static final Class<CatEntityHelper> Cat = CatEntityHelper.class;
     public static final Class<DolphinEntityHelper> Dolphin = DolphinEntityHelper.class;
     public static final Class<FishEntityHelper> Fish = FishEntityHelper.class;
+    public static final Class<TadpoleEntityHelper> Tadpole = TadpoleEntityHelper.class;
+    public static final Class<SalmonEntityHelper> Salmon = SalmonEntityHelper.class;
     public static final Class<FoxEntityHelper> Fox = FoxEntityHelper.class;
     public static final Class<FrogEntityHelper> Frog = FrogEntityHelper.class;
     public static final Class<GoatEntityHelper> Goat = GoatEntityHelper.class;
@@ -103,6 +126,8 @@ public final class EntityHelpers {
     public static final Class<PandaEntityHelper> Panda = PandaEntityHelper.class;
     public static final Class<ParrotEntityHelper> Parrot = ParrotEntityHelper.class;
     public static final Class<PigEntityHelper> Pig = PigEntityHelper.class;
+    public static final Class<CowEntityHelper> Cow = CowEntityHelper.class;
+    public static final Class<ChickenEntityHelper> Chicken = ChickenEntityHelper.class;
     public static final Class<PolarBearEntityHelper> PolarBear = PolarBearEntityHelper.class;
     public static final Class<PufferfishEntityHelper> Pufferfish = PufferfishEntityHelper.class;
     public static final Class<RabbitEntityHelper> Rabbit = RabbitEntityHelper.class;

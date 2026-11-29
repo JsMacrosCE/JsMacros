@@ -74,4 +74,19 @@ public class AnimalEntityHelper<T extends Animal> extends MobEntityHelper<T> {
         return base.canMate(other.getRaw());
     }
 
+    /**
+     * Reports whether this animal's growth is locked by a golden dandelion. Age locking was
+     * added in Minecraft 26.1; older versions return {@code false}.
+     *
+     * @return {@code true} if the animal will not grow up
+     * @since 2.4.0
+     */
+    public boolean isAgeLocked() {
+        //? if >=26.1 {
+        /*return base.isAgeLocked();
+        *///?} else {
+        return false;
+        //?}
+    }
+
 }

@@ -1,12 +1,14 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.passive;
 
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.core.component.DataComponents;
+import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.api.helper.DyeColorHelper;
 
 /**
- * Provides access to wolf-specific state, including taming, collar color, begging, anger,
- * and wetness.
+ * Provides access to wolf-specific state, including taming, coat and sound variants, wolf
+ * armor, collar color, begging, anger and wetness.
  * <pre>
  * const player = Player.getPlayer();
  * const wolves = World.getEntities(32, "wolf");
@@ -81,6 +83,41 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
      */
     public boolean isWet() {
         return base.isWet;
+    }
+
+    /**
+     * Returns the wolf's coat variant ID, such as {@code minecraft:pale}.
+     *
+     * @return the variant ID, or {@code null} when the variant is not registry-backed
+     * @since 2.4.0
+     */
+    @Nullable
+    public String getVariant() {
+        var variant = base.get(DataComponents.WOLF_VARIANT);
+        if (variant == null) return null;
+        //? if >=1.21.11 {
+        /*return variant.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
+        *///?} else {
+        return variant.unwrapKey().map(key -> key.location().toString()).orElse(null);
+        //?}
+    }
+
+    /**
+     * Returns the wolf's sound variant ID. Sound variants select the ambient, hurt and death
+     * sounds independently of the coat.
+     *
+     * @return the sound variant ID, or {@code null} when it is not registry-backed
+     * @since 2.4.0
+     */
+    @Nullable
+    public String getSoundVariant() {
+        var variant = base.get(DataComponents.WOLF_SOUND_VARIANT);
+        if (variant == null) return null;
+        //? if >=1.21.11 {
+        /*return variant.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
+        *///?} else {
+        return variant.unwrapKey().map(key -> key.location().toString()).orElse(null);
+        //?}
     }
 
 }

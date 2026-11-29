@@ -11,10 +11,14 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.*;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -26,6 +30,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.piglin.Piglin;
@@ -58,8 +63,10 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.DirectionHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.boss.EnderDragonEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.boss.WitherEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.decoration.ArmorStandEntityHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.decoration.CushionEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.decoration.EndCrystalEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.decoration.ItemFrameEntityHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.decoration.MannequinEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.decoration.PaintingEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.display.BlockDisplayEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.display.DisplayEntityHelper;
@@ -144,6 +151,37 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.monster.Drowned;
 //? }
+
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.fish.Salmon;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.skeleton.Bogged;
+*///?} else {
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+//?}
+
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.animal.golem.CopperGolem;
+*///?}
+
+//? if 1.21.10 {
+/*import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
+*///?}
+
+//? if >=1.21.10 {
+/*import net.minecraft.world.entity.decoration.Mannequin;
+*///?}
+
+//? if >=26.2 {
+/*import net.minecraft.world.entity.monster.cubemob.SulfurCube;
+*///?}
+
+//? if >=26.3 {
+/*import net.minecraft.world.entity.decoration.Cushion;
+*///?}
 
 //? if >1.21.5 {
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -799,7 +837,23 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
                 return new WitchEntityHelper(((Witch) e));
             } else if (e instanceof Creaking) {
                 return new CreakingEntityHelper(((Creaking) e));
+            } else if (e instanceof Breeze) {
+                return new BreezeEntityHelper(((Breeze) e));
+            } else if (e instanceof Bogged) {
+                return new BoggedEntityHelper(((Bogged) e));
+            } else if (e instanceof AbstractSkeleton) {
+                return new SkeletonEntityHelper(((AbstractSkeleton) e));
             }
+            //? if >=1.21.10 {
+            /*if (e instanceof CopperGolem) {
+                return new CopperGolemEntityHelper(((CopperGolem) e));
+            }
+            *///? }
+            //? if >=26.2 {
+            /*if (e instanceof SulfurCube) {
+                return new SulfurCubeEntityHelper(((SulfurCube) e));
+            }
+            *///? }
             //? if >=26.2 {
             /*if (mob instanceof MagmaCube magmaCube) {
                 return new SlimeEntityHelper(magmaCube);
@@ -813,6 +867,18 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
                     return new NautilusEntityHelper(nautilus);
                 }
                 *///? }
+                if (e instanceof Camel) {
+                    return new CamelEntityHelper(((Camel) e));
+                } else if (e instanceof Sniffer) {
+                    return new SnifferEntityHelper(((Sniffer) e));
+                } else if (e instanceof Armadillo) {
+                    return new ArmadilloEntityHelper(((Armadillo) e));
+                }
+                //? if >=1.21.6 {
+                if (e instanceof HappyGhast) {
+                    return new HappyGhastEntityHelper(((HappyGhast) e));
+                }
+                //? }
                 if (e instanceof AbstractHorse) {
                     if (e instanceof Horse) {
                         return new HorseEntityHelper(((Horse) e));
@@ -843,6 +909,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
                     return new PandaEntityHelper(((Panda) e));
                 } else if (e instanceof Pig) {
                     return new PigEntityHelper(((Pig) e));
+                } else if (e instanceof Cow) {
+                    return new CowEntityHelper(((Cow) e));
+                } else if (e instanceof Chicken) {
+                    return new ChickenEntityHelper(((Chicken) e));
                 } else if (e instanceof PolarBear) {
                     return new PolarBearEntityHelper(((PolarBear) e));
                 } else if (e instanceof Rabbit) {
@@ -877,11 +947,15 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
                 return new IronGolemEntityHelper(((IronGolem) e));
             } else if (e instanceof SnowGolem) {
                 return new SnowGolemEntityHelper(((SnowGolem) e));
+            } else if (e instanceof Tadpole) {
+                return new TadpoleEntityHelper(((Tadpole) e));
             } else if (e instanceof AbstractFish) {
                 if (e instanceof Pufferfish) {
                     return new PufferfishEntityHelper(((Pufferfish) e));
                 } else if (e instanceof TropicalFish) {
                     return new TropicalFishEntityHelper(((TropicalFish) e));
+                } else if (e instanceof Salmon) {
+                    return new SalmonEntityHelper(((Salmon) e));
                 } else {
                     return new FishEntityHelper<>(((AbstractFish) e));
                 }
@@ -912,6 +986,16 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
         } else if (e instanceof Painting) {
             return new PaintingEntityHelper(((Painting) e));
         }
+        //? if >=1.21.10 {
+        /*if (e instanceof Mannequin) {
+            return new MannequinEntityHelper(((Mannequin) e));
+        }
+        *///? }
+        //? if >=26.3 {
+        /*if (e instanceof Cushion) {
+            return new CushionEntityHelper(((Cushion) e));
+        }
+        *///? }
 
         // Vehicles
         if (e instanceof AbstractBoat) {

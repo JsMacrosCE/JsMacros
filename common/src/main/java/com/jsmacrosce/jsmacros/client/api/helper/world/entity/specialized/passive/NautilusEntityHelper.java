@@ -3,18 +3,20 @@ package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.passi
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 
 //? if >=1.21.11 {
 /*import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
+import net.minecraft.world.entity.animal.nautilus.ZombieNautilus;
 *///? }
 
 /**
- * Reads a Nautilus or Zombie Nautilus mount, including its tame state, saddle, body armor, and
- * dash cooldown. Both entities use this helper, so use {@code getType()} when the difference
- * matters.
+ * Reads a Nautilus or Zombie Nautilus mount, including its tame state, saddle, body armor,
+ * dash cooldown and zombie variant. Both entities use this helper, so use {@code getType()} or
+ * {@code isZombie()} when the difference matters.
  * <pre>
  * const nautiluses = World.getEntities(32, "nautilus", "zombie_nautilus");
  * if (nautiluses !== null) {
@@ -150,6 +152,34 @@ public class NautilusEntityHelper extends TameableEntityHelper<TamableAnimal> {
         /*return ((AbstractNautilus) base).getJumpCooldown();
         *///? } else {
         return 0;
+        //?}
+    }
+
+    /**
+     * Reports whether this mount is a Zombie Nautilus rather than a regular Nautilus.
+     *
+     * @return {@code true} for a Zombie Nautilus
+     */
+    public boolean isZombie() {
+        //? if >=1.21.11 {
+        /*return base instanceof ZombieNautilus;
+        *///? } else {
+        return false;
+        //?}
+    }
+
+    /**
+     * Returns the Zombie Nautilus variant ID, such as {@code minecraft:temperate}. Regular
+     * Nautiluses have no variant.
+     *
+     * @return the variant ID, or {@code null} for a regular Nautilus
+     */
+    @Nullable
+    public String getVariant() {
+        //? if >=1.21.11 {
+        /*return base instanceof ZombieNautilus zombie ? zombie.getVariant().getRegisteredName() : null;
+        *///? } else {
+        return null;
         //?}
     }
 

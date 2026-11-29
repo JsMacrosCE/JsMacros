@@ -25,6 +25,12 @@ public final class ScriptTypeRegistryTest {
         if (!namespaces.get("EntityHelpers").containsKey("Enderman")) {
             throw new AssertionError("Stonecutter changed the public Enderman export");
         }
+        for (String modern : new String[]{"Camel", "Sniffer", "Armadillo", "Breeze", "Bogged",
+                "Salmon", "Cow", "Chicken", "Skeleton", "Tadpole"}) {
+            if (!namespaces.get("EntityHelpers").containsKey(modern)) {
+                throw new AssertionError("Missing modern entity export: " + modern);
+            }
+        }
         int count = namespaces.values().stream().mapToInt(java.util.Map::size).sum();
         System.out.println("Validated " + namespaces.size() + " script namespaces and " + count + " type exports");
     }
