@@ -25,7 +25,7 @@ import com.jsmacrosce.jsmacros.client.mixin.access.MixinFishingBobberEntity;
  */
 @DocletCategory("Entity Helpers")
 @SuppressWarnings("unused")
-public class FishingBobberEntityHelper extends EntityHelper<FishingHook> {
+public class FishingBobberEntityHelper extends ProjectileEntityHelper<FishingHook> {
 
     /**
      * Wraps the supplied fishing bobber and retains its reference for this helper.

@@ -1,7 +1,6 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile;
 
 import com.jsmacrosce.doclet.DocletCategory;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
 import com.jsmacrosce.jsmacros.client.mixin.access.MixinTridentEntity;
 
 //? if >=1.21.11 {
@@ -11,7 +10,8 @@ import net.minecraft.world.entity.projectile.ThrownTrident;
  //?}
 
 /**
- * A helper for querying a thrown trident's stored loyalty level and foil state.
+ * A helper for querying a thrown trident's stored loyalty level and foil state. Pickup, weapon,
+ * critical hit, and piercing state are available on the inherited arrow methods.
  * <pre>
  * const tridents = World.getEntities(32, "trident");
  * if (tridents !== null) {
@@ -27,7 +27,7 @@ import net.minecraft.world.entity.projectile.ThrownTrident;
  */
 @DocletCategory("Entity Helpers")
 @SuppressWarnings("unused")
-public class TridentEntityHelper extends EntityHelper<ThrownTrident> {
+public class TridentEntityHelper extends AbstractArrowEntityHelper<ThrownTrident> {
 
     /**
      * Wraps the supplied thrown trident and retains its reference for this helper.

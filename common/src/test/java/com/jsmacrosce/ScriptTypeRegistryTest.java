@@ -31,6 +31,14 @@ public final class ScriptTypeRegistryTest {
                 throw new AssertionError("Missing modern entity export: " + modern);
             }
         }
+        for (String projectileOrCart : new String[]{"Projectile", "AbstractArrow", "ThrowableItemProjectile",
+                "ThrownPotion", "Fireball", "HurtingProjectile", "WindCharge", "FireworkRocket",
+                "EyeOfEnder", "ExperienceOrb", "AbstractMinecart", "MinecartContainer", "Minecart",
+                "ChestMinecart", "HopperMinecart", "SpawnerMinecart", "CommandBlockMinecart"}) {
+            if (!namespaces.get("EntityHelpers").containsKey(projectileOrCart)) {
+                throw new AssertionError("Missing projectile or minecart export: " + projectileOrCart);
+            }
+        }
         int count = namespaces.values().stream().mapToInt(java.util.Map::size).sum();
         System.out.println("Validated " + namespaces.size() + " script namespaces and " + count + " type exports");
     }

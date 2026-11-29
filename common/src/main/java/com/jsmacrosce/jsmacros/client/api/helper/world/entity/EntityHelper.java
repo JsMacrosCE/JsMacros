@@ -78,13 +78,9 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.other.
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.other.InteractionEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.other.TntEntityHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.passive.*;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile.ArrowEntityHelper;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile.FishingBobberEntityHelper;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile.TridentEntityHelper;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile.WitherSkullEntityHelper;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.vehicle.BoatEntityHelper;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.vehicle.FurnaceMinecartEntityHelper;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.vehicle.TntMinecartEntityHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.other.ExperienceOrbEntityHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile.*;
+import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.vehicle.*;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import com.jsmacrosce.jsmacros.util.ChunkPosCompat;
 
@@ -166,6 +162,31 @@ import net.minecraft.world.entity.monster.AbstractSkeleton;
 //? if >=1.21.11 {
 /*import net.minecraft.world.entity.animal.golem.CopperGolem;
 *///?}
+
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.Fireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
+import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
+import net.minecraft.world.entity.vehicle.minecart.MinecartSpawner;
+*///?} else {
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.vehicle.MinecartChest;
+import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
+import net.minecraft.world.entity.vehicle.MinecartHopper;
+import net.minecraft.world.entity.vehicle.MinecartSpawner;
+import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
+//? }
 
 //? if 1.21.10 {
 /*import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
@@ -967,13 +988,29 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
         if (e instanceof Projectile) {
             if (e instanceof Arrow) {
                 return new ArrowEntityHelper(((Arrow) e));
-            } else if (e instanceof FishingHook) {
-                return new FishingBobberEntityHelper(((FishingHook) e));
+            } else if (e instanceof SpectralArrow) {
+                // Spectral arrows use the same helper; getColor() returns -1 for them.
+                return new ArrowEntityHelper(((SpectralArrow) e));
             } else if (e instanceof ThrownTrident) {
                 return new TridentEntityHelper(((ThrownTrident) e));
+            } else if (e instanceof FireworkRocketEntity) {
+                return new FireworkRocketEntityHelper(((FireworkRocketEntity) e));
+            } else if (e instanceof AbstractThrownPotion) {
+                return new ThrownPotionEntityHelper<>(((AbstractThrownPotion) e));
+            } else if (e instanceof ThrowableItemProjectile) {
+                return new ThrowableItemProjectileEntityHelper<>(((ThrowableItemProjectile) e));
+            } else if (e instanceof LargeFireball || e instanceof SmallFireball) {
+                return new FireballEntityHelper<>(((Fireball) e));
+            } else if (e instanceof AbstractWindCharge) {
+                return new WindChargeEntityHelper<>(((AbstractWindCharge) e));
             } else if (e instanceof WitherSkull) {
                 return new WitherSkullEntityHelper(((WitherSkull) e));
+            } else if (e instanceof DragonFireball) {
+                return new HurtingProjectileEntityHelper<>(((DragonFireball) e));
+            } else if (e instanceof FishingHook) {
+                return new FishingBobberEntityHelper(((FishingHook) e));
             }
+            return new ProjectileEntityHelper<>(((Projectile) e));
         }
 
         // Decorations
@@ -1000,10 +1037,23 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
         // Vehicles
         if (e instanceof AbstractBoat) {
             return new BoatEntityHelper(((AbstractBoat) e));
-        } else if (e instanceof MinecartFurnace) {
-            return new FurnaceMinecartEntityHelper(((MinecartFurnace) e));
-        } else if (e instanceof MinecartTNT) {
-            return new TntMinecartEntityHelper(((MinecartTNT) e));
+        } else if (e instanceof AbstractMinecart) {
+            if (e instanceof MinecartChest) {
+                return new ChestMinecartEntityHelper(((MinecartChest) e));
+            } else if (e instanceof MinecartHopper) {
+                return new HopperMinecartEntityHelper(((MinecartHopper) e));
+            } else if (e instanceof MinecartSpawner) {
+                return new SpawnerMinecartEntityHelper(((MinecartSpawner) e));
+            } else if (e instanceof MinecartCommandBlock) {
+                return new CommandBlockMinecartEntityHelper(((MinecartCommandBlock) e));
+            } else if (e instanceof MinecartFurnace) {
+                return new FurnaceMinecartEntityHelper(((MinecartFurnace) e));
+            } else if (e instanceof MinecartTNT) {
+                return new TntMinecartEntityHelper(((MinecartTNT) e));
+            } else if (e instanceof Minecart) {
+                return new MinecartEntityHelper(((Minecart) e));
+            }
+            return new AbstractMinecartEntityHelper<>(((AbstractMinecart) e));
         }
 
         // Other entities
@@ -1013,6 +1063,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
             return new FallingBlockEntityHelper(((FallingBlockEntity) e));
         } else if (e instanceof PrimedTnt) {
             return new TntEntityHelper(((PrimedTnt) e));
+        } else if (e instanceof EyeOfEnder) {
+            return new EyeOfEnderEntityHelper(((EyeOfEnder) e));
+        } else if (e instanceof ExperienceOrb) {
+            return new ExperienceOrbEntityHelper(((ExperienceOrb) e));
         }
 
         if (e instanceof LivingEntity) {

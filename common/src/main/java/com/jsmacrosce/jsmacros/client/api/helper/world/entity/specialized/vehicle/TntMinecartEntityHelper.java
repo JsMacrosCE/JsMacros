@@ -1,7 +1,6 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.vehicle;
 
 import com.jsmacrosce.doclet.DocletCategory;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
 
 //?  if >=1.21.11 {
 /*import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
@@ -28,7 +27,7 @@ import net.minecraft.world.entity.vehicle.MinecartTNT;
  */
 @DocletCategory("Entity Helpers")
 @SuppressWarnings("unused")
-public class TntMinecartEntityHelper extends EntityHelper<MinecartTNT> {
+public class TntMinecartEntityHelper extends AbstractMinecartEntityHelper<MinecartTNT> {
 
     /**
      * Wraps the supplied TNT minecart and retains a reference to it.

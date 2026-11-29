@@ -1,7 +1,6 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile;
 
 import com.jsmacrosce.doclet.DocletCategory;
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
 
 //? if >=1.21.11 {
 /*import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
@@ -28,7 +27,7 @@ import net.minecraft.world.entity.projectile.WitherSkull;
  */
 @DocletCategory("Entity Helpers")
 @SuppressWarnings("unused")
-public class WitherSkullEntityHelper extends EntityHelper<WitherSkull> {
+public class WitherSkullEntityHelper extends HurtingProjectileEntityHelper<WitherSkull> {
 
     /**
      * Wraps the supplied wither skull and retains its reference for this helper.

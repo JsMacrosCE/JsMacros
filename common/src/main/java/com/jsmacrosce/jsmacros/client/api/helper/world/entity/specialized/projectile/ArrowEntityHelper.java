@@ -1,6 +1,5 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projectile;
 
-import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
 import com.jsmacrosce.doclet.DocletCategory;
 
 //? if >=1.21.11 {
@@ -12,7 +11,8 @@ import net.minecraft.world.entity.projectile.Arrow;
 //? }
 
 /**
- * An arrow projectile, including ordinary, tipped, and spectral arrows.
+ * An arrow projectile, including ordinary, tipped, and spectral arrows. Pickup, weapon, critical
+ * hit, and piercing state are available on the inherited arrow methods.
  *
  * <pre>
  * const arrows = World.getEntities(32, "arrow", "spectral_arrow");
@@ -30,7 +30,7 @@ import net.minecraft.world.entity.projectile.Arrow;
  */
 @DocletCategory("Entity Helpers")
 @SuppressWarnings("unused")
-public class ArrowEntityHelper extends EntityHelper<AbstractArrow> {
+public class ArrowEntityHelper extends AbstractArrowEntityHelper<AbstractArrow> {
 
     /**
      * Wraps the supplied arrow projectile and retains its reference for this helper.
@@ -53,26 +53,6 @@ public class ArrowEntityHelper extends EntityHelper<AbstractArrow> {
             return ((Arrow) base).getColor();
         }
         return -1;
-    }
-
-    /**
-     * Returns whether the arrow is marked for critical-hit damage. Hitting a block clears this state.
-     *
-     * @return {@code true} if the critical-hit flag is set; {@code false} otherwise.
-     * @since 1.8.4
-     */
-    public boolean isCritical() {
-        return base.isCritArrow();
-    }
-
-    /**
-     * Returns the arrow's piercing level. Hitting a block clears the level.
-     *
-     * @return the arrow's piercing level.
-     * @since 1.8.4
-     */
-    public int getPiercingLevel() {
-        return base.getPierceLevel();
     }
 
 }
