@@ -39,4 +39,9 @@ public final class Inventories {
     public static final Class<LoomInventory> Loom = LoomInventory.class;
     public static final Class<SmithingInventory> Smithing = SmithingInventory.class;
     public static final Class<StoneCutterInventory> StoneCutter = StoneCutterInventory.class;
+    public static final Class<CrafterInventory> Crafter = CrafterInventory.class;
+    public static final Class<LecternInventory> Lectern = LecternInventory.class;
+    //? if >=1.21.11 {
+    /*public static final Class<NautilusInventory> Nautilus = NautilusInventory.class;
+    *///? }
 }

@@ -116,11 +116,16 @@ public class JsMacrosClient extends JsMacros {
                     case SmokerScreen ignored -> "Smoker";
                     case CartographyTableScreen ignored -> "Cartography Table";
                     case StonecutterScreen ignored -> "Stonecutter";
+                    case CrafterScreen ignored -> "Crafter";
                     case InventoryScreen ignored -> "Survival Inventory";
                     case HorseInventoryScreen ignored -> "Horse";
+                    //? if >=1.21.11 {
+                    /*case NautilusInventoryScreen ignored -> "Nautilus";
+                    *///? }
                     case CreativeModeInventoryScreen ignored -> "Creative Inventory";
                     default -> s.getClass().getName();
                 };
+            case LecternScreen ignored -> "Lectern";
             case ChatScreen ignored -> "Chat";
             default -> {
                 Component t = s.getTitle();

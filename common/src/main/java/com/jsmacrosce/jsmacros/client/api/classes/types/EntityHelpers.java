@@ -58,6 +58,7 @@ public final class EntityHelpers {
     public static final Class<AbstractPiglinEntityHelper> AbstractPiglin = AbstractPiglinEntityHelper.class;
     public static final Class<BlazeEntityHelper> Blaze = BlazeEntityHelper.class;
     public static final Class<CreeperEntityHelper> Creeper = CreeperEntityHelper.class;
+    public static final Class<CreakingEntityHelper> Creaking = CreakingEntityHelper.class;
     public static final Class<DrownedEntityHelper> Drowned = DrownedEntityHelper.class;
     public static final Class<EndermanEntityHelper> Enderman = EndermanEntityHelper.class;
     public static final Class<GhastEntityHelper> Ghast = GhastEntityHelper.class;
@@ -78,6 +79,9 @@ public final class EntityHelpers {
     public static final Class<ZombieVillagerEntityHelper> ZombieVillager = ZombieVillagerEntityHelper.class;
     public static final Class<AnimalEntityHelper> Animal = AnimalEntityHelper.class;
     public static final Class<TameableEntityHelper> Tameable = TameableEntityHelper.class;
+    //? if >=1.21.11 {
+    /*public static final Class<NautilusEntityHelper> Nautilus = NautilusEntityHelper.class;
+    *///? }
     // Including parent helpers lets scripts check for any horse-like helper, not just one entity ID.
     public static final Class<AbstractHorseEntityHelper> AbstractHorse = AbstractHorseEntityHelper.class;
     public static final Class<HorseEntityHelper> Horse = HorseEntityHelper.class;

@@ -200,8 +200,11 @@ public class FHud extends BaseLibrary {
             | 'Smoker'
             | 'Cartography Table'
             | 'Stonecutter'
+            | 'Crafter'
             | 'Survival Inventory'
             | 'Horse'
+            | 'Nautilus'
+            | 'Lectern'
             | 'Creative Inventory'
             | 'Chat'
             | string & {}

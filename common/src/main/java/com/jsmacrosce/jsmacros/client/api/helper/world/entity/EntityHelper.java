@@ -26,6 +26,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.warden.Warden;
@@ -109,6 +110,7 @@ import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.cow.MushroomCow;
 import net.minecraft.world.entity.animal.parrot.Parrot;
@@ -795,6 +797,8 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
                 return new WardenEntityHelper(((Warden) e));
             } else if (e instanceof Witch) {
                 return new WitchEntityHelper(((Witch) e));
+            } else if (e instanceof Creaking) {
+                return new CreakingEntityHelper(((Creaking) e));
             }
             //? if >=26.2 {
             /*if (mob instanceof MagmaCube magmaCube) {
@@ -804,6 +808,11 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
 
             // Animals
             if (e instanceof Animal) {
+                //? if >=1.21.11 {
+                /*if (e instanceof AbstractNautilus nautilus) {
+                    return new NautilusEntityHelper(nautilus);
+                }
+                *///? }
                 if (e instanceof AbstractHorse) {
                     if (e instanceof Horse) {
                         return new HorseEntityHelper(((Horse) e));

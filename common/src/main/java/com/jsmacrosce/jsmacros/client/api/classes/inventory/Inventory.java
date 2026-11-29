@@ -35,7 +35,7 @@ import net.minecraft.world.inventory.ClickType;
 //? }
 
 /**
- * Wraps a container screen's menu; specialized subclasses represent recognized screen types.
+ * Wraps a screen's menu; specialized subclasses represent recognized screen types.
  * Use {@code instanceof Inventories.Crafting} and the other {@code Inventories} names to branch
  * on those wrapper types; {@link #getType()} returns the screen name used for identification.
  * Slot indices refer to the menu's full slot list. {@link #getMap()} groups applicable indices
@@ -53,14 +53,14 @@ import net.minecraft.world.inventory.ClickType;
  *   Chat.log(`${id} x ${counts.get(id)}`);
  * }
  * </pre>
- * @param <T> concrete container screen type wrapped by this inventory
+ * @param <T> concrete screen type wrapped by this inventory
  *
  * @author Wagyourtail
  * @since 1.0.8
  */
 @DocletCategory("Inventory")
 @SuppressWarnings("unused")
-public class Inventory<T extends AbstractContainerScreen<?>> {
+public class Inventory<T extends Screen> {
     private enum InventoryAction {
         PICKUP,
         CLONE,
@@ -101,17 +101,19 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
     }
 
     /**
-     * Wraps a container screen without falling back to another inventory. Recognized screen types
-     * receive specialized wrappers; other container screens receive a base wrapper.
+     * Wraps a screen without falling back to another inventory. Recognized screen types receive
+     * specialized wrappers; other container screens receive a base wrapper.
      *
      * @param s the screen to describe
-     * @return a handler for the container behind it, or {@code null} if it is not a container
-     *         screen
+     * @return a handler for the menu behind it, or {@code null} if it is not a supported screen
      * @since 1.0.8
      */
     @Nullable
     public static Inventory<?> create(@Nullable Screen s) {
-        if (s instanceof AbstractContainerScreen) {
+        if (s instanceof LecternScreen lecternScreen) {
+            return new LecternInventory(lecternScreen);
+        }
+        if (s instanceof AbstractContainerScreen<?> containerScreen) {
             if (s instanceof MerchantScreen) {
                 return new VillagerInventory((MerchantScreen) s);
             } else if (s instanceof EnchantmentScreen) {
@@ -134,6 +136,8 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 return new SmithingInventory((SmithingScreen) s);
             } else if (s instanceof StonecutterScreen) {
                 return new StoneCutterInventory((StonecutterScreen) s);
+            } else if (s instanceof CrafterScreen) {
+                return new CrafterInventory((CrafterScreen) s);
             } else if (s instanceof CraftingScreen) {
                 return new CraftingInventory((CraftingScreen) s);
             } else if (s instanceof InventoryScreen) {
@@ -142,17 +146,26 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 return new CreativeInventory((CreativeModeInventoryScreen) s);
             } else if (s instanceof HorseInventoryScreen) {
                 return new HorseInventory((HorseInventoryScreen) s);
-            } else if (s instanceof ContainerScreen || s instanceof DispenserScreen || s instanceof HopperScreen || s instanceof ShulkerBoxScreen) {
-                return new ContainerInventory<>((AbstractContainerScreen<?>) s);
             }
-            return new Inventory<>((AbstractContainerScreen<?>) s);
+            //? if >=1.21.11 {
+            /*else if (s instanceof NautilusInventoryScreen) {
+                return new NautilusInventory((NautilusInventoryScreen) s);
+            }
+            *///? }
+            else if (s instanceof ContainerScreen || s instanceof DispenserScreen || s instanceof HopperScreen || s instanceof ShulkerBoxScreen) {
+                return new ContainerInventory<>(containerScreen);
+            }
+            return new Inventory<>(containerScreen);
         }
         return null;
     }
 
     protected Inventory(T inventory) {
+        if (!(inventory instanceof MenuAccess<?> menuAccess)) {
+            throw new IllegalArgumentException("Inventory wrappers require a screen with a menu");
+        }
         this.inventory = inventory;
-        this.handler = inventory.getMenu();
+        this.handler = menuAccess.getMenu();
         this.player = mc.player;
         assert player != null;
         this.man = mc.gameMode;
@@ -592,7 +605,10 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
         if (this.inventory != GuiCompat.screen(mc)) {
             throw new RuntimeException("Inventory screen is not open.");
         }
-        Slot s = ((IInventory) this.inventory).jsmacros_getSlotUnder(x, y);
+        if (!(this.inventory instanceof IInventory screen)) {
+            throw new RuntimeException("This screen does not expose slot hit-testing.");
+        }
+        Slot s = screen.jsmacros_getSlotUnder(x, y);
         if (s == null) {
             return AbstractContainerMenu.SLOT_CLICKED_OUTSIDE;
         }
@@ -651,6 +667,8 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 'Survival Inventory': PlayerInventory;
                 'Horse': HorseInventory;
                 'Creative Inventory': CreativeInventory;
+                'Crafter': CrafterInventory;
+                'Lectern': LecternInventory;
             }
             """
     )
@@ -683,6 +701,7 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 type BrewingStand     = _invio | 'fuel';
                 type Crafting         = _invio;
                 type Crafter          = _inv | 'input' | 'preview';
+                type Lectern          = 'book';
                 type Enchantment      = _inv | 'lapis' | 'item';
                 type Loom             = _inv | 'output' | 'pattern' | 'dye' | 'banner';
                 type Stonecutter      = _invio;
@@ -702,6 +721,7 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 | BrewingStand
                 | Crafting
                 | Crafter
+                | Lectern
                 | Enchantment
                 | Loom
                 | Stonecutter
@@ -792,7 +812,11 @@ public class Inventory<T extends AbstractContainerScreen<?>> {
                 map.remove("craft_out");
             }
         } else {
-            if (inventory instanceof CrafterScreen) {
+            if (inventory instanceof LecternScreen) {
+                // A lectern menu synchronizes only the book slot, not the player inventory.
+                map.put("book", new int[]{0});
+                return map;
+            } else if (inventory instanceof CrafterScreen) {
                 // The recipe preview comes after the player slots.
                 --slots;
                 map.put("input", JsMacros.range(slots - 9 - 27));
