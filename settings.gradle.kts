@@ -72,14 +72,14 @@ stonecutter {
     centralScript = "build.gradle.kts"
 
     create(rootProject) {
-        versions("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3")
+        versions("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4")
 
         branch("common") {
-            versions("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3")
+            versions("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4")
         }
         branch("fabric") {
             versions("1.21.5", "1.21.8", "1.21.10", "1.21.11")
-            versions("26.1.2", "26.2", "26.3").buildscript("unobf.gradle.kts")
+            versions("26.1.2", "26.2", "26.3", "26.4").buildscript("unobf.gradle.kts")
         }
         branch("neoforge") {
             versions("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3")
