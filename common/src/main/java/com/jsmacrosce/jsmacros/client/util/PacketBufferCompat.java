@@ -3,12 +3,14 @@ package com.jsmacrosce.jsmacros.client.util;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.jsmacrosce.doclet.DocletIgnore;
+import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamDecoder;
 import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.util.Crypt;
@@ -27,6 +29,18 @@ import java.util.Map;
 @DocletIgnore
 public final class PacketBufferCompat {
     private PacketBufferCompat() {
+    }
+
+    public static FriendlyByteBuf copy(FriendlyByteBuf source) {
+        ByteBuf bytes = source.copy();
+        if (source instanceof RegistryFriendlyByteBuf registryBuffer) {
+            //? if >=26.4 {
+            /*return new RegistryFriendlyByteBuf(bytes, registryBuffer.registries(), registryBuffer.ids());
+            *///?} else {
+            return new RegistryFriendlyByteBuf(bytes, registryBuffer.registryAccess());
+            //?}
+        }
+        return new FriendlyByteBuf(bytes);
     }
 
     public static <T> void writeCollection(FriendlyByteBuf buf, Collection<T> values,

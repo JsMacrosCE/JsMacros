@@ -130,9 +130,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     @Nullable
     private final Packet<?> packet;
     private final String protocol;
-    private final ByteBuf original;
-    @Nullable
-    private final RegistryAccess originalRegistryAccess;
+    private final FriendlyByteBuf original;
 
     /**
      * Creates a fresh buffer with no originating packet and the default {@code play} phase.
@@ -142,8 +140,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
         super(getBuffer(null));
         this.packet = null;
         this.protocol = "play";
-        this.original = base.copy();
-        this.originalRegistryAccess = base instanceof RegistryFriendlyByteBuf registryBuffer ? registryBuffer.registryAccess() : null;
+        this.original = PacketBufferCompat.copy(base);
     }
 
     /**
@@ -157,8 +154,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
         super(base);
         this.packet = null;
         this.protocol = "play";
-        this.original = base.copy();
-        this.originalRegistryAccess = base instanceof RegistryFriendlyByteBuf registryBuffer ? registryBuffer.registryAccess() : null;
+        this.original = PacketBufferCompat.copy(base);
     }
 
     /**
@@ -195,8 +191,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
         if (codec == null) throw new IllegalArgumentException("Packet has no standalone codec: " + packetClass);
         codec.encode(base, packet);
 
-        this.original = base.copy();
-        this.originalRegistryAccess = base instanceof RegistryFriendlyByteBuf registryBuffer ? registryBuffer.registryAccess() : null;
+        this.original = PacketBufferCompat.copy(base);
     }
 
     private static FriendlyByteBuf getBuffer(Packet<?> packet) {
@@ -516,9 +511,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
      * @since 1.8.4
      */
     public PacketByteBufferHelper reset() {
-        base = originalRegistryAccess != null
-                ? new RegistryFriendlyByteBuf(original.copy(), originalRegistryAccess)
-                : new FriendlyByteBuf(original.copy());
+        base = PacketBufferCompat.copy(original);
         return this;
     }
 
@@ -2219,6 +2212,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
         PACKETS.put("ClientboundForgetLevelChunkPacket", net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket.class);
         PACKETS.put("ClientboundGameEventPacket", net.minecraft.network.protocol.game.ClientboundGameEventPacket.class);
         PACKETS.put("ClientboundHelloPacket", net.minecraft.network.protocol.login.ClientboundHelloPacket.class);
+        //? if >=26.4 {
+        /*PACKETS.put("ClientboundKeyPacket", net.minecraft.network.protocol.login.ClientboundKeyPacket.class);
+        *///?}
         PACKETS.put("ClientboundHurtAnimationPacket", net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket.class);
         PACKETS.put("ClientboundInitializeBorderPacket", net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket.class);
         PACKETS.put("ClientboundKeepAlivePacket", net.minecraft.network.protocol.common.ClientboundKeepAlivePacket.class);
@@ -2227,6 +2223,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
         PACKETS.put("ClientboundLevelParticlesPacket", net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.class);
         PACKETS.put("ClientboundLightUpdatePacket", net.minecraft.network.protocol.game.ClientboundLightUpdatePacket.class);
         PACKETS.put("ClientboundLoginCompressionPacket", net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket.class);
+        //? if >=26.4 {
+        /*PACKETS.put("ClientboundSetupCompressionPacket", net.minecraft.network.protocol.login.ClientboundSetupCompressionPacket.class);
+        *///?}
         PACKETS.put("ClientboundLoginDisconnectPacket", net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket.class);
         PACKETS.put("ClientboundLoginFinishedPacket", net.minecraft.network.protocol.login.ClientboundLoginFinishedPacket.class);
         PACKETS.put("ClientboundLoginPacket", net.minecraft.network.protocol.game.ClientboundLoginPacket.class);
