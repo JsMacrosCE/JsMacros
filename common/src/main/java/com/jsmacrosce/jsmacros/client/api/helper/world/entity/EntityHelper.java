@@ -87,6 +87,7 @@ import com.jsmacrosce.jsmacros.util.ChunkPosCompat;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 //? if >=26.2 {
@@ -1191,7 +1192,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
         var server = client.getSingleplayerServer();
         var dimension = base.level().dimension();
         var uuid = base.getUUID();
-        java.util.function.Supplier<EntityHelper<?>> lookup = () -> {
+        Supplier<EntityHelper<?>> lookup = () -> {
             var level = server.getLevel(dimension);
             if (level == null) return null;
             Entity entity = level.getEntity(uuid);

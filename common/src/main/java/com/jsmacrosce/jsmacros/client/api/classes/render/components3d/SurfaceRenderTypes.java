@@ -29,6 +29,10 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 //? }
 
+//? if <=1.21.5 {
+/*import net.minecraft.util.TriState;
+*///? }
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -222,7 +226,7 @@ public final class SurfaceRenderTypes {
 
     //? if <=1.21.5 {
     /*private static RenderStateShard.TextureStateShard surfaceTextureState(ResourceLocation texture) {
-        return new RenderStateShard.TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false);
+        return new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false);
     }
     *///? } else if <=1.21.10 {
     private static RenderStateShard.TextureStateShard surfaceTextureState(ResourceLocation texture) {

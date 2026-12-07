@@ -1,7 +1,9 @@
 package com.jsmacrosce.jsmacros.core.test;
 
 import com.jsmacrosce.jsmacros.core.event.impl.EventCustom;
+import com.jsmacrosce.jsmacros.core.library.ScriptNamespace;
 import com.jsmacrosce.jsmacros.test.BaseTest;
+import com.jsmacrosce.jsmacros.test.stubs.CoreInstanceCreator;
 import org.intellij.lang.annotations.Language;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -29,14 +31,14 @@ public class JsTest extends BaseTest {
         warmUpLanguage("js");
     }
 
-    @com.jsmacrosce.jsmacros.core.library.ScriptNamespace("IntegrationTypes")
+    @ScriptNamespace("IntegrationTypes")
     public static final class TypeCatalog {
         public static final Class<StringBuilder> Builder = StringBuilder.class;
     }
 
     @Test
     public void scriptExecutionInstallsTypeNamespaces() throws InterruptedException {
-        com.jsmacrosce.jsmacros.test.stubs.CoreInstanceCreator.core.scriptTypeRegistry.register(TypeCatalog.class);
+        CoreInstanceCreator.core.scriptTypeRegistry.register(TypeCatalog.class);
         EventCustom result = runTestScript("""
                 const text = new IntegrationTypes.Builder('exports');
                 event.putString('test', text instanceof IntegrationTypes.Builder ? text.toString() : 'wrong type');

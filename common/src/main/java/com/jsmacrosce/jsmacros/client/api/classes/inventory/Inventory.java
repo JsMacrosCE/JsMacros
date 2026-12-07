@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -472,7 +473,7 @@ public class Inventory<T extends Screen> {
     public int quickAll(int slot, int button) {
         int count = 0;
         ItemStack cursorStack = handler.slots.get(slot).getItem().copy();
-        net.minecraft.world.Container hoverSlotInv = handler.slots.get(slot).container;
+        Container hoverSlotInv = handler.slots.get(slot).container;
         for (Slot slot2 : handler.slots) {
             if (slot2 != null
                     && slot2.mayPickup(mc.player)

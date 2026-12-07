@@ -21,6 +21,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 //? if >=26.2 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Quaternionf;
@@ -672,7 +673,7 @@ public class Item implements RenderElement, Alignable<Item> {
                 /*poseStack.translate(0, 0, OVERLAY_TEXT_Z_OFFSET);
                 *///? }
                 //? if >=26.2 {
-                /*sink.drawText(poseStack, net.minecraft.network.chat.Component.literal(text).getVisualOrderText(),
+                /*sink.drawText(poseStack, Component.literal(text).getVisualOrderText(),
                         tx, ty, 0xFFFFFFFF, true, Font.DisplayMode.POLYGON_OFFSET, light);
                 *///?} else {
                 mc.font.drawInBatch(text, tx, ty, 0xFFFFFFFF, true, poseStack.last().pose(), sink.getSource(), Font.DisplayMode.POLYGON_OFFSET, 0, light);

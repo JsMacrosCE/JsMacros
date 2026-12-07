@@ -40,6 +40,7 @@ import net.minecraft.world.phys.Vec3;
 //? if >=26.1 {
 /*import net.minecraft.core.Holder;
 import net.minecraft.world.clock.ClockManager;
+import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.timeline.Timeline;
 *///?}
 import org.apache.logging.log4j.core.jmx.Server;
@@ -1117,8 +1118,8 @@ public class FWorld extends BaseLibrary {
         if (world == null) return -1;
         //? if >=26.1 {
         /*return (int) Math.floorMod(
-            world.getOverworldClockTime() / net.minecraft.world.level.MoonPhase.PHASE_LENGTH,
-            (long) net.minecraft.world.level.MoonPhase.COUNT
+            world.getOverworldClockTime() / MoonPhase.PHASE_LENGTH,
+            (long) MoonPhase.COUNT
         );
         *///? } else if >=1.21.11 {
         /*return (int) (world.getDayTime() / 24000L % 8L + 8L) % 8;

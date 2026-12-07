@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 //? if <26.2 {
 import net.minecraft.client.renderer.MultiBufferSource;
 //?}
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2fStack;
@@ -58,7 +59,7 @@ public class Text implements RenderElement, Alignable<Text> {
     * the text to draw. Assigning this field directly does not update the cached
     * {@code width}; use {@code setText} to update both.
     */
-    public net.minecraft.network.chat.Component text;
+    public Component text;
     /**
     * the scale applied to this text and its dimensions. Builder-created text defaults
     * to {@code 1}; constructors take the scale as an argument. Negative values are
@@ -119,7 +120,7 @@ public class Text implements RenderElement, Alignable<Text> {
     * @param rotation the rotation in degrees, folded into a single turn
     */
     public Text(String text, int x, int y, int color, int zIndex, boolean shadow, double scale, float rotation) {
-        this(TextHelper.wrap(net.minecraft.network.chat.Component.literal(text)), x, y, color, zIndex, shadow, scale, rotation);
+        this(TextHelper.wrap(Component.literal(text)), x, y, color, zIndex, shadow, scale, rotation);
     }
 
     /**
@@ -215,7 +216,7 @@ public class Text implements RenderElement, Alignable<Text> {
     * @since 1.0.5
     */
     public Text setText(String text) {
-        this.text = net.minecraft.network.chat.Component.literal(text);
+        this.text = Component.literal(text);
         this.width = mc.font.width(text);
         return this;
     }
@@ -631,7 +632,7 @@ public class Text implements RenderElement, Alignable<Text> {
     public static class Builder extends RenderElementBuilder<Text> implements Alignable<Builder> {
         private int x = 0;
         private int y = 0;
-        private net.minecraft.network.chat.Component text = net.minecraft.network.chat.Component.empty();
+        private Component text = Component.empty();
         private int color = 0xFFFFFFFF;
         private double scale = 1;
         private float rotation = 0;
@@ -688,7 +689,7 @@ public class Text implements RenderElement, Alignable<Text> {
         */
         public Builder text(String text) {
             if (text != null) {
-                this.text = net.minecraft.network.chat.Component.literal(text);
+                this.text = Component.literal(text);
             }
             return this;
         }

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletCategory;
@@ -145,7 +146,7 @@ public class ScriptScreen extends BaseScreen {
      * @since 1.4.0
      */
     public void setParent(IScreen parent) {
-        this.parent = (net.minecraft.client.gui.screens.Screen) parent;
+        this.parent = (Screen) parent;
     }
 
     /**

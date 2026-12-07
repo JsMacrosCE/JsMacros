@@ -6,6 +6,12 @@ import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
+import net.minecraft.util.CommonColors;
+import net.minecraft.world.item.component.FireworkExplosion;
+*///? }
+
 /**
  * Wraps a dye color and exposes its name, index, and game-defined colors.
  * <p>
@@ -59,7 +65,7 @@ public class DyeColorHelper extends BaseHelper<DyeColor> {
      */
     public int getColorValue() {
         //? if >=26.4 {
-        /*return net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(base);
+        /*return CommonColors.TEXTURE_TINT_COLORS.pick(base);
         *///?} else {
         return base.getTextureDiffuseColor();
         //?}
@@ -74,7 +80,7 @@ public class DyeColorHelper extends BaseHelper<DyeColor> {
      */
     public int getFireworkColor() {
         //? if >=26.4 {
-        /*return net.minecraft.world.item.component.FireworkExplosion.defaultFireworkTint(base) & 0xFFFFFF;
+        /*return FireworkExplosion.defaultFireworkTint(base) & 0xFFFFFF;
         *///?} else {
         return base.getFireworkColor();
         //?}
@@ -90,7 +96,7 @@ public class DyeColorHelper extends BaseHelper<DyeColor> {
      */
     public int getSignColor() {
         //? if >=26.4 {
-        /*return net.minecraft.client.renderer.blockentity.AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(base);
+        /*return AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(base);
         *///?} else {
         return base.getTextColor();
         //?}

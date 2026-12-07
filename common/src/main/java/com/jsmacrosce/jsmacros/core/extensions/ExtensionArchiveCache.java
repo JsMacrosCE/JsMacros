@@ -14,6 +14,7 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -449,7 +450,7 @@ final class ExtensionArchiveCache {
     private void touch(Path archive) {
         try {
             Files.setLastModifiedTime(archive,
-                    java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
+                    FileTime.fromMillis(System.currentTimeMillis()));
         } catch (IOException | SecurityException e) {
             logger.debug("Could not refresh extension cache file {}", archive, e);
         }

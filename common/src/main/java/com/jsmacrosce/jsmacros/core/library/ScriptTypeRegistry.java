@@ -7,6 +7,7 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -26,7 +27,7 @@ public final class ScriptTypeRegistry {
         Map<String, Class<?>> types = new LinkedHashMap<>();
         // Expose only the types listed in this class, in a predictable order.
         Field[] fields = catalog.getDeclaredFields();
-        Arrays.sort(fields, java.util.Comparator.comparing(Field::getName));
+        Arrays.sort(fields, Comparator.comparing(Field::getName));
         for (Field field : fields) {
             if (!Modifier.isPublic(field.getModifiers()) || field.isSynthetic()) continue;
             if (!Modifier.isStatic(field.getModifiers()) || !Modifier.isFinal(field.getModifiers())

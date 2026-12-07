@@ -16,6 +16,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.phys.Vec2;
@@ -117,7 +118,7 @@ abstract class MixinClientPlayerEntity extends AbstractClientPlayer {
         this.setYRot(moveInput.yaw);
         this.setXRot(moveInput.pitch);
         // Replicates KeyboardInput#tick
-        this.input.keyPresses = new net.minecraft.world.entity.player.Input(
+        this.input.keyPresses = new Input(
                 moveInput.movementForward > 0,
                 moveInput.movementForward < 0,
                 moveInput.movementSideways > 0,

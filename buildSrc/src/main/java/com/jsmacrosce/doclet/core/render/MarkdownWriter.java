@@ -26,6 +26,7 @@ import com.google.gson.GsonBuilder;
 import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -172,7 +173,7 @@ public class MarkdownWriter {
             }
             md.paragraph(table.toString());
             File directory = new File(outDir, "types");
-            java.nio.file.Files.createDirectories(directory.toPath());
+            Files.createDirectories(directory.toPath());
             new FileHandler(new File(directory, namespace.name() + ".md")).write(md.toString());
         }
         if (!isPlain()) {
@@ -202,7 +203,7 @@ public class MarkdownWriter {
         }
         md.paragraph(table.toString());
         File directory = new File(outDir, "types");
-        java.nio.file.Files.createDirectories(directory.toPath());
+        Files.createDirectories(directory.toPath());
         new FileHandler(new File(directory, "index.md")).write(md.toString());
     }
 
