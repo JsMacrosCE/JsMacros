@@ -20,6 +20,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+//? if >=26.4 {
+/*import net.minecraft.commands.suggestions.SuggestionContext.TextCoordinates;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.flag.FeatureFlagSet;
+*///?}
+
 //? if >=1.21.11 {
 /*import net.minecraft.server.permissions.PermissionSet;
 *///? }
@@ -47,6 +54,9 @@ import java.util.stream.Stream;
 public class FakeServerCommandSource extends CommandSourceStack {
 
     private final ClientSuggestionProvider source;
+    //? if >=26.4 {
+    /*private final RegistryAccess registries;
+    *///?}
 
     /**
      * Builds a client-side command source using the supplied player and suggestion provider.
@@ -67,6 +77,9 @@ public class FakeServerCommandSource extends CommandSourceStack {
         super(null, player.position(), player.getRotationVector(), null, 100, player.getName().getString(), player.getDisplayName(), null, player);
         //? }
         this.source = source;
+        //? if >=26.4 {
+        /*this.registries = player.connection.registryAccess();
+        *///?}
     }
 
     /**
@@ -76,9 +89,12 @@ public class FakeServerCommandSource extends CommandSourceStack {
      *         empty collection otherwise
      * @since 1.8.4
      */
-    @Override
     public Collection<String> getSelectedEntities() {
+        //? if >=26.4 {
+        /*return source.selectedEntities();
+        *///?} else {
         return source.getSelectedEntities();
+        //?}
     }
 
 
@@ -89,11 +105,13 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return custom completions and online player names from the client provider
      * @since 2.1.0
      */
-    //? if >=26.1 {
+    //? if >=26.1 <26.4 {
     /*@Override
     *///? }
     public Collection<String> getCustomTabSuggestions() {
-        //? if >=26.1 {
+        //? if >=26.4 {
+        /*return source.customTabSuggestions();
+        *///?} else if >=26.1 {
         /*return source.getCustomTabSuggestions();
         *///? } else {
         return source.getCustomTabSugggestions();
@@ -124,9 +142,12 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return names in the client's current player list
      * @since 1.8.4
      */
-    @Override
     public Collection<String> getOnlinePlayerNames() {
+        //? if >=26.4 {
+        /*return source.onlinePlayerNames();
+        *///?} else {
         return source.getOnlinePlayerNames();
+        //?}
     }
 
     /**
@@ -135,9 +156,12 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return the team names in the client's scoreboard
      * @since 1.8.4
      */
-    @Override
     public Collection<String> getAllTeams() {
+        //? if >=26.4 {
+        /*return source.allTeams();
+        *///?} else {
         return source.getAllTeams();
+        //?}
     }
 
     /**
@@ -146,9 +170,12 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return a stream of sound ids available through the client's sound manager
      * @since 1.8.4
      */
-    @Override
     public Stream<ResourceLocation> getAvailableSounds() {
+        //? if >=26.4 {
+        /*return source.availableSounds();
+        *///?} else {
         return source.getAvailableSounds();
+        //?}
     }
 
     /**
@@ -159,7 +186,6 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return the future completed with the server's response; a subsequent request cancels it
      * @since 1.8.4
      */
-    @Override
     public CompletableFuture<Suggestions> customSuggestion(CommandContext<?> context) {
         return source.customSuggestion(context);
     }
@@ -171,9 +197,12 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return one block-position coordinate form, or the default three-tildes form
      * @since 1.8.4
      */
-    @Override
     public Collection<TextCoordinates> getRelevantCoordinates() {
+        //? if >=26.4 {
+        /*return source.relevantCoordinates();
+        *///?} else {
         return source.getRelevantCoordinates();
+        //?}
     }
 
     /**
@@ -185,9 +214,12 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return one hit-point coordinate form, or the default three-tildes form
      * @since 1.8.4
      */
-    @Override
     public Collection<TextCoordinates> getAbsoluteCoordinates() {
+        //? if >=26.4 {
+        /*return source.absoluteCoordinates();
+        *///?} else {
         return source.getAbsoluteCoordinates();
+        //?}
     }
 
     /**
@@ -208,10 +240,33 @@ public class FakeServerCommandSource extends CommandSourceStack {
      * @return registry access from the client's connection
      * @since 1.8.4
      */
-    @Override
     public RegistryAccess registryAccess() {
+        //? if >=26.4 {
+        /*return registries;
+        *///?} else {
         return source.registryAccess();
+        //?}
     }
+
+    //? if >=26.4 {
+    /*@DocletIgnore
+    @Override
+    public HolderLookup.Provider holderLookups() {
+        return source.holderLookups();
+    }
+
+    @DocletIgnore
+    @Override
+    public HolderGetter.Provider holderGetters() {
+        return source.holderGetters();
+    }
+
+    @DocletIgnore
+    @Override
+    public FeatureFlagSet enabledFeatures() {
+        return source.enabledFeatures();
+    }
+    *///?}
 
     /**
      * Sends the supplied feedback to the local player's chat. The broadcast flag is ignored, and

@@ -16,6 +16,7 @@ import com.jsmacrosce.Pair;
 import com.jsmacrosce.jsmacros.client.access.CommandNodeAccessor;
 import com.jsmacrosce.jsmacros.client.api.classes.inventory.CommandBuilder;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandContextHelper;
+import com.jsmacrosce.jsmacros.client.util.CommandCompat;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 
 import java.util.HashMap;
@@ -101,9 +102,14 @@ public class CommandBuilderFabric extends CommandBuilder {
         if (dispatcher != null) {
             ClientPacketListener networkHandler = Minecraft.getInstance().getConnection();
             if (networkHandler != null) {
-                LiteralArgumentBuilder lb = (LiteralArgumentBuilder) head.apply(CommandBuildContext.simple(networkHandler.registryAccess(), networkHandler.enabledFeatures()));
+                //? if >=26.4 {
+                /*CommandBuildContext context = CommandBuildContext.simple(networkHandler.enabledFeatures());
+                *///?} else {
+                CommandBuildContext context = CommandBuildContext.simple(networkHandler.registryAccess(), networkHandler.enabledFeatures());
+                //?}
+                LiteralArgumentBuilder lb = (LiteralArgumentBuilder) head.apply(context);
                 dispatcher.register(lb);
-                networkHandler.getCommands().register(lb);
+                ((CommandDispatcher) CommandCompat.completionDispatcher(networkHandler)).register(lb);
             }
         }
         commands.put(name, head);
@@ -118,7 +124,7 @@ public class CommandBuilderFabric extends CommandBuilder {
         }
         ClientPacketListener p = Minecraft.getInstance().getConnection();
         if (p != null) {
-            CommandDispatcher<?> cd = p.getCommands();
+            CommandDispatcher<?> cd = CommandCompat.completionDispatcher(p);
             CommandNodeAccessor.remove(cd.getRoot(), name);
         }
         commands.remove(name);

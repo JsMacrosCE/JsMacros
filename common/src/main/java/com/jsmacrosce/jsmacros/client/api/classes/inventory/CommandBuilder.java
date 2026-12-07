@@ -20,6 +20,9 @@ import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//? if >=26.2 {
+/*import net.minecraft.world.scores.TeamColor;
+*///? }
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.util.FormattingCompat;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
@@ -291,7 +294,11 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder timeArg(String name) {
+        //? if >=26.4 {
+        /*argument(name, () -> TimeArgument.time(0));
+        *///?} else {
         argument(name, (Supplier<ArgumentType<?>>) TimeArgument::time);
+        //?}
         return this;
     }
 
@@ -353,7 +360,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
     //? if >=26.2 {
     /*private static ArgumentType<ChatFormatting> colorArgument() {
         return new ArgumentType<>() {
-            private final TeamColorArgument delegate = TeamColorArgument.teamColor();
+            private final ArgumentType<TeamColor> delegate = TeamColorArgument.teamColor();
 
             @Override
             public ChatFormatting parse(StringReader reader) throws CommandSyntaxException {
@@ -380,7 +387,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder angleArg(String name) {
-        argument(name, AngleArgument::new);
+        argument(name, AngleArgument::angle);
         return this;
     }
 
@@ -410,7 +417,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder itemPredicateArg(String name) {
-        argument(name, ItemPredicateArgument::new);
+        argument(name, ItemPredicateArgument::itemPredicate);
         return this;
     }
 
@@ -439,7 +446,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder blockPredicateArg(String name) {
-        argument(name, BlockPredicateArgument::new);
+        argument(name, BlockPredicateArgument::blockPredicate);
         return this;
     }
 
@@ -451,7 +458,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder blockPosArg(String name) {
-        argument(name, BlockPosArgument::new);
+        argument(name, BlockPosArgument::blockPos);
         return this;
     }
 
@@ -463,7 +470,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder columnPosArg(String name) {
-        argument(name, ColumnPosArgument::new);
+        argument(name, ColumnPosArgument::columnPos);
         return this;
     }
 
@@ -473,7 +480,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder dimensionArg(String name) {
-        argument(name, DimensionArgument::new);
+        argument(name, DimensionArgument::dimension);
         return this;
     }
 
@@ -500,7 +507,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder itemSlotArg(String name) {
-        argument(name, SlotArgument::new);
+        argument(name, SlotArgument::slot);
         return this;
     }
 
@@ -510,7 +517,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder particleArg(String name) {
-        argument(name, ParticleArgument::new);
+        argument(name, ParticleArgument::particle);
         return this;
     }
 

@@ -10,6 +10,7 @@ import com.jsmacrosce.jsmacros.client.access.CommandNodeAccessor;
 import com.jsmacrosce.jsmacros.client.api.classes.inventory.CommandBuilder;
 import com.jsmacrosce.jsmacros.client.api.classes.inventory.CommandManager;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandNodeHelper;
+import com.jsmacrosce.jsmacros.client.util.CommandCompat;
 
 public class CommandManagerFabric extends CommandManager {
 
@@ -25,7 +26,7 @@ public class CommandManagerFabric extends CommandManager {
         CommandNode<?> cn = null;
         ClientPacketListener p = Minecraft.getInstance().getConnection();
         if (p != null) {
-            CommandDispatcher<?> cd = p.getCommands();
+            CommandDispatcher<?> cd = CommandCompat.completionDispatcher(p);
             cn = CommandNodeAccessor.remove(cd.getRoot(), command);
         }
         return cn != null || cnf != null ? new CommandNodeHelper(cn, cnf) : null;
@@ -41,7 +42,7 @@ public class CommandManagerFabric extends CommandManager {
         }
         ClientPacketListener nh = Minecraft.getInstance().getConnection();
         if (nh != null) {
-            CommandDispatcher<?> cd = nh.getCommands();
+            CommandDispatcher<?> cd = CommandCompat.completionDispatcher(nh);
             if (node.getRaw() != null) {
                 cd.getRoot().addChild((CommandNode) node.getRaw());
             }

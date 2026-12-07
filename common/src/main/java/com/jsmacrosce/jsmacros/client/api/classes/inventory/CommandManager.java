@@ -14,6 +14,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandNodeHelper;
+import com.jsmacrosce.jsmacros.client.util.CommandCompat;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -61,7 +62,7 @@ public abstract class CommandManager {
         if (nh == null) {
             return ImmutableList.of();
         }
-        return nh.getCommands().getRoot().getChildren().stream().map(CommandNode::getName).collect(Collectors.toList());
+        return CommandCompat.completionDispatcher(nh).getRoot().getChildren().stream().map(CommandNode::getName).collect(Collectors.toList());
     }
 
     /**
@@ -97,15 +98,20 @@ public abstract class CommandManager {
      */
     public void getArgumentAutocompleteOptions(String commandPart, MethodWrapper<List<String>, Object, Object, ?> callback) {
         assert mc.player != null;
-        //? if >1.21.5 {
+        //? if >=26.4 {
+        /*ClientPacketListener connection = mc.player.connection;
+        CompletableFuture<Suggestions> suggestions = connection.commandSuggestions()
+                .parse(commandPart, connection.getSuggestionsProvider()).computeSuggestions();
+        *///?} else if >1.21.5 {
         CommandDispatcher<ClientSuggestionProvider> commandDispatcher = mc.player.connection.getCommands();
         ParseResults<ClientSuggestionProvider> parse = commandDispatcher.parse(commandPart, mc.player.connection.getSuggestionsProvider());
+        CompletableFuture<Suggestions> suggestions = commandDispatcher.getCompletionSuggestions(parse);
         //?} else {
         /*CommandDispatcher<SharedSuggestionProvider> commandDispatcher = mc.player.connection.getCommands();
         ParseResults<SharedSuggestionProvider> parse = commandDispatcher.parse(commandPart, mc.player.connection.getSuggestionsProvider());
+        CompletableFuture<Suggestions> suggestions = commandDispatcher.getCompletionSuggestions(parse);
         *///?}
 
-        CompletableFuture<Suggestions> suggestions = commandDispatcher.getCompletionSuggestions(parse);
         suggestions.thenAccept(
                 (s) -> {
                     List<String> list = s.getList().stream().map(Suggestion::getText).collect(Collectors.toList());
