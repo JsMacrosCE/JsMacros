@@ -58,7 +58,11 @@ public class DyeColorHelper extends BaseHelper<DyeColor> {
      * @since 1.8.4
      */
     public int getColorValue() {
+        //? if >=26.4 {
+        /*return net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(base);
+        *///?} else {
         return base.getTextureDiffuseColor();
+        //?}
     }
 
     /**
@@ -69,7 +73,11 @@ public class DyeColorHelper extends BaseHelper<DyeColor> {
      * @since 1.8.4
      */
     public int getFireworkColor() {
+        //? if >=26.4 {
+        /*return net.minecraft.world.item.component.FireworkExplosion.defaultFireworkTint(base) & 0xFFFFFF;
+        *///?} else {
         return base.getFireworkColor();
+        //?}
     }
 
     /**
@@ -81,7 +89,11 @@ public class DyeColorHelper extends BaseHelper<DyeColor> {
      * @since 1.8.4
      */
     public int getSignColor() {
+        //? if >=26.4 {
+        /*return net.minecraft.client.renderer.blockentity.AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(base);
+        *///?} else {
         return base.getTextColor();
+        //?}
     }
 
 }
