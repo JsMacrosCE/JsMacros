@@ -44,7 +44,7 @@ pluginManagement {
 
     plugins {
         // see https://fabricmc.net/develop/ for new versions
-        id("fabric-loom") version "1.17-SNAPSHOT" apply false
+        id("fabric-loom") version "1.20.0-alpha.37" apply false
         // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
         id("net.neoforged.moddev") version "2.0.147" apply false
     }
@@ -82,7 +82,7 @@ stonecutter {
             versions("26.1.2", "26.2", "26.3", "26.4").buildscript("unobf.gradle.kts")
         }
         branch("neoforge") {
-            versions("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3")
+            versions("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4")
         }
     }
 }
