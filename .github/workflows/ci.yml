@@ -73,7 +73,8 @@ jobs:
             :neoforge:${{ matrix.mc_version }}:classes \
             :neoforge:${{ matrix.mc_version }}:check \
             :fabric:${{ matrix.mc_version }}:validateAccessWidener \
-            ":packageFabricModJar${mc_version//./}"
+            ":packageFabricModJar${mc_version//./}" \
+            ":packageNeoforgeModJar${mc_version//./}"
 
       # From 26.1 the Fabric widener must declare `official` while the AW->AT conversion
       # feeding NeoForge still needs a `named` one, so the version ships both files. They
@@ -163,7 +164,7 @@ jobs:
       - name: Build the devkit for two targets
         run: |
           ./gradlew --console=plain --stacktrace \
-            -PdocsMinecraftVersions=1.21.5,26.3 \
+            -PdocsMinecraftVersions=1.21.5,26.4 \
             -PdistDirectory=build/ci-devkit \
             :packageDevkit
 
