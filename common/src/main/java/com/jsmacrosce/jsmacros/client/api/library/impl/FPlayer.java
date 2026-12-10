@@ -42,6 +42,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Functions for getting and modifying the player's state.
@@ -247,24 +249,23 @@ public class FPlayer extends BaseLibrary {
 
     /**
      * Writes up to four lines, top to bottom, to the open sign editor. A {@code null} line is left
-     * unchanged; returns {@code false} if no sign editor is open.
+     * unchanged; returns {@code false} if no sign editor is open. In a joined callback the edit
+     * runs immediately. Otherwise the method waits for the edit on the client thread.
      *
      * @param l1 the first line of the sign, or {@code null} to leave it unchanged
      * @param l2 the second line of the sign, or {@code null} to leave it unchanged
      * @param l3 the third line of the sign, or {@code null} to leave it unchanged
      * @param l4 the fourth line of the sign, or {@code null} to leave it unchanged
-     * @return whether a sign editor is open
+     * @return whether a sign editor is open when the edit runs
      * @since 1.2.2
      */
     public boolean writeSign(@Nullable String l1, @Nullable String l2, @Nullable String l3, @Nullable String l4) {
-        if (GuiCompat.screen(mc) instanceof SignEditScreen screen) {
-            if (l1 != null) ((ISignEditScreen) screen).jsmacros_setLine(0, l1);
-            if (l2 != null) ((ISignEditScreen) screen).jsmacros_setLine(1, l2);
-            if (l3 != null) ((ISignEditScreen) screen).jsmacros_setLine(2, l3);
-            if (l4 != null) ((ISignEditScreen) screen).jsmacros_setLine(3, l4);
-            return true;
-        }
-        return false;
+        return editSign(screen -> {
+            if (l1 != null) screen.jsmacros_setLine(0, l1);
+            if (l2 != null) screen.jsmacros_setLine(1, l2);
+            if (l3 != null) screen.jsmacros_setLine(2, l3);
+            if (l4 != null) screen.jsmacros_setLine(3, l4);
+        });
     }
 
     /**
@@ -272,11 +273,13 @@ public class FPlayer extends BaseLibrary {
      * <p>
      * Writes one line to the open sign editor. The index is zero-based from the top and must be
      * from 0 through 3; it is checked even when no sign editor is open. Unlike the four-line
-     * overload, this method does not accept {@code null} to leave a line unchanged.
+     * overload, this method does not accept {@code null} to leave a line unchanged. In a joined
+     * callback the edit runs immediately. Otherwise the method waits for the edit on the client
+     * thread.
      *
      * @param index zero-based sign line, from 0 through 3
      * @param message the message to write
-     * @return whether a sign editor is open
+     * @return whether a sign editor is open when the edit runs
      * @throws IndexOutOfBoundsException if the index is outside zero to three
      * @since 2.1.0
      */
@@ -284,11 +287,19 @@ public class FPlayer extends BaseLibrary {
         if ((index & ~3) != 0) {
             throw new IndexOutOfBoundsException("Index should be in between 0 and 3!!  provided: " + index);
         }
-        if (GuiCompat.screen(mc) instanceof SignEditScreen screen) {
-            ((ISignEditScreen) screen).jsmacros_setLine(index, message);
-            return true;
-        }
-        return false;
+        return editSign(screen -> screen.jsmacros_setLine(index, message));
+    }
+
+    private boolean editSign(Consumer<ISignEditScreen> edit) {
+        Supplier<Boolean> task = () -> {
+            if (GuiCompat.screen(mc) instanceof SignEditScreen screen) {
+                edit.accept((ISignEditScreen) screen);
+                return true;
+            }
+            return false;
+        };
+        // The client thread is already waiting for a joined callback.
+        return runner.profile.checkJoinedThreadStack() ? task.get() : mc.submit(task).join();
     }
 
     /**
