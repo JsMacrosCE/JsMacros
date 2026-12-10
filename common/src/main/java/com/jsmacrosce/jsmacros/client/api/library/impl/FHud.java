@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
 import org.jetbrains.annotations.Nullable;
@@ -110,7 +111,7 @@ public class FHud extends BaseLibrary {
      * @since 1.0.5
      */
     public void openScreen(@Nullable IScreen s) {
-        net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) s;
+        Screen screen = (Screen) s;
         mc.execute(() -> GuiCompat.setScreen(mc, screen));
     }
 
