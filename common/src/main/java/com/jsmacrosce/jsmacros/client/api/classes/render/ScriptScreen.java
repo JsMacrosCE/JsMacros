@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes.render;
 
+import com.jsmacrosce.jsmacros.client.util.GuiCompat;
+
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
@@ -221,11 +223,7 @@ public class ScriptScreen extends BaseScreen {
             if (!(button instanceof Renderable)) {
                 continue;
             }
-            //? if >=26.1 {
-            /*((Renderable) button).extractRenderState(drawContext, mouseX, mouseY, delta);
-            *///?} else {
-            ((Renderable) button).render(drawContext, mouseX, mouseY, delta);
-            //?}
+            GuiCompat.render((Renderable) button, drawContext, mouseX, mouseY, delta);
         }
 
         ((IScreenInternal) this).jsmacros_render(drawContext, mouseX, mouseY, delta);

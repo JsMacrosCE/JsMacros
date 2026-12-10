@@ -65,7 +65,6 @@ public interface RenderElement extends Renderable {
     void render(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta);
 
     @DocletIgnore
-    @Override
     default void extractRenderState(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
         render(drawContext, mouseX, mouseY, delta);
     }
@@ -82,6 +81,14 @@ public interface RenderElement extends Renderable {
     @Override
     void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta);
     //?}
+
+    //? if >=26.4 {
+    /*@DocletIgnore
+    @Override
+    default void extractRenderState(GuiGraphicsExtractor graphics) {
+        render(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
 
     /**
     * Draws this element through the GUI graphics path used by surfaces. The default

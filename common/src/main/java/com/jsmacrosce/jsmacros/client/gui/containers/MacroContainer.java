@@ -13,6 +13,9 @@ import net.minecraft.client.renderer.RenderPipelines;
 /*import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 *///? }
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///? }
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -245,7 +248,9 @@ public class MacroContainer extends MultiElementContainer<MacroScreen> {
             drawContext.fill(x + width - 14, y + 1, x + width - 13, y + height - 1, 0xFFFFFFFF);
             //RenderSystem.setShader(VertexFormats.POSITION_TEXTURE);
 
-            //? if >1.21.5 {
+            //? if >=26.4 {
+            /*GuiPipeline renderType = GuiPipeline.TEXTURED;
+            *///?} else if >1.21.5 {
             RenderPipeline renderType = RenderPipelines.GUI_TEXTURED;
             //?} else {
             /*Function<ResourceLocation, RenderType> renderType = RenderType::guiTextured;

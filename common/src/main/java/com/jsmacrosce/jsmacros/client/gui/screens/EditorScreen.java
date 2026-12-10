@@ -62,7 +62,7 @@ public class EditorScreen extends BaseScreen {
     }
 
     @Override
-    public void closeOverlay(com.jsmacrosce.wagyourgui.overlays.OverlayContainer closed) {
+    public void closeOverlay(OverlayContainer closed) {
         super.closeOverlay(closed);
         if (overlay == null) minecraft.textInputManager().startTextInput(this);
     }
@@ -838,11 +838,7 @@ public class EditorScreen extends BaseScreen {
 
         for (GuiEventListener b : ImmutableList.copyOf(this.children())) {
             if (b instanceof Renderable) {
-                //? if >=26.1 {
-                /*((Renderable) b).extractRenderState(drawContext, mouseX, mouseY, delta);
-                *///? } else {
-                ((Renderable) b).render(drawContext, mouseX, mouseY, delta);
-                //? }
+                GuiCompat.render((Renderable) b, drawContext, mouseX, mouseY, delta);
             }
         }
 

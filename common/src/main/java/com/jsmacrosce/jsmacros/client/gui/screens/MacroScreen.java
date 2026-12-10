@@ -223,11 +223,7 @@ public class MacroScreen extends BaseScreen {
 
         for (GuiEventListener b : ImmutableList.copyOf(this.children())) {
             if (b instanceof Renderable) {
-                //? if >=26.1 {
-                /*((Renderable) b).extractRenderState(drawContext, mouseX, mouseY, delta);
-                *///? } else {
-                ((Renderable) b).render(drawContext, mouseX, mouseY, delta);
-                //? }
+                GuiCompat.render((Renderable) b, drawContext, mouseX, mouseY, delta);
             }
         }
 
