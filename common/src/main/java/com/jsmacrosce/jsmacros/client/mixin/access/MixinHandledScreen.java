@@ -18,6 +18,11 @@ import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.access.IInventory;
 import com.jsmacrosce.jsmacros.client.config.ClientConfigV2;
 import org.jetbrains.annotations.ApiStatus;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import java.util.List;
+*///?}
 
 @ApiStatus.Internal
 @DocletIgnore
@@ -28,10 +33,15 @@ public class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen 
         super(title);
     }
 
+    //? if >=26.4 {
+    /*@Shadow @Final
+    private List<SlotGroup> slotGroups;
+    *///?} else {
     @Shadow
     private Slot getHoveredSlot(double x, double y) {
         return null;
     }
+    //?}
 
     @Shadow
     @Final
@@ -55,9 +65,22 @@ public class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen 
 
     @Override
     public Slot jsmacros_getSlotUnder(double x, double y) {
+        // Match the pre-26.4 hovered-slot contract: hidden and disabled slots are not hits.
+        //? if >=26.4 {
+        /*for (SlotGroup group : slotGroups) {
+            for (SlotWidget widget : group.children()) {
+                if (widget.isVisible() && widget.slot().isActive() && widget.isMouseOver(x, y)) {
+                    return widget.slot();
+                }
+            }
+        }
+        return null;
+        *///?} else {
         return getHoveredSlot(x, y);
+        //?}
     }
 
+    //? if <26.4 {
     //? if >=26.1 {
     /*@Inject(method = "extractSlot", at = @At("TAIL"))
     private void onDrawSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
@@ -79,5 +102,6 @@ public class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen 
         guiGraphics.drawString(Minecraft.getInstance().font, String.valueOf(index), slot.x, slot.y, 0xCCFFFFFF, false);
         //? }
     }
+    //?}
 
 }

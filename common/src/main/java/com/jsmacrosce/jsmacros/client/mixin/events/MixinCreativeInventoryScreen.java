@@ -17,6 +17,9 @@ import com.jsmacrosce.jsmacros.client.util.SlotClickEvents;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.components.inventory.SlotWidget;
+*///?}
 
 //? if >=26.1 {
 /*import net.minecraft.world.inventory.ContainerInput;
@@ -78,7 +81,10 @@ public abstract class MixinCreativeInventoryScreen {
     }
 
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*public void beforeMouseClick(SlotWidget widget, int slotId, int buttonNum, ContainerInput actionType, CallbackInfo ci) {
+        Slot slot = widget == null ? null : widget.slot();
+    *///? } else if >=26.1 {
     /*public void beforeMouseClick(Slot slot, int slotId, int buttonNum, ContainerInput actionType, CallbackInfo ci) {
     *///? } else {
     public void beforeMouseClick(Slot slot, int slotId, int buttonNum, ClickType actionType, CallbackInfo ci) {

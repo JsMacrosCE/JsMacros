@@ -601,8 +601,8 @@ public class Inventory<T extends Screen> {
      */
     public int getSlotUnderMouse() {
         Minecraft mc = Minecraft.getInstance();
-        double x = mc.mouseHandler.xpos() * (double) mc.getWindow().getGuiScaledWidth() / (double) mc.getWindow().getScreenWidth();
-        double y = mc.mouseHandler.ypos() * (double) mc.getWindow().getGuiScaledHeight() / (double) mc.getWindow().getScreenHeight();
+        double x = mc.mouseHandler.getScaledXPos(mc.getWindow());
+        double y = mc.mouseHandler.getScaledYPos(mc.getWindow());
         if (this.inventory != GuiCompat.screen(mc)) {
             throw new RuntimeException("Inventory screen is not open.");
         }
