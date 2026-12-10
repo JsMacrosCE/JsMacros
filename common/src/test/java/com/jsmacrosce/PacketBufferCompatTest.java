@@ -12,6 +12,16 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 
+//? if >=26.4 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.PacketByteBufferHelper;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.Bootstrap;
+import java.util.stream.Stream;
+*///?}
+
 public final class PacketBufferCompatTest {
     private static int checks;
 
@@ -52,8 +62,38 @@ public final class PacketBufferCompatTest {
         } finally {
             buf.release();
         }
-        System.out.println("PacketBufferCompat: " + checks + " wire-format and error checks passed");
+        //? if >=26.4 {
+        /*checkPrereleasePackets();
+        *///?}
+        System.out.println("PacketBufferCompat: " + checks + " checks passed");
     }
+
+    //? if >=26.4 {
+    /*private static void checkPrereleasePackets() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+
+        var registries = HolderLookup.Provider.create(Stream.empty());
+        var original = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries, RegistryAccess.EMPTY);
+        original.writeVarInt(12).writeVarInt(34);
+        original.readVarInt();
+        var copy = (RegistryFriendlyByteBuf) PacketBufferCompat.copy(original);
+        try {
+            check(copy.registries() == registries, "copy preserves the holder lookup provider");
+            check(copy.ids() == RegistryAccess.EMPTY, "copy preserves the numeric ID provider");
+            check(copy.readVarInt() == 34 && original.readVarInt() == 34, "copy starts at the same readable data and has its own reader position");
+        } finally {
+            copy.release();
+            original.release();
+        }
+
+        PacketByteBufferHelper.init();
+        check(PacketByteBufferHelper.packetNameMatches("LoginHelloS2CPacket", "ClientboundKeyPacket"),
+                "the login key packet retains its legacy name");
+        check(PacketByteBufferHelper.packetNameMatches("LoginCompressionS2CPacket", "ClientboundSetupCompressionPacket"),
+                "the compression setup packet retains its legacy name");
+    }
+    *///?}
 
     private static byte[] bytes(FriendlyByteBuf buf) {
         byte[] bytes = new byte[buf.readableBytes()];

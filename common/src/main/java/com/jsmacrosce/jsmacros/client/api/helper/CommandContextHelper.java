@@ -33,11 +33,16 @@ import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockPosHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
+import com.jsmacrosce.jsmacros.client.util.FormattingCompat;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.Event;
 
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
+//? if >=26.4 {
+/*import net.minecraft.world.scores.TeamColor;
+*///?}
 
 /**
  * The parsed context for a client command, containing its arguments and command source. A script
@@ -141,12 +146,9 @@ public class CommandContextHelper extends BaseEvent {
      * result may be empty or contain multiple entities; unlike {@code findSingleEntity}, this does
      * not fail for zero or multiple matches. Selector permission checks can still throw
      * {@link CommandSyntaxException}. Angles, coordinates, and selectors use a fake command source
-     * when the context source is a client suggestion provider. In that provider context, every
-     * successful name lookup constructs the fake source before conversion. A missing current
-     * client player therefore causes {@link NullPointerException} regardless of argument type.
-     * The fake source has no server or server level: selectors that require either can also
-     * fail with {@link NullPointerException}, rather than returning an empty list. A non-client
-     * provider context supplies no fake source, so conversions that dereference it can fail too.
+     * when the context source is a client suggestion provider. That source needs a current client
+     * player. A command execution source is used directly when available. A client source has no
+     * server or server level, so selectors that need either can still fail.
      * Selector permission failures throw {@link CommandSyntaxException}; on Minecraft 26.1.2,
      * item-stack conversion can also throw it for an oversized or malformed stack. Other
      * unconverted argument types are returned as their raw Brigadier values.
@@ -155,16 +157,13 @@ public class CommandContextHelper extends BaseEvent {
      * @param name the name the argument was declared with on the command
      * @return the argument's value, wrapped as described above
      * @throws IllegalArgumentException if no argument of that name exists in this context
+     * @throws IllegalStateException if an argument needs a command source and none is available
      * @throws CommandSyntaxException if selector permission checks fail or, on Minecraft 26.1.2,
      *         item-stack size or component validation fails
      * @since 1.4.2
      */
     public Object getArg(String name) throws CommandSyntaxException {
         Object arg = base.getArgument(name, Object.class);
-        CommandSourceStack fakeServerSource = null;
-        if (base.getSource() instanceof ClientSuggestionProvider) {
-            fakeServerSource = new FakeServerCommandSource((ClientSuggestionProvider) base.getSource(), Minecraft.getInstance().player);
-        }
         if (arg instanceof BlockInput) {
             arg = new BlockStateHelper(((BlockInput) arg).getState());
         } else if (arg instanceof ResourceLocation) {
@@ -181,8 +180,12 @@ public class CommandContextHelper extends BaseEvent {
             arg = TextHelper.wrap((Component) arg);
         } else if (arg instanceof ChatFormatting) {
             arg = new FormattingHelper((ChatFormatting) arg);
+        //? if >=26.4 {
+        /*} else if (arg instanceof TeamColor color) {
+            arg = new FormattingHelper(FormattingCompat.fromTeamColor(color));
+        *///?}
         } else if (arg instanceof AngleArgument.SingleAngle) {
-            arg = ((AngleArgument.SingleAngle) arg).getAngle(fakeServerSource);
+            arg = ((AngleArgument.SingleAngle) arg).getAngle(argumentSource());
         } else if (arg instanceof ItemPredicateArgument.Result) {
             ItemPredicateArgument.Result itemPredicate = (ItemPredicateArgument.Result) arg;
             arg = (Predicate<ItemStackHelper>) item -> itemPredicate.test(item.getRaw());
@@ -190,19 +193,28 @@ public class CommandContextHelper extends BaseEvent {
             BlockPredicateArgument.Result blockPredicate = (BlockPredicateArgument.Result) arg;
             arg = (Predicate<BlockPosHelper>) block -> blockPredicate.test(new BlockInWorld(Minecraft.getInstance().level, block.getRaw(), false));
         } else if (arg instanceof Coordinates) {
-            arg = new BlockPosHelper(((Coordinates) arg).getBlockPos(fakeServerSource));
+            arg = new BlockPosHelper(((Coordinates) arg).getBlockPos(argumentSource()));
         } else if (arg instanceof Holder<?>) {
             if (((Holder<?>) arg).value() instanceof Enchantment) {
                 arg = new EnchantmentHelper((Holder<Enchantment>) arg);
             }
         } else if (arg instanceof EntitySelector) {
-            arg = ((EntitySelector) arg).findEntities(fakeServerSource).stream().map(EntityHelper::create).collect(Collectors.toList());
+            arg = ((EntitySelector) arg).findEntities(argumentSource()).stream().map(EntityHelper::create).collect(Collectors.toList());
         } else if (arg instanceof ParticleOptions) {
             arg = BuiltInRegistries.PARTICLE_TYPE.getKey(((ParticleOptions) arg).getType()).toString();
         } else if (arg instanceof MobEffect) {
             arg = BuiltInRegistries.MOB_EFFECT.getKey(((MobEffect) arg)).toString();
         }
         return arg;
+    }
+
+    private CommandSourceStack argumentSource() {
+        Object source = base.getSource();
+        if (source instanceof CommandSourceStack execution) return execution;
+        if (source instanceof ClientSuggestionProvider suggestions && Minecraft.getInstance().player != null) {
+            return new FakeServerCommandSource(suggestions, Minecraft.getInstance().player);
+        }
+        throw new IllegalStateException("This argument requires a client player or a command execution source");
     }
 
     /**

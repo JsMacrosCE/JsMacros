@@ -29,6 +29,10 @@ command.register();
 
 The name has no leading slash. A builder does nothing until `register()`; after
 that, `/greet world` runs the callback.
+If you call `register()` before joining a world, the command is installed when
+you join. Registering a new definition under the same JsMacros command name
+replaces the old branches. Choose a distinct name to avoid collisions with
+server commands and other mods' commands.
 
 Wrap the callback with `JavaWrapper.methodToJava`. The async form queues the
 callback and returns, so the command completes before your code runs. The callback
@@ -131,11 +135,20 @@ should go away:
 command.unregister();
 ```
 
+For example, if two builders register `/greet`, the second registration replaces
+the first. Calling `unregister()` on the first builder leaves the second `/greet`
+in place. Call `Chat.getCommandManager().unregisterCommand("greet")` to remove
+`/greet` without needing the builder that registered it.
+
 If the run is stopped while the command is still registered, the command stays in
 the tree and using it fails with a closed-context error. Remove it first if it
 should not outlive the run. `Chat.getCommandManager().unregisterCommand(name)`
 removes any command by name and returns a node that `reRegisterCommand` can put
-back.
+back. A JsMacros command removed this way stays removed on later connections
+until it is registered again. For a command from the server or another mod,
+call `reRegisterCommand` before disconnecting or before the server sends a new
+command list. After either, the saved node can no longer be used to restore the
+command.
 
 ## Related pages
 

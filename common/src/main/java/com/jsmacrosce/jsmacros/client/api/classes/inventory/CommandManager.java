@@ -1,16 +1,11 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.commands.CommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandNodeHelper;
@@ -74,7 +69,7 @@ public abstract class CommandManager {
     public abstract CommandBuilder createCommandBuilder(String name);
 
     /**
-     * Removes a named command from the client command dispatchers.
+     * Removes a named command. A command created by this manager stays removed on later connections.
      * @param command name of the command to remove
      * @return a helper for the removed command node, for use with {@link #reRegisterCommand(CommandNodeHelper)}
      * @throws IllegalAccessException if the command cannot be reached for removal
@@ -83,7 +78,10 @@ public abstract class CommandManager {
     public abstract CommandNodeHelper unregisterCommand(String command) throws IllegalAccessException;
 
     /**
-     * Re-registers a command node previously removed with {@link #unregisterCommand(String)}.
+     * Re-registers a command previously removed with {@link #unregisterCommand(String)}.
+     * Commands created by this manager can be restored after reconnecting. For a command from
+     * the server or another mod, call this before disconnecting or before the server sends a
+     * new command list. After either, this method ignores the saved node.
      * @param node helper returned by {@link #unregisterCommand(String)}
      * @since 1.7.0
      */
@@ -94,30 +92,31 @@ public abstract class CommandManager {
      * asynchronous request completes. Requires a player to be present.
      * @param commandPart partial command text to complete
      * @param callback receives the list of suggested completion text when the request completes
+     * @throws IllegalStateException if no client player is available
      * @since 1.8.2
      */
     public void getArgumentAutocompleteOptions(String commandPart, MethodWrapper<List<String>, Object, Object, ?> callback) {
-        assert mc.player != null;
-        //? if >=26.4 {
-        /*ClientPacketListener connection = mc.player.connection;
-        CompletableFuture<Suggestions> suggestions = connection.commandSuggestions()
-                .parse(commandPart, connection.getSuggestionsProvider()).computeSuggestions();
-        *///?} else if >1.21.5 {
-        CommandDispatcher<ClientSuggestionProvider> commandDispatcher = mc.player.connection.getCommands();
-        ParseResults<ClientSuggestionProvider> parse = commandDispatcher.parse(commandPart, mc.player.connection.getSuggestionsProvider());
-        CompletableFuture<Suggestions> suggestions = commandDispatcher.getCompletionSuggestions(parse);
-        //?} else {
-        /*CommandDispatcher<SharedSuggestionProvider> commandDispatcher = mc.player.connection.getCommands();
-        ParseResults<SharedSuggestionProvider> parse = commandDispatcher.parse(commandPart, mc.player.connection.getSuggestionsProvider());
-        CompletableFuture<Suggestions> suggestions = commandDispatcher.getCompletionSuggestions(parse);
-        *///?}
-
-        suggestions.thenAccept(
-                (s) -> {
-                    List<String> list = s.getList().stream().map(Suggestion::getText).collect(Collectors.toList());
-                    callback.accept(list);
+        var player = mc.player;
+        if (player == null) throw new IllegalStateException("Command autocomplete requires a player");
+        ClientPacketListener connection = player.connection;
+        mc.execute(() -> {
+            if (mc.getConnection() != connection) return;
+            suggestions(connection, commandPart).thenAccept(result -> {
+                if (mc.getConnection() == connection) {
+                    callback.accept(result.getList().stream().map(Suggestion::getText).collect(Collectors.toList()));
                 }
-        );
+            });
+        });
+    }
+
+    private static CompletableFuture<Suggestions> suggestions(ClientPacketListener connection, String commandPart) {
+        //? if >=26.4 {
+        /*return connection.commandSuggestions()
+                .parse(commandPart, connection.getSuggestionsProvider()).computeSuggestions();
+        *///?} else {
+        var dispatcher = CommandCompat.completionDispatcher(connection);
+        return dispatcher.getCompletionSuggestions(dispatcher.parse(commandPart, connection.getSuggestionsProvider()));
+        //?}
     }
 
 }

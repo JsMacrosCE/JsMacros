@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 /*import net.minecraft.world.scores.TeamColor;
 *///? }
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.util.FormattingCompat;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandContextHelper;
@@ -349,7 +350,9 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder colorArg(String name) {
-        //? if >=26.2 {
+        //? if >=26.4 {
+        /*argument(name, TeamColorArgument::teamColor);
+        *///?} else if >=26.2 {
         /*argument(name, CommandBuilder::colorArgument);
         *///?} else {
         argument(name, ColorArgument::color);
@@ -357,7 +360,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
         return this;
     }
 
-    //? if >=26.2 {
+    //? if >=26.2 <26.4 {
     /*private static ArgumentType<ChatFormatting> colorArgument() {
         return new ArgumentType<>() {
             private final ArgumentType<TeamColor> delegate = TeamColorArgument.teamColor();
@@ -540,6 +543,16 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
 
     protected abstract <S> void suggests(SuggestionProvider<S> suggestionProvider);
 
+    @DocletIgnore
+    @FunctionalInterface
+    public interface LocalSuggestions {
+        CompletableFuture<Suggestions> suggest(CommandContext<?> context, SuggestionsBuilder builder) throws CommandSyntaxException;
+    }
+
+    protected void localSuggestions(LocalSuggestions callback) {
+        suggests(callback::suggest);
+    }
+
     /**
      * @param suggestions strings offered as completions, without identifier parsing
      * @return self for chaining
@@ -555,7 +568,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.8.4
      */
     public CommandBuilder suggestMatching(Collection<String> suggestions) {
-        suggests((ctx, builder) -> SharedSuggestionProvider.suggest(suggestions, builder));
+        localSuggestions((ctx, builder) -> SharedSuggestionProvider.suggest(suggestions, builder));
         return this;
     }
 
@@ -574,7 +587,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.8.4
      */
     public CommandBuilder suggestIdentifier(Collection<String> suggestions) {
-        suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(suggestions.stream().map(ResourceLocation::parse), builder));
+        localSuggestions((ctx, builder) -> SharedSuggestionProvider.suggestResource(suggestions.stream().map(ResourceLocation::parse), builder));
         return this;
     }
 
@@ -618,7 +631,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.8.4
      */
     public CommandBuilder suggestPositions(Collection<String> positions) {
-        suggests((ctx, builder) -> SharedSuggestionProvider.suggestCoordinates(builder.getRemaining(), positions.stream().map(p -> {
+        localSuggestions((ctx, builder) -> SharedSuggestionProvider.suggestCoordinates(builder.getRemaining(), positions.stream().map(p -> {
                     String[] split = p.split(" ");
                     return new SharedSuggestionProvider.TextCoordinates(split[0], split[1], split[2]);
                 }).collect(Collectors.toList()), builder, s -> true)
@@ -633,7 +646,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.6.5
      */
     public CommandBuilder suggest(MethodWrapper<CommandContextHelper, SuggestionsBuilderHelper, Object, ?> callback) {
-        suggests((ctx, builder) -> {
+        localSuggestions((ctx, builder) -> {
             callback.accept(new CommandContextHelper(ctx), new SuggestionsBuilderHelper(builder));
             return builder.buildFuture();
         });
@@ -745,7 +758,9 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
     public abstract CommandBuilder register();
 
     /**
-     * Unregisters this command.
+     * Removes the command registered by this builder. If a different builder has registered
+     * the same name since then, the replacement stays registered. Use
+     * {@link CommandManager#unregisterCommand(String)} to remove the command by name.
      *
      * @return self for chaining.
      * @since 1.6.5
