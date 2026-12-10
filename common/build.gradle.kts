@@ -219,6 +219,17 @@ tasks.named("check") {
     dependsOn(testColorMath)
 }
 
+val testFWorld = tasks.register<JavaExec>("testFWorld") {
+    group = "verification"
+    description = "Checks World helper behavior that does not need a client level"
+    dependsOn(tasks.named("testClasses"))
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.jsmacrosce.jsmacros.client.api.library.impl.FWorldTest")
+}
+tasks.named("check") {
+    dependsOn(testFWorld)
+}
+
 val testDraw3DCollection = tasks.register<JavaExec>("testDraw3DCollection") {
     group = "verification"
     description = "Checks Draw3D element snapshots, removal, clearing and visibility state"
