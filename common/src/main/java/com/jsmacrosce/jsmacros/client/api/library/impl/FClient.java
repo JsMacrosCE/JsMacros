@@ -61,6 +61,10 @@ import net.minecraft.client.CloudStatus;
 import java.util.Locale;
 *///?}
 
+//? if >=26.4 {
+/*import net.minecraft.network.QueryProperties;
+*///?}
+
 /**
  * Miscellaneous functions for interacting with Minecraft, exposed to scripts as {@code Client}.
  * <p>
@@ -368,7 +372,12 @@ public class FClient extends PerExecLibrary {
             } else {
                 mc.disconnect(new GenericMessageScreen(Component.nullToEmpty("")),false);
             }
-            ConnectScreen.startConnecting(null, mc, new ServerAddress(ip, port), new ServerData("server", new ServerAddress(ip, port).toString(), ServerData.Type.OTHER), false, null);
+            //? if >=26.4 {
+            /*ServerAddress address = new ServerAddress(ip, port, QueryProperties.EMPTY);
+            *///?} else {
+            ServerAddress address = new ServerAddress(ip, port);
+            //?}
+            ConnectScreen.startConnecting(null, mc, address, new ServerData("server", address.toString(), ServerData.Type.OTHER), false, null);
         });
     }
 

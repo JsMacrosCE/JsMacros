@@ -123,15 +123,24 @@ public abstract class MixinClientPlayNetworkHandler extends ClientCommonPacketLi
     @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"), method = "handleTakeItemEntity")
     public void onItemPickupAnimation(ClientboundTakeItemEntityPacket packet, CallbackInfo info) {
         assert minecraft.level != null;
-        final Entity e = minecraft.level.getEntity(packet.getItemId());
-        LivingEntity c = (LivingEntity) minecraft.level.getEntity(packet.getPlayerId());
+        //? if >=26.4 {
+        /*int itemId = packet.itemId();
+        int playerId = packet.playerId();
+        int amount = packet.amount();
+        *///? } else {
+        int itemId = packet.getItemId();
+        int playerId = packet.getPlayerId();
+        int amount = packet.getAmount();
+        //? }
+        final Entity e = minecraft.level.getEntity(itemId);
+        LivingEntity c = (LivingEntity) minecraft.level.getEntity(playerId);
         if (c == null) {
             c = minecraft.player;
         }
         assert c != null;
         if (c.equals(minecraft.player) && e instanceof ItemEntity) {
             ItemStack item = ((ItemEntity) e).getItem().copy();
-            item.setCount(packet.getAmount());
+            item.setCount(amount);
             new EventItemPickup(item).trigger();
         }
     }
