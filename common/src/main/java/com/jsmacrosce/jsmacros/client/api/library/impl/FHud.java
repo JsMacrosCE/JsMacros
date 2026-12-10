@@ -365,7 +365,7 @@ public class FHud extends BaseLibrary {
      * @since 1.1.3
      */
     public double getMouseX() {
-        return mc.mouseHandler.xpos() * (double) mc.getWindow().getGuiScaledWidth() / (double) mc.getWindow().getScreenWidth();
+        return mc.mouseHandler.getScaledXPos(mc.getWindow());
     }
 
     /**
@@ -376,7 +376,7 @@ public class FHud extends BaseLibrary {
      * @since 1.1.3
      */
     public double getMouseY() {
-        return mc.mouseHandler.ypos() * (double) mc.getWindow().getGuiScaledHeight() / (double) mc.getWindow().getScreenHeight();
+        return mc.mouseHandler.getScaledYPos(mc.getWindow());
     }
 
     /**
