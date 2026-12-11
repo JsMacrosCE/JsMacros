@@ -26,6 +26,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 
 @DocletIgnore
@@ -114,15 +117,15 @@ public class TsRenderer implements Renderer {
                 String canonical = "Packages." + target.qualifiedName().substring(0,
                         target.qualifiedName().length() - target.name().length()) + target.name().replace('.', '$');
                 String args = export.typeParams().isEmpty() ? "" : "<" + export.typeParams().stream()
-                        .map(TypeRef::name).collect(java.util.stream.Collectors.joining(", ")) + ">";
+                        .map(TypeRef::name).collect(Collectors.joining(", ")) + ">";
                 String defaults = export.typeParams().isEmpty() ? "" : "<" + export.typeParams().stream()
-                        .map(p -> formatTypeParam(p, true)).collect(java.util.stream.Collectors.joining(", ")) + ">";
+                        .map(p -> formatTypeParam(p, true)).collect(Collectors.joining(", ")) + ">";
                 out.append("    const ").append(export.name()).append(": ");
                 if (export.interfaceType()) {
                     // Java lets scripts check against interfaces and use their static members.
                     // Describe those uses for TypeScript without suggesting interfaces can be constructed.
                     String anyArgs = export.typeParams().isEmpty() ? "" : "<" + export.typeParams().stream()
-                            .map(p -> "any").collect(java.util.stream.Collectors.joining(", ")) + ">";
+                            .map(p -> "any").collect(Collectors.joining(", ")) + ">";
                     String instance = canonical + anyArgs;
                     out.append("{ readonly class: JavaClass<").append(instance).append(">; ")
                             .append("[Symbol.hasInstance](value: unknown): value is ").append(instance).append(";\n");
@@ -522,7 +525,7 @@ public class TsRenderer implements Renderer {
                 // Replacement text can include additional overloads (e.g. Reflection.getClass).
                 // Each declaration inside a namespace needs its own function keyword.
                 replaced = replaced.replaceAll(
-                    "(?m)^[\\t ]*(?=" + java.util.regex.Pattern.quote(member.name()) + "(?:<|\\())",
+                    "(?m)^[\\t ]*(?=" + Pattern.quote(member.name()) + "(?:<|\\())",
                     "    ".repeat(Math.max(0, indent)) + "function "
                 );
             }
@@ -1063,7 +1066,7 @@ public class TsRenderer implements Renderer {
         // Limit reconciliation to one identifier and an optional simple qualified-identifier bound.
         String identifier = "[A-Za-z_$][A-Za-z0-9_$]*";
         String qualifiedIdentifier = identifier + "(?:\\." + identifier + ")*";
-        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(
+        Matcher matcher = Pattern.compile(
             "\\s*(" + identifier + ")(?:\\s+extends\\s+" + qualifiedIdentifier + ")?\\s*"
         ).matcher(replacement);
         return matcher.matches() ? matcher.group(1) : null;

@@ -16,7 +16,6 @@ import com.jsmacrosce.jsmacros.client.api.classes.render.IDraw2D;
 import com.jsmacrosce.jsmacros.client.api.classes.render.ScriptScreen;
 import com.jsmacrosce.jsmacros.client.api.library.impl.FHud;
 import com.jsmacrosce.jsmacros.client.tick.TickBasedEvents;
-import com.jsmacrosce.jsmacros.forge.client.api.classes.CommandBuilderForge;
 
 import java.util.Comparator;
 import java.util.stream.Collectors;
@@ -24,7 +23,6 @@ import java.util.stream.Collectors;
 public class ForgeEvents {
     public static void init() {
         NeoForge.EVENT_BUS.addListener(ForgeEvents::onTick);
-        NeoForge.EVENT_BUS.addListener(ForgeEvents::onRegisterCommands);
 
         NeoForge.EVENT_BUS.addListener(ForgeEvents::onScreenDraw);
 
@@ -59,7 +57,12 @@ public class ForgeEvents {
 
     public static void onScreenDraw(ScreenEvent.Render.Post event) {
         if (!(event.getScreen() instanceof ScriptScreen)) {
+            //? if >=26.4 {
+            /*var graphics = event.getGuiGraphics();
+            ((IScreenInternal) event.getScreen()).jsmacros_render(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+            *///?} else {
             ((IScreenInternal) event.getScreen()).jsmacros_render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+            //?}
         }
     }
 
@@ -79,6 +82,8 @@ public class ForgeEvents {
         ((IScreenInternal) event.getScreen()).jsmacros_mouseDragged(event.getMouseX(), event.getMouseY(), InputCompat.mouseButton(event.getMouseButton()), event.getDragX(), event.getDragY());
     }
 
+    // 26.4 uses the common HUD hook on both loaders.
+    //? if <26.4 {
     public static void renderHudListener(GuiGraphics guiGraphics, DeltaTracker partialTicks) {
         for (IDraw2D<Draw2D> h : ImmutableSet.copyOf(FHud.overlays).stream().sorted(Comparator.comparingInt(IDraw2D::getZIndex)).collect(Collectors.toList())) {
             try {
@@ -99,13 +104,10 @@ public class ForgeEvents {
 
         ev.registerBelow(layer, ResourceLocation.parse("jsmacrosce:hud"), ForgeEvents::renderHudListener);
     }
+    //?}
 
     public static void onTick(ClientTickEvent.Post event) {
         TickBasedEvents.onTick(Minecraft.getInstance());
-    }
-
-    public static void onRegisterCommands(RegisterClientCommandsEvent event) {
-        CommandBuilderForge.onRegisterEvent(event);
     }
 
 }

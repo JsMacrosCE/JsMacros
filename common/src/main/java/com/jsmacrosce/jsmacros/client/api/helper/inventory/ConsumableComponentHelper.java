@@ -3,6 +3,7 @@ package com.jsmacrosce.jsmacros.client.api.helper.inventory;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import net.minecraft.world.item.component.Consumable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -36,9 +37,16 @@ public final class ConsumableComponentHelper extends BaseHelper<Consumable> {
         return base.animation().getSerializedName();
     }
 
-    /** @return the ID of the configured consumption sound */
+    /** @return the consumption sound ID, or {@code null} on Minecraft 26.4 and later if there is no sound */
+    //? if >=26.4 {
+    /*@Nullable
+    *///?}
     public String getSoundId() {
+        //? if >=26.4 {
+        /*return base.sound().map(sound -> sound.value().location().toString()).orElse(null);
+        *///?} else {
         return base.sound().value().location().toString();
+        //?}
     }
 
     /** @return whether consuming the item is configured to show particles */

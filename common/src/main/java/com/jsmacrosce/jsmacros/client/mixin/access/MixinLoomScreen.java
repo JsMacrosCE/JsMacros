@@ -13,12 +13,20 @@ import org.jetbrains.annotations.ApiStatus;
 @DocletIgnore
 public class MixinLoomScreen implements ILoomScreen {
 
+    //? if >=26.4 {
+    /*@Shadow private boolean showingPatterns;
+    *///?} else {
     @Shadow
     private boolean displayPatterns;
+    //?}
 
     @Override
     public boolean jsmacros_canApplyDyePattern() {
+        //? if >=26.4 {
+        /*return showingPatterns;
+        *///?} else {
         return displayPatterns;
+        //?}
     }
 
 }

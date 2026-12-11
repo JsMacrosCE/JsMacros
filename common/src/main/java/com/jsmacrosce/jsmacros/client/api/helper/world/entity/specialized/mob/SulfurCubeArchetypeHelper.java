@@ -149,19 +149,33 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     /^*
      * Returns the sound played when this cube is hit.
      *
-     * @return the hit sound ID
+     * @return the hit sound ID, or {@code null} on Minecraft 26.4 and later if there is no sound
      ^/
+    //? if >=26.4 {
+    /^@Nullable
+    ^///?}
     public String getHitSoundId() {
+        //? if >=26.4 {
+        /^return base.soundSettings().hitSound().map(sound -> sound.value().location().toString()).orElse(null);
+        ^///?} else {
         return base.soundSettings().hitSound().getRegisteredName();
+        //?}
     }
 
     /^*
      * Returns the sound played when this cube is pushed.
      *
-     * @return the push sound ID
+     * @return the push sound ID, or {@code null} on Minecraft 26.4 and later if there is no sound
      ^/
+    //? if >=26.4 {
+    /^@Nullable
+    ^///?}
     public String getPushSoundId() {
+        //? if >=26.4 {
+        /^return base.soundSettings().pushSound().map(sound -> sound.value().location().toString()).orElse(null);
+        ^///?} else {
         return base.soundSettings().pushSound().getRegisteredName();
+        //?}
     }
 
     /^*

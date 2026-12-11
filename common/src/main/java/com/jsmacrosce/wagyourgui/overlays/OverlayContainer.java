@@ -1,5 +1,7 @@
 package com.jsmacrosce.wagyourgui.overlays;
 
+import com.jsmacrosce.jsmacros.client.util.GuiCompat;
+
 import com.jsmacrosce.doclet.DocletCategory;
 
 import net.minecraft.client.gui.Font;
@@ -222,7 +224,7 @@ public abstract class OverlayContainer extends MultiElementContainer<IOverlayPar
     @Override
     public void extractRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY, final float a) {
         for (AbstractWidget button : buttons) {
-            button.extractRenderState(graphics, mouseX, mouseY, a);
+            GuiCompat.render(button, graphics, mouseX, mouseY, a);
         }
         if (overlay != null) {
             overlay.extractRenderState(graphics, mouseX, mouseY, a);

@@ -19,6 +19,7 @@ public final class ClientCompatTest {
     private static final String SCREEN = "net/minecraft/client/gui/screens/Screen";
     private static final String OVERLAY = "net/minecraft/client/gui/screens/Overlay";
     private static final String TOASTS = "net/minecraft/client/gui/components/toasts/ToastManager";
+    private static final String RENDERABLE = "net/minecraft/client/gui/components/Renderable";
     private static final String CAMERA = "net/minecraft/client/Camera";
     private static final String TARGET = "com/mojang/blaze3d/pipeline/RenderTarget";
     private static int checks;
@@ -27,7 +28,23 @@ public final class ClientCompatTest {
         ClassNode gui = read("com/jsmacrosce/jsmacros/client/util/GuiCompat");
         ClassNode render = read("com/jsmacrosce/jsmacros/client/util/RenderCompat");
         check(gui.fields.isEmpty() && render.fields.isEmpty(), "adapters must not cache client state");
-        check(gui.methods.size() == 6 && render.methods.size() == 3, "only the constructor and adapter methods");
+        check(gui.methods.size() == 7 && render.methods.size() == 3, "only the constructor and adapter methods");
+
+        //? if >=26.4 {
+        /*String graphics = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;";
+        String renderMethod = "extractRenderState";
+        String renderArguments = graphics;
+        *///?} else if >=26.1 {
+        /*String graphics = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;";
+        String renderMethod = "extractRenderState";
+        String renderArguments = graphics + "IIF";
+        *///?} else {
+        String graphics = "Lnet/minecraft/client/gui/GuiGraphics;";
+        String renderMethod = "render";
+        String renderArguments = graphics + "IIF";
+        //?}
+        dispatch(gui, "render", "(L" + RENDERABLE + ";" + graphics + "IIF)V",
+                call(RENDERABLE, renderMethod, "(" + renderArguments + ")V"));
 
         //? if >=26.2 {
         /*String hud = "net/minecraft/client/gui/Hud";
@@ -79,7 +96,7 @@ public final class ClientCompatTest {
         *///?} else {
         check(blendCalls == 0, "deferred icons use pipeline blend state, not backend-specific GL calls");
         //?}
-        System.out.println("ClientCompat: 7 adapters, " + checks + " bytecode checks passed");
+        System.out.println("ClientCompat: 8 adapters, " + checks + " bytecode checks passed");
     }
 
     private static void dispatch(ClassNode type, String name, String descriptor, String... expected) {
@@ -92,7 +109,8 @@ public final class ClientCompatTest {
                 check(field.getOpcode() == Opcodes.GETFIELD, name + " only reads client fields");
                 actual.add(field.owner + "." + field.name + ":" + field.desc);
             } else if (insn instanceof MethodInsnNode call) {
-                check(call.getOpcode() == Opcodes.INVOKEVIRTUAL, name + " directly invokes the target API");
+                check(call.getOpcode() == Opcodes.INVOKEVIRTUAL || call.getOpcode() == Opcodes.INVOKEINTERFACE,
+                        name + " directly invokes the target API");
                 actual.add(call.owner + "." + call.name + call.desc);
             }
             check(insn.getOpcode() != Opcodes.NEW && insn.getOpcode() != Opcodes.INVOKEDYNAMIC, name + " does not allocate or schedule work");

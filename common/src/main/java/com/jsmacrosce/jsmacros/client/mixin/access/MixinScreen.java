@@ -687,7 +687,7 @@ public abstract class MixinScreen extends AbstractContainerEventHandler implemen
     public SliderWidgetHelper addSlider(int x, int y, int width, int height, int zIndex, String text, double value, int steps, MethodWrapper<SliderWidgetHelper, IScreen, Object, ?> callback) {
         AtomicReference<SliderWidgetHelper> ref = new AtomicReference<>(null);
 
-        Slider slider = new Slider(x, y, width, height, net.minecraft.network.chat.Component.literal(text), value, (btn) -> {
+        Slider slider = new Slider(x, y, width, height, Component.literal(text), value, (btn) -> {
             try {
                 callback.accept(ref.get(), this);
             } catch (Exception e) {
@@ -747,9 +747,9 @@ public abstract class MixinScreen extends AbstractContainerEventHandler implemen
         AtomicReference<CyclingButtonWidgetHelper<?>> ref = new AtomicReference<>(null);
         CycleButton<String> cyclingButton;
         //? if >=1.21.11 {
-        /*CycleButton.Builder<String> builder = CycleButton.builder(net.minecraft.network.chat.Component::literal, initial);
+        /*CycleButton.Builder<String> builder = CycleButton.builder(Component::literal, initial);
         *///? } else {
-        CycleButton.Builder<String> builder = CycleButton.builder(net.minecraft.network.chat.Component::literal);
+        CycleButton.Builder<String> builder = CycleButton.builder(Component::literal);
         //? }
         if (alternatives != null) {
             BooleanSupplier supplier = alternateToggle == null ? CycleButton.DEFAULT_ALT_LIST_SELECTOR : alternateToggle::get;
@@ -766,7 +766,7 @@ public abstract class MixinScreen extends AbstractContainerEventHandler implemen
             builder.displayOnlyValue();
         }
 
-        cyclingButton = builder.create(x, y, width, height, net.minecraft.network.chat.Component.literal(prefix), (btn, val) -> {
+        cyclingButton = builder.create(x, y, width, height, Component.literal(prefix), (btn, val) -> {
             try {
                 callback.accept(ref.get(), this);
             } catch (Exception e) {
@@ -800,7 +800,7 @@ public abstract class MixinScreen extends AbstractContainerEventHandler implemen
 
     @Override
     public TextFieldWidgetHelper addTextInput(int x, int y, int width, int height, int zIndex, String message, MethodWrapper<String, IScreen, Object, ?> onChange) {
-        EditBox field = new EditBox(this.font, x, y, width, height, net.minecraft.network.chat.Component.literal(message));
+        EditBox field = new EditBox(this.font, x, y, width, height, Component.literal(message));
         if (onChange != null) {
             field.setResponder(str -> {
                 try {

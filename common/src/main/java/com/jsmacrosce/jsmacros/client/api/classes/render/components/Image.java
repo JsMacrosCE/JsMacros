@@ -6,6 +6,9 @@ import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.api.classes.render.RenderSink;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///? }
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -527,7 +530,9 @@ public class Image implements RenderElement, Alignable<Image> {
         float v = this.imageY / (float) this.textureHeight;
 
         drawContext.blit(
-                //? if >1.21.5 {
+                //? if >=26.4 {
+                /*GuiPipeline.TEXTURED,
+                *///?} else if >1.21.5 {
                 RenderPipelines.GUI_TEXTURED,
                 //?} else {
                 /*RenderType::guiTextured,

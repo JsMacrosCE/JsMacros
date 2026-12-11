@@ -36,9 +36,16 @@ public final class EquippableComponentHelper extends BaseHelper<Equippable> {
         return base.slot().getSerializedName();
     }
 
-    /** @return the configured sound ID for equipping the item */
+    /** @return the equip sound ID, or {@code null} on Minecraft 26.4 and later if there is no sound */
+    //? if >=26.4 {
+    /*@Nullable
+    *///?}
     public String getEquipSoundId() {
+        //? if >=26.4 {
+        /*return base.equipSound().map(sound -> sound.value().location().toString()).orElse(null);
+        *///?} else {
         return base.equipSound().value().location().toString();
+        //?}
     }
 
     /** @return the equipment asset ID for the worn item, or {@code null} if none is configured */
@@ -105,9 +112,16 @@ public final class EquippableComponentHelper extends BaseHelper<Equippable> {
         return base.canBeSheared();
     }
 
-    /** @return the configured sound ID for removing the item with shears */
+    /** @return the shearing sound ID, or {@code null} on Minecraft 26.4 and later if there is no sound */
+    //? if >=26.4 {
+    /*@Nullable
+    *///?}
     public String getShearingSoundId() {
+        //? if >=26.4 {
+        /*return base.shearingSound().map(sound -> sound.value().location().toString()).orElse(null);
+        *///?} else {
         return base.shearingSound().value().location().toString();
+        //?}
     }
     //? }
 }

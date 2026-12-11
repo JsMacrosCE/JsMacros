@@ -201,11 +201,18 @@ public final class ItemStackComponentsTest {
         var effect = new MobEffectInstance(MobEffects.SPEED, 40);
         var removalTag = HolderSet.emptyNamed(BuiltInRegistries.MOB_EFFECT,
                 TagKey.create(Registries.MOB_EFFECT, ResourceLocation.parse("test:removable")));
-        stack.set(DataComponents.CONSUMABLE, new Consumable(1.25f, ItemUseAnimation.DRINK, SoundEvents.GENERIC_DRINK, false,
-                List.of(new ClearAllStatusEffectsConsumeEffect(), new ApplyStatusEffectsConsumeEffect(List.of(effect), 0.25f),
-                        new RemoveStatusEffectsConsumeEffect(HolderSet.direct(MobEffects.SPEED)),
-                        new RemoveStatusEffectsConsumeEffect(removalTag), new TeleportRandomlyConsumeEffect(),
-                        new PlaySoundConsumeEffect(SoundEvents.GENERIC_DRINK))));
+        stack.set(DataComponents.CONSUMABLE, Consumable.builder()
+                .consumeSeconds(1.25f)
+                .animation(ItemUseAnimation.DRINK)
+                .sound(SoundEvents.GENERIC_DRINK)
+                .hasConsumeParticles(false)
+                .onConsume(new ClearAllStatusEffectsConsumeEffect())
+                .onConsume(new ApplyStatusEffectsConsumeEffect(List.of(effect), 0.25f))
+                .onConsume(new RemoveStatusEffectsConsumeEffect(HolderSet.direct(MobEffects.SPEED)))
+                .onConsume(new RemoveStatusEffectsConsumeEffect(removalTag))
+                .onConsume(new TeleportRandomlyConsumeEffect())
+                .onConsume(new PlaySoundConsumeEffect(SoundEvents.GENERIC_DRINK))
+                .build());
         var use = components.getConsumable();
         check(use.getDurationSeconds() == 1.25f && use.getDurationTicks() == 25, "consumable duration units");
         check(use.getAnimation().equals("drink") && !use.hasParticles(), "consumable animation and particles");
@@ -224,6 +231,17 @@ public final class ItemStackComponentsTest {
                 && effects.get(3).getRemovedEffectTagId().equals("test:removable"), "unloaded effect tag preserves ID");
         check(effects.get(4).getTeleportDiameter() == 16
                 && effects.get(5).getSoundId().equals("minecraft:entity.generic.drink"), "teleport and sound effects");
+
+        //? if >=26.4 {
+        /^stack.set(DataComponents.CONSUMABLE, Consumable.builder().noSound().build());
+        check(components.getConsumable().getSoundId() == null, "silent consumable has no sound ID");
+
+        stack.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
+                .noEquidSound().setCanBeSheared(true).noShearingSound().build());
+        var silentEquipment = components.getEquippable();
+        check(silentEquipment.getEquipSoundId() == null, "silent equipment has no equip sound ID");
+        check(silentEquipment.getShearingSoundId() == null, "silent equipment has no shearing sound ID");
+        ^///?}
 
         stack.set(DataComponents.FOOD, new FoodProperties(5, 2.5f, true));
         check(components.getFood().getHunger() == 5 && components.getFood().getSaturation() == 2.5f

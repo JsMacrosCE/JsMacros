@@ -38,13 +38,15 @@ public final class TextUtil {
         // Inner, non-static class, so we need the `splitter.new` syntax.
         StringSplitter.WidthLimitedCharSink sink = splitter.new WidthLimitedCharSink((float) pixelX);
 
-        return text
-                .visit((style, string) -> {
-                    // If iterateFormatted returns false, sink hit the width limit
-                    boolean finished = StringDecomposer.iterateFormatted(string, style, sink);
-                    return finished ? Optional.empty() : Optional.of(style);
-                }, Style.EMPTY)
-                .orElse(null);
+        FormattedText.StyledContentConsumer<Style> visitor = (style, string) -> {
+            boolean finished = StringDecomposer.iterateFormatted(string, style, sink);
+            return finished ? Optional.empty() : Optional.of(style);
+        };
+        //? if >=26.4 {
+        /^return text.visitUnbounded(visitor, Style.EMPTY).orElse(null);
+        ^///?} else {
+        return text.visit(visitor, Style.EMPTY).orElse(null);
+        //?}
         *///? } else {
         return font.getSplitter().componentStyleAtWidth(text, pixelX);
         //? }

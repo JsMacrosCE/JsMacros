@@ -11,6 +11,9 @@ import net.minecraft.resources.ResourceLocation;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import net.minecraft.client.renderer.RenderPipelines;
 *///?}
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+*///?}
 
 //? if >=26.2 {
 /*import com.mojang.blaze3d.PrimitiveTopology;
@@ -159,8 +162,13 @@ public final class SurfaceRenderTypesTest {
         if (image) {
             check(Float.parseFloat(pipeline.getShaderDefines().values().get("ALPHA_CUTOUT")) == 0.1F, "image alpha cutoff");
             check(pipeline.getShaderDefines().flags().equals(Set.of("PER_FACE_LIGHTING")), "image lighting define");
+            //? if >=26.4 {
+            /*var vanilla = RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.SOLID, null));
+            *///?} else if >=26.3 {
+            /*var vanilla = RenderPipelines.ENTITY_SOLID;
+            *///?}
             //? if >=26.3 {
-            /*var vanillaSamplers = BindGroupLayout.flattenUniforms(RenderPipelines.ENTITY_SOLID.getBindGroupLayouts()).stream()
+            /*var vanillaSamplers = BindGroupLayout.flattenUniforms(vanilla.getBindGroupLayouts()).stream()
                     .filter(uniform -> uniform.type() == UniformType.COMBINED_IMAGE_SAMPLER)
                     .map(BindGroupLayout.UniformDescription::name).toList();
             check(Set.copyOf(samplers).equals(Set.copyOf(vanillaSamplers)), "overlay-enabled entity shader samplers match vanilla");
@@ -182,7 +190,11 @@ public final class SurfaceRenderTypesTest {
     *///? }
 
     private static RenderPipeline pipeline(RenderType type) throws Exception {
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*Field field = RenderType.class.getDeclaredField("nonOitPipeline");
+        field.setAccessible(true);
+        return (RenderPipeline) field.get(type);
+        *///?} else if >=1.21.11 {
         /*return type.pipeline();
         *///?} else {
         Field field = type.getClass().getDeclaredField("renderPipeline");

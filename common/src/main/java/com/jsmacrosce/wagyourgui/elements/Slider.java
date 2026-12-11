@@ -24,6 +24,10 @@ import java.util.function.Function;
 import net.minecraft.client.input.MouseButtonEvent;
 *///?}
 
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?}
+
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -181,12 +185,16 @@ public class Slider extends AbstractWidget {
     }
 
     @Override
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+    *///?} else if >=26.1 {
     /*protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
     *///?} else {
     protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
     //?}
-        //? if >1.21.5 {
+        //? if >=26.4 {
+        /*var renderType = GuiPipeline.TEXTURED;
+        *///?} else if >1.21.5 {
         RenderPipeline renderType = RenderPipelines.GUI_TEXTURED;
         //?} else {
         /*RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

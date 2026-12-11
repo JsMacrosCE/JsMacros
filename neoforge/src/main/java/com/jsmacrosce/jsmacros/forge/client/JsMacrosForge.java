@@ -28,7 +28,9 @@ public class JsMacrosForge {
         modBus.addListener(this::onInitialize);
         modBus.addListener(this::onInitializeClient);
         modBus.addListener(this::onRegisterKeyMappings);
+        //? if <26.4 {
         modBus.addListener(ForgeEvents::onRegisterGuiOverlays);
+        //?}
         ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> (mc, parent) -> {
             JsMacrosClient.prevScreen.setParent(parent);
             return JsMacrosClient.prevScreen;

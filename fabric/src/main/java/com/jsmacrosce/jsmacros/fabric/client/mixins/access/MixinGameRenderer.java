@@ -32,7 +32,15 @@ public class MixinGameRenderer {
     @Final
     private Minecraft minecraft;
 
-    //? if >=26.2 {
+    //? if >=26.4 {
+    /*@Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void onExtractGui(Screen instance, GuiGraphicsExtractor graphics) {
+        instance.extractRenderStateWithTooltipAndSubtitles(graphics);
+        if (!(GuiCompat.screen(minecraft) instanceof ScriptScreen)) {
+            ((IScreenInternal) instance).jsmacros_render(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+        }
+    }
+    *///? } else if >=26.2 {
     /*@Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
     private void onExtractGui(Screen instance, GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
         instance.extractRenderStateWithTooltipAndSubtitles(drawContext, mouseX, mouseY, delta);

@@ -1,8 +1,5 @@
 package com.jsmacrosce.jsmacros.client.api.classes;
 
-import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletCategory;
@@ -15,8 +12,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.Semaphore;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * An image a script can draw on and hand to the game as a texture.
@@ -71,7 +66,7 @@ public class CustomImage {
     private final BufferedImage image;
     private final Graphics2D graphics;
     private final String name;
-    private final DynamicTexture texture;
+    private final ScriptImageTexture texture;
     private final ResourceLocation identifier;
 
     /**
@@ -91,7 +86,9 @@ public class CustomImage {
      * <p>
      * The name is appended to {@code jsmimage/} and parsed as a resource identifier, with the
      * default {@code minecraft} namespace. Invalid identifier paths are rejected. The constructor
-     * registers and uploads the image before returning; an existing identifier is reused.
+     * registers the image and uploads its initial pixels; an existing identifier is reused. On
+     * the client thread this happens before the constructor returns, from a thread joined to it
+     * the work is queued, and from any other thread the constructor waits for it.
      *
      * @param image the image to draw on and to hand to the game
      * @param name  the identifier-path name to register it under, without the {@code jsmimage/} prefix
@@ -102,10 +99,8 @@ public class CustomImage {
         this.image = image;
         this.graphics = image.createGraphics();
         this.name = name;
-        this.texture = createTexture(image, PREFIX + name);
         identifier = ResourceLocation.parse(PREFIX + name);
-        Minecraft.getInstance().getTextureManager().register(identifier, texture);
-        update();
+        texture = ScriptImageTexture.create(image, identifier);
         currentId++;
         IMAGES.put(identifier.toString(), this);
     }
@@ -178,41 +173,17 @@ public class CustomImage {
 
     /**
      * Uploads this image's pixels to its texture so changes become visible. The full image is
-     * copied and uploaded; batch drawing changes and call this once afterward. The upload is
-     * scheduled on the client thread and this method waits for it unless the waiting thread is
-     * interrupted. A new image is uploaded during construction.
+     * copied and uploaded; batch drawing changes and call this once afterward. The pixel snapshot
+     * is taken on the calling thread. On the client thread the upload happens immediately, from a
+     * thread joined to it the upload is queued and this method returns, and from any other thread
+     * the method waits for the upload. A new image is uploaded during construction.
      *
      * @return self for chaining.
      * @since 1.8.4
      */
     public CustomImage update() {
-        try {
-            final Semaphore semaphore = new Semaphore(0);
-            Minecraft.getInstance().execute(() -> {
-                texture.upload();
-                updateTexture();
-                semaphore.release();
-            });
-            semaphore.acquire();
-        } catch (InterruptedException e) {
-            JsMacrosClient.clientCore.profile.logError(e);
-        }
+        texture.upload(image);
         return this;
-    }
-
-    /**
-     * Copies every pixel of the internal {@link BufferedImage} into the texture's native pixels
-     * and uploads them.
-     * @since 1.8.4
-     */
-    private void updateTexture() {
-        NativeImage ni = texture.getPixels();
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                ni.setPixel(x, y, image.getRGB(x, y));
-            }
-        }
-        texture.upload();
     }
 
     /**
@@ -767,21 +738,6 @@ public class CustomImage {
         Font font = graphics.getFont();
         FontMetrics metrics = graphics.getFontMetrics(font);
         return metrics.stringWidth(toAnalyze);
-    }
-
-    private static DynamicTexture createTexture(BufferedImage image, String name) {
-        AtomicReference<DynamicTexture> texture = new AtomicReference<>();
-        try {
-            final Semaphore semaphore = new Semaphore(0);
-            Minecraft.getInstance().execute(() -> {
-                texture.set(new DynamicTexture(name, image.getWidth(), image.getHeight(), true));
-                semaphore.release();
-            });
-            semaphore.acquire();
-        } catch (InterruptedException e) {
-            JsMacrosClient.clientCore.profile.logError(e);
-        }
-        return texture.get();
     }
 
     /**

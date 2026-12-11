@@ -30,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -40,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 //? if >=26.1 {
 /*import net.minecraft.core.Holder;
 import net.minecraft.world.clock.ClockManager;
+import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.timeline.Timeline;
 *///?}
 import org.apache.logging.log4j.core.jmx.Server;
@@ -543,11 +545,10 @@ public class FWorld extends BaseLibrary {
     /**
      * Visits positions accepted by a squared-distance test around {@code pos}. Bounds and the
      * distance test use integer arithmetic, which can overflow for large radii or coordinates.
-     * The current y bounds use {@code clamp(minY, centerY - radius, height)} and
-     * {@code clamp(minY, centerY + radius, height)}; they do not guarantee positions within the
-     * world's build-height limits. With {@code ignoreAir} true, air positions are skipped.
-     * The callback runs synchronously on the calling thread; with no world loaded there are
-     * no calls. A negative radius throws {@link IllegalArgumentException}.
+     * The y range is clamped to the world's inclusive build-height limits. With
+     * {@code ignoreAir} true, air positions are skipped. The callback runs synchronously on the
+     * calling thread; with no world loaded there are no calls. A negative radius throws
+     * {@link IllegalArgumentException}.
      *
      * @param pos       the center position
      * @param radius    the radius to scan, which must not be negative
@@ -563,10 +564,10 @@ public class FWorld extends BaseLibrary {
         ClientLevel world = mc.level;
         if (world == null) return;
         int xStart = pos.getX() - radius;
-        int yStart = Mth.clamp(world.getMinY(), pos.getY() - radius, world.getHeight());
+        int yStart = clampWorldY(world, pos.getY() - radius);
         int zStart = pos.getZ() - radius;
         int xEnd = pos.getX() + radius;
-        int yEnd = Mth.clamp(world.getMinY(), pos.getY() + radius, world.getHeight());
+        int yEnd = clampWorldY(world, pos.getY() + radius);
         int zEnd = pos.getZ() + radius;
         int radiusSq = radius * radius;
 
@@ -621,10 +622,8 @@ public class FWorld extends BaseLibrary {
 
     /**
      * Visits positions between the corners, including air only when {@code ignoreAir} is false.
-     * The callback runs synchronously on the calling thread; with no world loaded there are no
-     * calls. Each corner's y is computed as {@code clamp(minY, cornerY, height)} in the current
-     * implementation, not as a clamp of {@code cornerY} to the build-height range; visited
-     * positions are not guaranteed to lie within that range.
+     * Each corner's y is clamped to the world's inclusive build-height limits. The callback runs
+     * synchronously on the calling thread; with no world loaded there are no calls.
      *
      * @param pos1      the first position
      * @param pos2      the second position
@@ -635,13 +634,20 @@ public class FWorld extends BaseLibrary {
     public void iterateBox(BlockPosHelper pos1, BlockPosHelper pos2, boolean ignoreAir, MethodWrapper<BlockDataHelper, ?, ?, ?> callback) {
         ClientLevel world = mc.level;
         if (world == null) return;
-        BlockPos.betweenClosedStream(pos1.getRaw().atY(Mth.clamp(world.getMinY(), pos1.getY(), world.getHeight())), pos2.getRaw().atY(Mth.clamp(world.getMinY(), pos2.getY(), world.getHeight()))).forEach(bp -> {
+        int y1 = clampWorldY(world, pos1.getY());
+        int y2 = clampWorldY(world, pos2.getY());
+        BlockPos.betweenClosedStream(pos1.getRaw().atY(y1), pos2.getRaw().atY(y2)).forEach(bp -> {
             BlockState state = world.getBlockState(bp);
             if (ignoreAir && state.isAir()) {
                 return;
             }
             callback.accept(new BlockDataHelper(state, world.getBlockEntity(bp), bp));
         });
+    }
+
+    // Both iterators use the same inclusive build-height range and must stay consistent.
+    static int clampWorldY(LevelHeightAccessor world, int y) {
+        return Mth.clamp(y, world.getMinY(), world.getMaxY());
     }
 
     /**
@@ -1117,8 +1123,8 @@ public class FWorld extends BaseLibrary {
         if (world == null) return -1;
         //? if >=26.1 {
         /*return (int) Math.floorMod(
-            world.getOverworldClockTime() / net.minecraft.world.level.MoonPhase.PHASE_LENGTH,
-            (long) net.minecraft.world.level.MoonPhase.COUNT
+            world.getOverworldClockTime() / MoonPhase.PHASE_LENGTH,
+            (long) MoonPhase.COUNT
         );
         *///? } else if >=1.21.11 {
         /*return (int) (world.getDayTime() / 24000L % 8L + 8L) % 8;
@@ -1241,7 +1247,11 @@ public class FWorld extends BaseLibrary {
     public void playSound(String id, double volume, double pitch) {
         SoundEvent sound = SoundEvent.createVariableRangeEvent(ResourceLocation.parse(id));
         assert sound != null;
+        //? if >=26.4 {
+        /*mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), (float) pitch, (float) volume)));
+        *///?} else {
         mc.execute(() -> mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, (float) pitch, (float) volume)));
+        //?}
     }
 
     /**

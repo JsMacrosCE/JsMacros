@@ -29,6 +29,10 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 //? }
 
+//? if <=1.21.5 {
+/*import net.minecraft.util.TriState;
+*///? }
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -175,7 +179,12 @@ public final class SurfaceRenderTypes {
                 .withCull(false);
         addFog(builder);
 
-        //? if >=26.2 {
+        //? if >=26.4 {
+        /*builder.withBindGroupLayout(BindGroupLayouts.LIGHTING)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER2);
+        *///? } else if >=26.2 {
         /*builder.withBindGroupLayout(BindGroupLayouts.LIGHTING)
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1_SAMPLER2);
         *///? } else {
@@ -198,7 +207,7 @@ public final class SurfaceRenderTypes {
         //? if >=1.21.11 {
         /*return RenderType.create(
                 name,
-                RenderSetup.builder(finishPipeline(builder, depthTest))
+                renderSetup(finishPipeline(builder, depthTest))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .useOverlay()
@@ -222,7 +231,7 @@ public final class SurfaceRenderTypes {
 
     //? if <=1.21.5 {
     /*private static RenderStateShard.TextureStateShard surfaceTextureState(ResourceLocation texture) {
-        return new RenderStateShard.TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false);
+        return new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false);
     }
     *///? } else if <=1.21.10 {
     private static RenderStateShard.TextureStateShard surfaceTextureState(ResourceLocation texture) {
@@ -277,11 +286,21 @@ public final class SurfaceRenderTypes {
 
     private static RenderType untexturedRenderType(String name, RenderPipeline pipeline) {
         //? if >=1.21.11 {
-        /*return RenderType.create(name, RenderSetup.builder(pipeline).createRenderSetup());
+        /*return RenderType.create(name, renderSetup(pipeline).createRenderSetup());
         *///? } else {
         return RenderType.create(name, 1536, pipeline, RenderType.CompositeState.builder().createCompositeState(false));
         //? }
     }
+
+    //? if >=26.4 {
+    /*private static RenderSetup.RenderSetupBuilder renderSetup(RenderPipeline pipeline) {
+        return RenderSetup.nonOitBuilder(pipeline);
+    }
+    *///? } else if >=1.21.11 {
+    /*private static RenderSetup.RenderSetupBuilder renderSetup(RenderPipeline pipeline) {
+        return RenderSetup.builder(pipeline);
+    }
+    *///? }
 
     // Preserve legacy depth writes; 26.1+ overlays already disable them explicitly.
     private static RenderPipeline finishPipeline(RenderPipeline.Builder builder, boolean depthTest) {

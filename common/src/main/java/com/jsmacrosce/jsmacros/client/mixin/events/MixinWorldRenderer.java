@@ -11,6 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Optional;
 import java.util.OptionalDouble;
 *///?}
+
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+*///?}
+
 import com.jsmacrosce.doclet.DocletIgnore;
 
 import com.google.common.collect.ImmutableSet;
@@ -114,7 +119,11 @@ public class MixinWorldRenderer {
         if (!overlays.jsmacros_hasOverlays(false)) return;
         var target = targets.main.get();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> "JsMacros depth overlays", target.getColorTextureView(), Optional.empty(),
+                () -> "JsMacros depth overlays",
+                //? if >=26.4 {
+                /^RenderPassLayouts.COLOR_DEPTH,
+                ^///?}
+                target.getColorTextureView(), Optional.empty(),
                 target.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
             overlays.jsmacros_renderOverlays(pass, false);

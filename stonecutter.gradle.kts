@@ -139,7 +139,7 @@ val modId = modIdProvider.get()
 val channel = channelProvider.get()
 version = computedVersionProvider.get()
 
-val supportedVersions = listOf("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3")
+val supportedVersions = listOf("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4")
 val mcVersionsToBuild = if (IS_CI) supportedVersions else listOf(supportedVersions.last())
 val mcVersion = mcVersionsToBuild.first() // for backward compatibility
 

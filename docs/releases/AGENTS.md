@@ -92,20 +92,25 @@ Use this order and omit empty sections:
 - Use a table for a repeated old-to-new mapping. Outside Quick examples, use a
   short code block only when a signature or migration is clearer that way; avoid
   full tutorials.
-- Do not repeat the same detail in several sections. Highlights may summarize
-  something that Added explains once.
+- Highlights can name the things that changed. Use Added, Changed, or Fixed
+  for the API details, and Upgrading for what users need to do.
 
 ## Section rules
 
 ### Highlights
 
-Four to six bullets for the changes a reader should see first. Good candidates
-are new Minecraft targets, a new scripting capability, a behavior change that
-requires attention, a major documentation change, or a new extension workflow.
+Give players and script authors a concrete overview of the changes they should
+see first: new Minecraft targets, scripting capabilities, behavior changes,
+documentation, or extension workflows.
 
-Make each bullet a complete idea. Do not write an exhaustive table of contents.
-If the release is mostly one large change, use the highlights to explain its
-shape and put the details in Added and Upgrading.
+Make each bullet a complete idea. When a highlighted feature covers a defined set
+of entities, APIs, or supported targets, name each one so readers can tell at a
+glance whether it affects their scripts. For example, say "Plain, chest, hopper,
+furnace, TNT, spawner, and command block minecarts share methods for reading
+their displayed block and rail position" in place of "More minecarts are
+supported." Split long lists into related bullets and let the number of bullets
+follow the release. Keep method signatures and detailed caveats in the sections
+below.
 
 ### Added
 
@@ -235,6 +240,8 @@ Before finishing:
 - The baseline is identified and the notes describe only changes since it.
 - Every named API exists in the target source and is script-facing.
 - Version-gated features say which Minecraft versions they apply to.
+- Highlights name the entities, APIs, or targets covered by the changes they
+  summarize.
 - Behavior changes are under Changed, not hidden under Fixed.
 - Fixes describe symptoms, not internal class names.
 - Upgrading says who must act and why; optional changes are marked optional.

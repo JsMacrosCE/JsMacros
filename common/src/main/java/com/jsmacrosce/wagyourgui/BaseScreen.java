@@ -2,6 +2,7 @@ package com.jsmacrosce.wagyourgui;
 
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -292,6 +293,14 @@ public abstract class BaseScreen extends Screen implements IOverlayParent {
     }
     //?}
 
+    //? if >=26.4 {
+    /*@DocletIgnore
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
     //? if >=26.1 {
     /*/^* Submits the direct overlay's render state when present, without calling the superclass's widget-submission hook.
      * This implementation does not call the screen's background hook or submit the screen's own widgets; subclasses handle their own widget submission.
@@ -300,7 +309,6 @@ public abstract class BaseScreen extends Screen implements IOverlayParent {
      * @param mouseY mouse Y coordinate in GUI space forwarded to the overlay
      * @param a caller-supplied frame value forwarded unchanged to the overlay
      ^/
-    @Override
     public void extractRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY, final float a) {
         if (overlay != null) {
             overlay.extractRenderState(graphics, mouseX, mouseY, a);

@@ -18,6 +18,7 @@ import org.joml.Vector3f;
 
 //? if >=1.21.10 {
 /*import net.minecraft.client.entity.ClientAvatarState;
+import net.minecraft.client.player.AbstractClientPlayer;
 *///?}
 //? if <=1.21.8 {
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -322,7 +323,7 @@ public class TraceLine implements RenderElement3D<TraceLine> {
         float bob = 0.0f;
         if (Minecraft.getInstance().options.bobView().get() && Minecraft.getInstance().getCameraEntity() instanceof
                 //? if >=1.21.10 {
-                /*net.minecraft.client.player.AbstractClientPlayer player) {
+                /*AbstractClientPlayer player) {
             ClientAvatarState avatarState = player.avatarState();
             dist = avatarState.getBackwardsInterpolatedWalkDistance(tickDelta);
             bob  = avatarState.getInterpolatedBob(tickDelta);

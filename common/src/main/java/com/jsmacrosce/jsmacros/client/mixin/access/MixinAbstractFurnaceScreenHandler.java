@@ -2,6 +2,7 @@ package com.jsmacrosce.jsmacros.client.mixin.access;
 
 import com.jsmacrosce.doclet.DocletIgnore;
 
+import net.minecraft.world.Container;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +31,7 @@ public interface MixinAbstractFurnaceScreenHandler {
 
     //? if >=26.3 {
     /*@Accessor("container")
-    net.minecraft.world.Container jsmacros_getContainer();
+    Container jsmacros_getContainer();
     *///?}
 
 }

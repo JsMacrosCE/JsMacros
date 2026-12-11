@@ -1,9 +1,12 @@
 package com.jsmacrosce.jsmacros.client.api.classes.render;
 
+import com.jsmacrosce.jsmacros.client.util.GuiCompat;
+
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletCategory;
@@ -145,7 +148,7 @@ public class ScriptScreen extends BaseScreen {
      * @since 1.4.0
      */
     public void setParent(IScreen parent) {
-        this.parent = (net.minecraft.client.gui.screens.Screen) parent;
+        this.parent = (Screen) parent;
     }
 
     /**
@@ -220,11 +223,7 @@ public class ScriptScreen extends BaseScreen {
             if (!(button instanceof Renderable)) {
                 continue;
             }
-            //? if >=26.1 {
-            /*((Renderable) button).extractRenderState(drawContext, mouseX, mouseY, delta);
-            *///?} else {
-            ((Renderable) button).render(drawContext, mouseX, mouseY, delta);
-            //?}
+            GuiCompat.render((Renderable) button, drawContext, mouseX, mouseY, delta);
         }
 
         ((IScreenInternal) this).jsmacros_render(drawContext, mouseX, mouseY, delta);

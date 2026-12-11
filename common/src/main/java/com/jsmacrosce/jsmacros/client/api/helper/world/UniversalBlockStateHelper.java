@@ -1,6 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -356,11 +357,31 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
     }
 
     /**
-     * @return the {@code FALLING} property's value; present on fluids.
-     * @since 1.8.4
+     * Checks whether the block's fluid state is falling. From Minecraft 26.4 this reads the fluid
+     * state directly. Earlier targets read the block's {@code FALLING} property and throw if the
+     * state does not have it.
+     *
+     * @return whether the fluid is falling
+     * @since 2.4.0
      */
-    public boolean isFalling() {
+    public boolean isFluidFalling() {
+        //? if >=26.4 {
+        /*return base.getFluidState().isFalling();
+        *///?} else {
         return base.getValue(BlockStateProperties.FALLING);
+        //?}
+    }
+
+    /**
+     * @return whether the fluid is falling
+     * @since 1.8.4
+     * @deprecated The name does not say that it reads the fluid. Use
+     *             {@link #isFluidFalling()}; this method is removed in 3.0.0.
+     */
+    @DocletIgnore
+    @Deprecated
+    public boolean isFalling() {
+        return isFluidFalling();
     }
 
     // don't make static, causes crash in main function below

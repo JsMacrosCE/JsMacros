@@ -70,7 +70,7 @@ public class StoneCutterInventory extends Inventory<StonecutterScreen> {
      * @since 1.8.4
      */
     public StoneCutterInventory selectRecipe(int idx) {
-        if (idx >= 0 && idx < inventory.getMenu().getNumberOfVisibleRecipes()) {
+        if (idx >= 0 && idx < getAvailableRecipeCount()) {
             inventory.getMenu().clickMenuButton(mc.player, idx);
             Minecraft.getInstance().gameMode.handleInventoryButtonClick(getCurrentSyncId(), idx);
         }
@@ -84,7 +84,11 @@ public class StoneCutterInventory extends Inventory<StonecutterScreen> {
      * @since 1.8.4
      */
     public int getAvailableRecipeCount() {
+        //? if >=26.4 {
+        /*return inventory.getMenu().getVisibleRecipes().size();
+        *///?} else {
         return inventory.getMenu().getNumberOfVisibleRecipes();
+        //?}
     }
 
     /**

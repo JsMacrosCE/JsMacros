@@ -20,7 +20,11 @@ import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//? if >=26.2 {
+/*import net.minecraft.world.scores.TeamColor;
+*///? }
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.util.FormattingCompat;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandContextHelper;
@@ -291,7 +295,11 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder timeArg(String name) {
+        //? if >=26.4 {
+        /*argument(name, () -> TimeArgument.time(0));
+        *///?} else {
         argument(name, (Supplier<ArgumentType<?>>) TimeArgument::time);
+        //?}
         return this;
     }
 
@@ -342,7 +350,9 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder colorArg(String name) {
-        //? if >=26.2 {
+        //? if >=26.4 {
+        /*argument(name, TeamColorArgument::teamColor);
+        *///?} else if >=26.2 {
         /*argument(name, CommandBuilder::colorArgument);
         *///?} else {
         argument(name, ColorArgument::color);
@@ -350,10 +360,10 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
         return this;
     }
 
-    //? if >=26.2 {
+    //? if >=26.2 <26.4 {
     /*private static ArgumentType<ChatFormatting> colorArgument() {
         return new ArgumentType<>() {
-            private final TeamColorArgument delegate = TeamColorArgument.teamColor();
+            private final ArgumentType<TeamColor> delegate = TeamColorArgument.teamColor();
 
             @Override
             public ChatFormatting parse(StringReader reader) throws CommandSyntaxException {
@@ -380,7 +390,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder angleArg(String name) {
-        argument(name, AngleArgument::new);
+        argument(name, AngleArgument::angle);
         return this;
     }
 
@@ -410,7 +420,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder itemPredicateArg(String name) {
-        argument(name, ItemPredicateArgument::new);
+        argument(name, ItemPredicateArgument::itemPredicate);
         return this;
     }
 
@@ -439,7 +449,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder blockPredicateArg(String name) {
-        argument(name, BlockPredicateArgument::new);
+        argument(name, BlockPredicateArgument::blockPredicate);
         return this;
     }
 
@@ -451,7 +461,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder blockPosArg(String name) {
-        argument(name, BlockPosArgument::new);
+        argument(name, BlockPosArgument::blockPos);
         return this;
     }
 
@@ -463,7 +473,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder columnPosArg(String name) {
-        argument(name, ColumnPosArgument::new);
+        argument(name, ColumnPosArgument::columnPos);
         return this;
     }
 
@@ -473,7 +483,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder dimensionArg(String name) {
-        argument(name, DimensionArgument::new);
+        argument(name, DimensionArgument::dimension);
         return this;
     }
 
@@ -500,7 +510,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder itemSlotArg(String name) {
-        argument(name, SlotArgument::new);
+        argument(name, SlotArgument::slot);
         return this;
     }
 
@@ -510,7 +520,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder particleArg(String name) {
-        argument(name, ParticleArgument::new);
+        argument(name, ParticleArgument::particle);
         return this;
     }
 
@@ -533,6 +543,16 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
 
     protected abstract <S> void suggests(SuggestionProvider<S> suggestionProvider);
 
+    @DocletIgnore
+    @FunctionalInterface
+    public interface LocalSuggestions {
+        CompletableFuture<Suggestions> suggest(CommandContext<?> context, SuggestionsBuilder builder) throws CommandSyntaxException;
+    }
+
+    protected void localSuggestions(LocalSuggestions callback) {
+        suggests(callback::suggest);
+    }
+
     /**
      * @param suggestions strings offered as completions, without identifier parsing
      * @return self for chaining
@@ -548,7 +568,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.8.4
      */
     public CommandBuilder suggestMatching(Collection<String> suggestions) {
-        suggests((ctx, builder) -> SharedSuggestionProvider.suggest(suggestions, builder));
+        localSuggestions((ctx, builder) -> SharedSuggestionProvider.suggest(suggestions, builder));
         return this;
     }
 
@@ -567,7 +587,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.8.4
      */
     public CommandBuilder suggestIdentifier(Collection<String> suggestions) {
-        suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(suggestions.stream().map(ResourceLocation::parse), builder));
+        localSuggestions((ctx, builder) -> SharedSuggestionProvider.suggestResource(suggestions.stream().map(ResourceLocation::parse), builder));
         return this;
     }
 
@@ -611,7 +631,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.8.4
      */
     public CommandBuilder suggestPositions(Collection<String> positions) {
-        suggests((ctx, builder) -> SharedSuggestionProvider.suggestCoordinates(builder.getRemaining(), positions.stream().map(p -> {
+        localSuggestions((ctx, builder) -> SharedSuggestionProvider.suggestCoordinates(builder.getRemaining(), positions.stream().map(p -> {
                     String[] split = p.split(" ");
                     return new SharedSuggestionProvider.TextCoordinates(split[0], split[1], split[2]);
                 }).collect(Collectors.toList()), builder, s -> true)
@@ -626,7 +646,7 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @since 1.6.5
      */
     public CommandBuilder suggest(MethodWrapper<CommandContextHelper, SuggestionsBuilderHelper, Object, ?> callback) {
-        suggests((ctx, builder) -> {
+        localSuggestions((ctx, builder) -> {
             callback.accept(new CommandContextHelper(ctx), new SuggestionsBuilderHelper(builder));
             return builder.buildFuture();
         });
@@ -730,15 +750,33 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
     }
 
     /**
-     * Registers this command with the client.
+     * Registers this command with the client. It replaces any previous JsMacros registration
+     * with the same name. If a server command or another mod already uses the name, this method
+     * throws. If the conflict appears when you join or when the server sends a new command list,
+     * the JsMacros command is skipped until the name is free again. Use {@link #forceRegister()}
+     * to replace a command from the server or another mod on this client.
      *
      * @return self for chaining.
+     * @throws IllegalArgumentException if a server or other mod command already uses the name
      */
     @Override
     public abstract CommandBuilder register();
 
     /**
-     * Unregisters this command.
+     * Registers this command even if the server or another mod already uses its name. The script
+     * command takes over that name and its autocomplete on this client. Input that does not match
+     * the script command is not sent to the original command. Unregistering reveals the original
+     * again. The replacement stays registered when you reconnect or the server sends a new command list.
+     *
+     * @return self for chaining.
+     * @since 2.4.0
+     */
+    public abstract CommandBuilder forceRegister();
+
+    /**
+     * Removes this builder's registration. If a different builder has registered the same
+     * name since then, the replacement stays registered. Use
+     * {@link CommandManager#unregisterCommand(String)} to remove the command by name.
      *
      * @return self for chaining.
      * @since 1.6.5

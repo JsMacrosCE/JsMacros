@@ -194,7 +194,9 @@ public class Scrollbar extends AbstractWidget {
     }
 
     @Override
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*protected void extractWidgetRenderState(GuiGraphicsExtractor drawContext) {
+    *///?} else if >=26.1 {
     /*protected void extractWidgetRenderState(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
     *///?} else {
     protected void renderWidget(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {

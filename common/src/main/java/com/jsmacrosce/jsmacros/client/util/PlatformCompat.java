@@ -6,6 +6,10 @@ import org.jetbrains.annotations.ApiStatus;
 import java.io.File;
 import java.net.URI;
 
+//? if >=26.3 {
+/*import com.mojang.blaze3d.Blaze3D;
+*///? }
+
 @ApiStatus.Internal
 @DocletIgnore
 public final class PlatformCompat {
@@ -14,7 +18,7 @@ public final class PlatformCompat {
 
     public static void openFile(File file) {
         //? if >=26.3 {
-        /*com.mojang.blaze3d.Blaze3D.openPath(file.toPath());
+        /*Blaze3D.openPath(file.toPath());
         *///?} else {
         Util.getPlatform().openFile(file);
         //?}
@@ -22,7 +26,7 @@ public final class PlatformCompat {
 
     public static void openUri(String uri) {
         //? if >=26.3 {
-        /*com.mojang.blaze3d.Blaze3D.openUri(URI.create(uri));
+        /*Blaze3D.openUri(URI.create(uri));
         *///?} else {
         Util.getPlatform().openUri(uri);
         //?}

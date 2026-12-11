@@ -27,7 +27,10 @@ import java.util.Comparator;
 @ApiStatus.Internal
 @DocletIgnore
 public class MixinInGameHud {
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
+    private void onExtractHud(GuiGraphicsExtractor context, CallbackInfo ci) {
+    *///? } else if >=26.1 {
     /*@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"))
     private void onExtractHud(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
     *///? } else {

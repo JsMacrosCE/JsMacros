@@ -18,6 +18,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphics;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 
 /** A native-button-backed editable text widget with selection and optional change and press callbacks.
  * Its constructor does not register it with a host; add it to an existing host separately for input and rendering.
@@ -33,14 +34,14 @@ import com.jsmacrosce.doclet.DocletCategory;
 @DocletCategory("Screen and UI Elements")
 public class TextInput extends Button {
     //? if >=26.3 {
-    /*@com.jsmacrosce.doclet.DocletIgnore
+    /*@DocletIgnore
     @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);
         Minecraft.getInstance().onTextInputFocusChange(this, focused);
     }
 
-    @com.jsmacrosce.doclet.DocletIgnore
+    @DocletIgnore
     @Override
     public boolean capturesInput() {
         return isFocused();

@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.gui.screens;
 
+import com.jsmacrosce.jsmacros.client.util.GuiCompat;
+
 import com.google.common.collect.ImmutableList;
 import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.client.gui.GuiGraphics;
@@ -137,11 +139,7 @@ public class CancelScreen extends BaseScreen {
             if (!(b instanceof Renderable)) {
                 continue;
             }
-            //? if >=26.1 {
-            /*((Renderable) b).extractRenderState(drawContext, mouseX, mouseY, delta);
-            *///? } else {
-            ((Renderable) b).render(drawContext, mouseX, mouseY, delta);
-            //? }
+            GuiCompat.render((Renderable) b, drawContext, mouseX, mouseY, delta);
         }
     }
 

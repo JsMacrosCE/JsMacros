@@ -168,7 +168,11 @@ public class Button extends AbstractButton {
      * @param delta unused frame delta
      */
     @Override
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*public void extractContents(GuiGraphicsExtractor drawContext) {
+        int mouseX = drawContext.mouseX();
+        int mouseY = drawContext.mouseY();
+    *///? } else if >=26.1 {
     /*public void extractContents(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
     *///? } else if >=1.21.11 {
     /*public void renderContents(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {

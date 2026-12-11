@@ -186,6 +186,17 @@ tasks.named("check") {
     dependsOn(testClientCompat)
 }
 
+val testClientCommands = tasks.register<JavaExec>("testClientCommands") {
+    group = "verification"
+    description = "Checks typed command trees, registration, replacement, and removal"
+    dependsOn(tasks.named("testClasses"))
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.jsmacrosce.jsmacros.client.api.classes.inventory.ClientCommandsTest")
+}
+tasks.named("check") {
+    dependsOn(testClientCommands)
+}
+
 val testScreenDimensions = tasks.register<JavaExec>("testScreenDimensions") {
     group = "verification"
     description = "Checks screens that publish their own content rectangle are measured correctly"
@@ -217,6 +228,17 @@ val testColorMath = tasks.register<JavaExec>("testColorMath") {
 }
 tasks.named("check") {
     dependsOn(testColorMath)
+}
+
+val testFWorld = tasks.register<JavaExec>("testFWorld") {
+    group = "verification"
+    description = "Checks World helper behavior that does not need a client level"
+    dependsOn(tasks.named("testClasses"))
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.jsmacrosce.jsmacros.client.api.library.impl.FWorldTest")
+}
+tasks.named("check") {
+    dependsOn(testFWorld)
 }
 
 val testDraw3DCollection = tasks.register<JavaExec>("testDraw3DCollection") {

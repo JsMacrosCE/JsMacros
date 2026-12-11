@@ -148,7 +148,11 @@ public class TextHelper extends BaseHelper<Component> {
      * @since 1.6.5
      */
     public TextHelper visit(MethodWrapper<StyleHelper, String, Object, ?> visitor) {
+        //? if >=26.4 {
+        /*base.visitUnbounded((style, string) -> {
+        *///?} else {
         base.visit((style, string) -> {
+        //?}
             visitor.accept(new StyleHelper(style), string);
             return Optional.empty();
         }, base.getStyle());

@@ -2,6 +2,8 @@ package com.jsmacrosce.jsmacros.client.util;
 
 import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
@@ -62,6 +64,16 @@ public final class GuiCompat {
         /*return minecraft.gui == null ? null : minecraft.gui.toastManager();
         *///?} else {
         return minecraft.getToastManager();
+        //?}
+    }
+
+    public static void render(Renderable widget, GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        //? if >=26.4 {
+        /*widget.extractRenderState(graphics);
+        *///?} else if >=26.1 {
+        /*widget.extractRenderState(graphics, mouseX, mouseY, delta);
+        *///?} else {
+        widget.render(graphics, mouseX, mouseY, delta);
         //?}
     }
 }

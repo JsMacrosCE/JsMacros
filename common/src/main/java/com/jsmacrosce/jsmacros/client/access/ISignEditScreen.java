@@ -19,8 +19,10 @@ public interface ISignEditScreen {
 
     /**
      * Replaces a line in the open sign editor's messages and displayed sign text; it does not send
-     * a packet, update the block entity, close the editor, or change the active line or cursor.
-     * A line outside the message array's range throws {@code IndexOutOfBoundsException} before either value is changed.
+     * a packet, update the block entity, close the editor, or change the active line.
+     * From Minecraft 26.4, the editor applies the sign line length limit and keeps the cursor
+     * and selection within the new text. Earlier targets leave the cursor unchanged.
+     * An out-of-range line throws {@code IndexOutOfBoundsException} before changing the text.
      * @param line zero-based line from the top (normally 0 through 3 for a four-line sign)
      * @param text non-null replacement line text
      */
