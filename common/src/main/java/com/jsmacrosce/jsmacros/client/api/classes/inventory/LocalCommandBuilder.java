@@ -113,8 +113,8 @@ public class LocalCommandBuilder extends CommandBuilder {
 
     private CommandBuilder register(boolean forced) {
         Definition next = definition();
-        or(1);
         registry.register(new Registration(next, owner, forced));
+        or(1);
         return this;
     }
 
