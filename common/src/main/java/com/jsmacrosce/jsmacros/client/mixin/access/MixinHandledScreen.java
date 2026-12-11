@@ -65,11 +65,12 @@ public class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen 
 
     @Override
     public Slot jsmacros_getSlotUnder(double x, double y) {
-        // Match the pre-26.4 hovered-slot contract: hidden and disabled slots are not hits.
+        // Test the pointer position even when keyboard navigation owns focus.
         //? if >=26.4 {
         /*for (SlotGroup group : slotGroups) {
             for (SlotWidget widget : group.children()) {
-                if (widget.isVisible() && widget.slot().isActive() && widget.isMouseOver(x, y)) {
+                if (widget.isActive() && x >= widget.getX() && x < widget.getRight()
+                        && y >= widget.getY() && y < widget.getBottom()) {
                     return widget.slot();
                 }
             }

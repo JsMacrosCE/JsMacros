@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.api.library.impl;
 
+import com.jsmacrosce.jsmacros.client.util.ClientThread;
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.jsmacrosce.jsmacros.client.util.RenderCompat;
 import net.minecraft.client.Minecraft;
@@ -43,7 +44,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * Functions for getting and modifying the player's state.
@@ -291,15 +291,13 @@ public class FPlayer extends BaseLibrary {
     }
 
     private boolean editSign(Consumer<ISignEditScreen> edit) {
-        Supplier<Boolean> task = () -> {
+        return ClientThread.await(runner, () -> {
             if (GuiCompat.screen(mc) instanceof SignEditScreen screen) {
                 edit.accept((ISignEditScreen) screen);
                 return true;
             }
             return false;
-        };
-        // The client thread is already waiting for a joined callback.
-        return runner.profile.checkJoinedThreadStack() ? task.get() : mc.submit(task).join();
+        });
     }
 
     /**

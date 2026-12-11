@@ -62,13 +62,13 @@ public final class MixinBindingsTest {
                 if (name.isEmpty()) name = infer(method.name, "get", "set", "is");
                 Type[] args = Type.getArgumentTypes(method.desc);
                 String desc = (args.length == 0 ? Type.getReturnType(method.desc) : args[0]).getDescriptor();
-                check(field(target, name, desc), mixin.name + "." + method.name + " accessor " + target.name + "." + name + ":" + desc);
+                check(declaresField(target, name, desc), mixin.name + "." + method.name + " accessor " + target.name + "." + name + ":" + desc);
             }
             AnnotationNode invoker = annotation(method.visibleAnnotations, method.invisibleAnnotations, "Invoker");
             if (invoker != null) {
                 String name = Objects.toString(value(invoker, "value"), "");
                 if (name.isEmpty()) name = infer(method.name, "invoke", "call");
-                check(!methods(target, name + method.desc, true).isEmpty(), mixin.name + "." + method.name + " invoker " + target.name + "." + name + method.desc);
+                check(!methods(target, name + method.desc, false).isEmpty(), mixin.name + "." + method.name + " invoker " + target.name + "." + name + method.desc);
             }
             for (AnnotationNode injection : annotations(method.visibleAnnotations, method.invisibleAnnotations)) {
                 if (value(injection, "method") == null) continue;
@@ -116,8 +116,12 @@ public final class MixinBindingsTest {
     }
 
     private static boolean field(ClassNode owner, String name, String desc) throws IOException {
-        if (owner.fields.stream().anyMatch(f -> f.name.equals(name) && f.desc.equals(desc))) return true;
+        if (declaresField(owner, name, desc)) return true;
         return owner.superName != null && field(read(owner.superName), name, desc);
+    }
+
+    private static boolean declaresField(ClassNode owner, String name, String desc) {
+        return owner.fields.stream().anyMatch(f -> f.name.equals(name) && f.desc.equals(desc));
     }
 
     private static List<MethodNode> methods(ClassNode owner, String selector, boolean inherited) throws IOException {
