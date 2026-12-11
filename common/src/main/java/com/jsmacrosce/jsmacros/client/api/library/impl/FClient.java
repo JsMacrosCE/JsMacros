@@ -49,6 +49,7 @@ import java.net.UnknownHostException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Semaphore;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 //? if >=1.21.11 {
@@ -338,16 +339,18 @@ public class FClient extends PerExecLibrary {
 
     /**
      * Connects to a server using an address string, optionally including its port.
-     * <p>
-     * The address is parsed by Minecraft and passed to {@link #connect(String, int)}.
      *
      * @param ip the server address, with an optional {@code :port}
      * @see #connect(String, int)
      * @since 1.2.3 (was in the {@code jsmacros} library until 1.2.9)
      */
     public void connect(String ip) {
-        ServerAddress a = ServerAddress.parseString(ip);
-        connect(a.getHost(), a.getPort());
+        ServerAddress address = ServerAddress.parseString(ip);
+        //? if >=26.4 {
+        /*connect(() -> address);
+        *///?} else {
+        connect(address.getHost(), address.getPort());
+        //?}
     }
 
     /**
@@ -358,6 +361,14 @@ public class FClient extends PerExecLibrary {
      * @since 1.2.3 (was in the {@code jsmacros} library until 1.2.9)
      */
     public void connect(String ip, int port) {
+        //? if >=26.4 {
+        /*connect(() -> new ServerAddress(ip, port, QueryProperties.EMPTY));
+        *///?} else {
+        connect(() -> new ServerAddress(ip, port));
+        //?}
+    }
+
+    private void connect(Supplier<ServerAddress> serverAddress) {
         mc.execute(() -> {
             boolean localServer = mc.isLocalServer();
             if (mc.level != null) {
@@ -372,12 +383,14 @@ public class FClient extends PerExecLibrary {
             } else {
                 mc.disconnect(new GenericMessageScreen(Component.nullToEmpty("")),false);
             }
+            ServerAddress address = serverAddress.get();
+            // Minecraft uses the ServerData address for Quick Play history and chat reports.
             //? if >=26.4 {
-            /*ServerAddress address = new ServerAddress(ip, port, QueryProperties.EMPTY);
+            /*String displayAddress = new ServerAddress(address.getHost(), address.getPort(), QueryProperties.EMPTY).toString();
             *///?} else {
-            ServerAddress address = new ServerAddress(ip, port);
+            String displayAddress = address.toString();
             //?}
-            ConnectScreen.startConnecting(null, mc, address, new ServerData("server", address.toString(), ServerData.Type.OTHER), false, null);
+            ConnectScreen.startConnecting(null, mc, address, new ServerData("server", displayAddress, ServerData.Type.OTHER), false, null);
         });
     }
 
