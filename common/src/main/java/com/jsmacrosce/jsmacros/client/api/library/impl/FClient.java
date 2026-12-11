@@ -30,6 +30,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.RegistryHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.OptionsHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.PacketByteBufferHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.social.SocialHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.ServerInfoHelper;
 import com.jsmacrosce.jsmacros.client.tick.TickBasedEvents;
@@ -248,6 +249,19 @@ public class FClient extends PerExecLibrary {
      */
     public OptionsHelper getGameOptions() {
         return new OptionsHelper(mc.options);
+    }
+
+    /**
+     * Returns a helper for reading the client's social state and opening the vanilla social
+     * screens. Snapshots are read-only copies, so call the getter again after friends, requests,
+     * or the player list change. Screen-state methods read the currently open screen and should
+     * be called on the client thread.
+     *
+     * @return a helper for the social features available on this Minecraft version
+     * @since 2.4.0
+     */
+    public SocialHelper getSocial() {
+        return new SocialHelper();
     }
 
     /**

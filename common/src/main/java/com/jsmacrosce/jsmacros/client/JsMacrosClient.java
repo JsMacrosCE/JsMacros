@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.*;
+import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import com.jsmacrosce.jsmacros.client.api.event.impl.EventQuitGame;
@@ -25,6 +26,13 @@ import java.lang.reflect.InvocationTargetException;
 
 //? if >1.21.8 {
 /*import net.minecraft.resources.ResourceLocation;
+*///?}
+
+//? if >=26.2 {
+/*import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
+*///?}
+//? if >=26.4 {
+/*import net.minecraft.client.gui.screens.social.PlayerOptionsScreen;
 *///?}
 
 /** Client-side core, menu-key, screen-state, and screen-naming utilities; scripts can access this class through {@code Java.type}, not a global library alias.
@@ -127,6 +135,13 @@ public class JsMacrosClient extends JsMacros {
                 };
             case LecternScreen ignored -> "Lectern";
             case ChatScreen ignored -> "Chat";
+            case SocialInteractionsScreen ignored -> "Other Players";
+            //? if >=26.2 {
+            /*case FriendsOverlayScreen ignored -> "Friends List";
+            *///?}
+            //? if >=26.4 {
+            /*case PlayerOptionsScreen ignored -> "Player Options";
+            *///?}
             default -> {
                 Component t = s.getTitle();
                 String ret = "";
