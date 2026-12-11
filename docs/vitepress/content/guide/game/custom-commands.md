@@ -154,13 +154,14 @@ in place. Call `Chat.getCommandManager().unregisterCommand("greet")` to remove
 If the run is stopped while the command is still registered, the command stays in
 the tree and using it fails with a closed-context error. Remove it first if it
 should not outlive the run. `Chat.getCommandManager().unregisterCommand(name)`
-removes the command by name from the client and returns a node that
-`reRegisterCommand` can put back. Restoring the node throws if it would
-overwrite a newer registration. A JsMacros command removed by name stays removed
-on later connections. For a command from the
-server or another mod, call `reRegisterCommand` before disconnecting or before
-the server sends a new command list. After either, the saved node can no longer
-be used to restore the command.
+removes the JsMacros registration if there is one and leaves any same-named
+server or other mod command available. Otherwise it removes the named command
+from the client. It returns a node that `reRegisterCommand` can put back.
+Restoring the node throws if it would overwrite a newer registration. A JsMacros
+command removed by name stays removed on later connections. To restore a
+command from the server or another mod, call `reRegisterCommand` before
+disconnecting or before the server sends a new command list. After either, the
+saved node can no longer be used to restore the command.
 
 ## Related pages
 

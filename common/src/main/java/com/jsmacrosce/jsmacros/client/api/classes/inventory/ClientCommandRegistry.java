@@ -240,7 +240,7 @@ public final class ClientCommandRegistry<S> {
         Registration registration = registrations.get(name);
         CommandNode<?> executable;
         CommandNode<?> suggestions;
-        if (registration != null && registration.forced) {
+        if (registration != null) {
             executable = removeInstalled(dispatcher, name);
             suggestions = removeInstalled(completion, name);
         } else {

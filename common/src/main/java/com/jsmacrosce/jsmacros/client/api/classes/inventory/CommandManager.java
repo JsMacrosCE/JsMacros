@@ -80,10 +80,10 @@ public abstract class CommandManager {
     public abstract CommandBuilder createCommandBuilder(String name);
 
     /**
-     * Removes a command by name from the client's command lists. A command created by this
-     * manager stays removed on later connections. Removing a replacement created with
-     * {@link CommandBuilder#forceRegister()} reveals the original command again. This does not
-     * remove a command from the server itself.
+     * Removes the JsMacros registration for this name, if one exists. The script command stays
+     * removed on later connections. A same-named server or other mod command is left in place
+     * or revealed if the script replaced it. If there is no JsMacros registration, this removes
+     * the named command from the client's command lists without removing it from the server.
      * @param command name of the command to remove
      * @return a helper for the removed command node, for use with {@link #reRegisterCommand(CommandNodeHelper)}
      * @throws IllegalAccessException if the command cannot be reached for removal
@@ -96,16 +96,18 @@ public abstract class CommandManager {
      * Commands created by this manager can be restored after reconnecting. For a command from
      * the server or another mod, call this before disconnecting or before the server sends a
      * new command list. After either, this method ignores the saved node. A newer
-     * registration is kept in place and causes an exception.
+     * registration is kept in place and causes an exception. Only a saved forced registration
+     * can take over a name currently used by a server command or another mod.
      * @param node helper returned by {@link #unregisterCommand(String)}
-     * @throws IllegalArgumentException if the saved command would overwrite a newer registration
+     * @throws IllegalArgumentException if the name is taken and the saved command cannot replace it
      * @since 1.7.0
      */
     public abstract void reRegisterCommand(CommandNodeHelper node);
 
     /**
      * Requests autocomplete suggestions and passes their text values to the callback when the
-     * asynchronous request completes. Requires a player to be present.
+     * asynchronous request completes. Requires a player to be present. The callback is skipped if
+     * the connection changes before the request runs or before the suggestions arrive.
      * @param commandPart partial command text to complete
      * @param callback receives the list of suggested completion text when the request completes
      * @throws IllegalStateException if no client player is available

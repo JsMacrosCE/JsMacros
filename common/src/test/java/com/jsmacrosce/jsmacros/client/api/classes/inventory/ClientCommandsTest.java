@@ -75,6 +75,7 @@ public final class ClientCommandsTest {
         registry.install(reconnect, null, null);
         check(reconnect.getRoot().getChild("probe") == null, "removed command stays removed after reconnect");
         checkCollisions(original, command);
+        checkSuspendedRemoval(original);
         checkForcedReplacement(command);
         //? if >=26.4 {
         /*checkServerSigning(original);
@@ -134,6 +135,39 @@ public final class ClientCommandsTest {
 
     private static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
+    }
+
+    private static void checkSuspendedRemoval(Registration script) throws Exception {
+        String name = script.definition().name();
+        var execution = new CommandDispatcher<Integer>();
+        var completion = new CommandDispatcher<String>();
+        var mod = execution.register(LiteralArgumentBuilder.literal(name));
+        var server = completion.register(LiteralArgumentBuilder.literal(name));
+        var registry = new ClientCommandRegistry<>(() -> execution, CommandCompat::nativeArgument, callback -> callback::suggest);
+        registry.put(script, null, null, null);
+        registry.install(execution, completion, null);
+
+        var suspended = registry.remove(name, execution, completion);
+        check(suspended != null && execution.getRoot().getChild(name) == mod && completion.getRoot().getChild(name) == server,
+                "removing a suspended registration leaves both foreign nodes alone");
+        try {
+            registry.restore(suspended, execution, completion, null);
+            throw new AssertionError("restoring a suspended registration took a foreign command's name");
+        } catch (IllegalArgumentException expected) {
+            check(execution.getRoot().getChild(name) == mod && completion.getRoot().getChild(name) == server,
+                    "a rejected restore leaves both foreign nodes alone");
+        }
+
+        var foreign = registry.remove(name, execution, completion);
+        check(execution.getRoot().getChild(name) == null && completion.getRoot().getChild(name) == null,
+                "removing by name still removes foreign nodes when there is no JsMacros registration");
+        registry.restore(foreign, execution, completion, null);
+        check(execution.getRoot().getChild(name) == mod && completion.getRoot().getChild(name) == server,
+                "foreign nodes can still be restored to the same dispatchers");
+
+        var reconnect = new CommandDispatcher<String>();
+        registry.restore(suspended, new CommandDispatcher<Integer>(), reconnect, null);
+        check(reconnect.getRoot().getChild(name).getChild("old") != null, "the saved registration can be restored when the name is free");
     }
 
     private static void checkForcedReplacement(Registration script) throws Exception {

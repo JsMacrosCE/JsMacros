@@ -111,9 +111,9 @@ public class LocalCommandBuilder extends CommandBuilder {
         return register(true);
     }
 
-    private CommandBuilder register(boolean forced) {
+    private CommandBuilder register(boolean force) {
         Definition next = definition();
-        registry.register(new Registration(next, owner, forced));
+        registry.register(new Registration(next, owner, force));
         or(1);
         return this;
     }
