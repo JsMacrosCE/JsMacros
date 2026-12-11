@@ -16,7 +16,6 @@ import com.jsmacrosce.jsmacros.client.api.classes.render.IDraw2D;
 import com.jsmacrosce.jsmacros.client.api.classes.render.ScriptScreen;
 import com.jsmacrosce.jsmacros.client.api.library.impl.FHud;
 import com.jsmacrosce.jsmacros.client.tick.TickBasedEvents;
-import com.jsmacrosce.jsmacros.forge.client.api.classes.CommandBuilderForge;
 
 import java.util.Comparator;
 import java.util.stream.Collectors;
@@ -24,7 +23,6 @@ import java.util.stream.Collectors;
 public class ForgeEvents {
     public static void init() {
         NeoForge.EVENT_BUS.addListener(ForgeEvents::onTick);
-        NeoForge.EVENT_BUS.addListener(ForgeEvents::onRegisterCommands);
 
         NeoForge.EVENT_BUS.addListener(ForgeEvents::onScreenDraw);
 
@@ -110,10 +108,6 @@ public class ForgeEvents {
 
     public static void onTick(ClientTickEvent.Post event) {
         TickBasedEvents.onTick(Minecraft.getInstance());
-    }
-
-    public static void onRegisterCommands(RegisterClientCommandsEvent event) {
-        CommandBuilderForge.onRegisterEvent(event);
     }
 
 }

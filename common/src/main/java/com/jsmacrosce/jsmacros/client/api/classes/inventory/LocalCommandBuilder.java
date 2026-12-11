@@ -1,6 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
 import com.jsmacrosce.doclet.DocletIgnore;
+import com.jsmacrosce.jsmacros.client.api.classes.inventory.ClientCommandRegistry.Registration;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandContextHelper;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -24,9 +25,9 @@ import java.util.function.ToIntFunction;
 @DocletIgnore
 public class LocalCommandBuilder extends CommandBuilder {
     private final ClientCommandRegistry<?> registry;
+    private final Object owner = new Object();
     private final List<Node> branch = new ArrayList<>();
     private final Node root;
-    private Definition registration;
 
     protected LocalCommandBuilder(String name, ClientCommandRegistry<?> registry) {
         this.registry = registry;
@@ -102,10 +103,18 @@ public class LocalCommandBuilder extends CommandBuilder {
 
     @Override
     public CommandBuilder register() {
+        return register(false);
+    }
+
+    @Override
+    public CommandBuilder forceRegister() {
+        return register(true);
+    }
+
+    private CommandBuilder register(boolean forced) {
         Definition next = definition();
-        registry.register(next);
-        registration = next;
         or(1);
+        registry.register(new Registration(next, owner, forced));
         return this;
     }
 
@@ -115,10 +124,7 @@ public class LocalCommandBuilder extends CommandBuilder {
 
     @Override
     public CommandBuilder unregister() throws IllegalAccessException {
-        if (registration != null) {
-            registry.unregister(registration);
-            registration = null;
-        }
+        registry.unregister(root.name, owner);
         return this;
     }
 

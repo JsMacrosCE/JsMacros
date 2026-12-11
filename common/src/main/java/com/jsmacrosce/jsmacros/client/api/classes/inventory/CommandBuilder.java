@@ -750,16 +750,32 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
     }
 
     /**
-     * Registers this command with the client.
+     * Registers this command with the client. It replaces any previous JsMacros registration
+     * with the same name. If a server command or another mod already uses the name, this method
+     * throws. If the conflict appears when you join or when the server sends a new command list,
+     * the JsMacros command is skipped until the name is free again. Use {@link #forceRegister()}
+     * to replace a command from the server or another mod on this client.
      *
      * @return self for chaining.
+     * @throws IllegalArgumentException if a server or other mod command already uses the name
      */
     @Override
     public abstract CommandBuilder register();
 
     /**
-     * Removes the command registered by this builder. If a different builder has registered
-     * the same name since then, the replacement stays registered. Use
+     * Registers this command even if the server or another mod already uses its name. The script
+     * command takes over that name and its autocomplete on this client. Input that does not match
+     * the script command is not sent to the original command. Unregistering reveals the original
+     * again. The replacement stays registered when you reconnect or the server sends a new command list.
+     *
+     * @return self for chaining.
+     * @since 2.4.0
+     */
+    public abstract CommandBuilder forceRegister();
+
+    /**
+     * Removes this builder's registration. If a different builder has registered the same
+     * name since then, the replacement stays registered. Use
      * {@link CommandManager#unregisterCommand(String)} to remove the command by name.
      *
      * @return self for chaining.

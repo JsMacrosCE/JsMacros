@@ -1,8 +1,8 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.suggestion.Suggestion;
-import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -14,7 +14,6 @@ import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 /**
@@ -48,6 +47,16 @@ public abstract class CommandManager {
     public static CommandManager instance;
     private static final Minecraft mc = Minecraft.getInstance();
 
+    @ApiStatus.Internal
+    @DocletIgnore
+    public static <C> CommandDispatcher<C> autocompleteDispatcher(CommandDispatcher<C> dispatcher) {
+        return instance == null ? dispatcher : instance.autocomplete(dispatcher);
+    }
+
+    protected <C> CommandDispatcher<C> autocomplete(CommandDispatcher<C> dispatcher) {
+        return dispatcher;
+    }
+
     /**
      * @return names of the root command tree's direct children; empty when no connection is available
      * @since 1.7.0
@@ -57,11 +66,13 @@ public abstract class CommandManager {
         if (nh == null) {
             return ImmutableList.of();
         }
-        return CommandCompat.completionDispatcher(nh).getRoot().getChildren().stream().map(CommandNode::getName).collect(Collectors.toList());
+        return autocompleteDispatcher(CommandCompat.completionDispatcher(nh)).getRoot().getChildren().stream()
+                .map(CommandNode::getName).collect(Collectors.toList());
     }
 
     /**
-     * Creates a builder for a client command; it is not registered until {@link CommandBuilder#register()} is called.
+     * Creates a builder for a client command. Call {@link CommandBuilder#register()} or
+     * {@link CommandBuilder#forceRegister()} on the builder to register it.
      * @param name command name, without a leading slash
      * @return a builder initialized for that command
      * @since 1.7.0
@@ -69,7 +80,10 @@ public abstract class CommandManager {
     public abstract CommandBuilder createCommandBuilder(String name);
 
     /**
-     * Removes a named command. A command created by this manager stays removed on later connections.
+     * Removes a command by name from the client's command lists. A command created by this
+     * manager stays removed on later connections. Removing a replacement created with
+     * {@link CommandBuilder#forceRegister()} reveals the original command again. This does not
+     * remove a command from the server itself.
      * @param command name of the command to remove
      * @return a helper for the removed command node, for use with {@link #reRegisterCommand(CommandNodeHelper)}
      * @throws IllegalAccessException if the command cannot be reached for removal
@@ -81,8 +95,10 @@ public abstract class CommandManager {
      * Re-registers a command previously removed with {@link #unregisterCommand(String)}.
      * Commands created by this manager can be restored after reconnecting. For a command from
      * the server or another mod, call this before disconnecting or before the server sends a
-     * new command list. After either, this method ignores the saved node.
+     * new command list. After either, this method ignores the saved node. A newer
+     * registration is kept in place and causes an exception.
      * @param node helper returned by {@link #unregisterCommand(String)}
+     * @throws IllegalArgumentException if the saved command would overwrite a newer registration
      * @since 1.7.0
      */
     public abstract void reRegisterCommand(CommandNodeHelper node);
@@ -101,22 +117,11 @@ public abstract class CommandManager {
         ClientPacketListener connection = player.connection;
         mc.execute(() -> {
             if (mc.getConnection() != connection) return;
-            suggestions(connection, commandPart).thenAccept(result -> {
+            CommandCompat.suggestions(connection, commandPart).thenAccept(result -> {
                 if (mc.getConnection() == connection) {
                     callback.accept(result.getList().stream().map(Suggestion::getText).collect(Collectors.toList()));
                 }
             });
         });
     }
-
-    private static CompletableFuture<Suggestions> suggestions(ClientPacketListener connection, String commandPart) {
-        //? if >=26.4 {
-        /*return connection.commandSuggestions()
-                .parse(commandPart, connection.getSuggestionsProvider()).computeSuggestions();
-        *///?} else {
-        var dispatcher = CommandCompat.completionDispatcher(connection);
-        return dispatcher.getCompletionSuggestions(dispatcher.parse(commandPart, connection.getSuggestionsProvider()));
-        //?}
-    }
-
 }

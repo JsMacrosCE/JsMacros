@@ -27,18 +27,29 @@ command.literalArg("world").executes(JavaWrapper.methodToJava((ctx) => {
 command.register();
 ```
 
-The name has no leading slash. A builder does nothing until `register()`; after
-that, `/greet world` runs the callback.
+The name has no leading slash. After registration, `/greet world` runs the callback.
 If you call `register()` before joining a world, the command is installed when
 you join. Registering a new definition under the same JsMacros command name
-replaces the old branches. Choose a distinct name to avoid collisions with
-server commands and other mods' commands.
+replaces the old branches. If a server command or another mod already uses the
+name, `register()` throws. If the conflict appears when you join or the server
+sends a new command list, the script command is skipped until the name is free.
 
 Wrap the callback with `JavaWrapper.methodToJava`. The async form queues the
 callback and returns, so the command completes before your code runs. The callback
 runs on the client thread, so treat it like a joined handler: `Client.waitTick`
 throws there, and a blocking request freezes the game. Keep it short and hand slow
 work to another thread.
+
+### Replace a command on your client
+
+Use `forceRegister()` instead of `register()` when you want your command to take
+over a name used by the server or another mod. For example, a script can replace
+`/home` with its own command. Autocomplete shows the script's arguments, and input
+that does not match those arguments will not run the original `/home`. This
+changes what the name does on your client; the server's command is unchanged.
+
+The replacement is reapplied when you reconnect or the server sends a new list.
+Call `command.unregister()` or remove it by name to bring back the original.
 
 ## Arguments
 
@@ -126,7 +137,7 @@ wrapped in `JavaWrapper.methodToJava`; the fixed-value helpers do not.
 
 ## Remove a command
 
-`register()` puts the command in the client tree and re-applies it on later
+Registration puts the command in the client tree and re-applies it on later
 connections. Like an event listener, the callback keeps the registering run open;
 the command does not disappear when the top-level code finishes. Remove it when it
 should go away:
@@ -143,12 +154,13 @@ in place. Call `Chat.getCommandManager().unregisterCommand("greet")` to remove
 If the run is stopped while the command is still registered, the command stays in
 the tree and using it fails with a closed-context error. Remove it first if it
 should not outlive the run. `Chat.getCommandManager().unregisterCommand(name)`
-removes any command by name and returns a node that `reRegisterCommand` can put
-back. A JsMacros command removed this way stays removed on later connections
-until it is registered again. For a command from the server or another mod,
-call `reRegisterCommand` before disconnecting or before the server sends a new
-command list. After either, the saved node can no longer be used to restore the
-command.
+removes the command by name from the client and returns a node that
+`reRegisterCommand` can put back. Restoring the node throws if it would
+overwrite a newer registration. A JsMacros command removed by name stays removed
+on later connections. For a command from the
+server or another mod, call `reRegisterCommand` before disconnecting or before
+the server sends a new command list. After either, the saved node can no longer
+be used to restore the command.
 
 ## Related pages
 
