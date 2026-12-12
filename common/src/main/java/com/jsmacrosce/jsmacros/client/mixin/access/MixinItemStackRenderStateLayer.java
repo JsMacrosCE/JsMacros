@@ -38,10 +38,4 @@ public interface MixinItemStackRenderStateLayer {
     ItemTransform jsmacros$getTransform();
 
 }
-*///?} else {
-
-@ApiStatus.Internal
-@DocletIgnore
-public interface MixinItemStackRenderStateLayer {
-}
-//?}
+*///?}

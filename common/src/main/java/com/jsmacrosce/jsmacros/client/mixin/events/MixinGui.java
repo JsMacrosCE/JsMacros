@@ -88,9 +88,4 @@ public abstract class MixinGui {
         jsmacros$prevScreen = null;
     }
 }
-*///?} else {
-final class MixinGui {
-    private MixinGui() {
-    }
-}
-//?}
+*///?}
