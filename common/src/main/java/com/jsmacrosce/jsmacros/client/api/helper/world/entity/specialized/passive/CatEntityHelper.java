@@ -2,8 +2,17 @@ package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.passi
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
+import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.api.helper.DyeColorHelper;
+import com.jsmacrosce.jsmacros.client.util.SoundVariantSounds;
+
+//? if >=26.1 {
+/*import net.minecraft.core.component.DataComponents;
+*///?}
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 //? if >=1.21.11 {
 /*import net.minecraft.world.entity.animal.feline.Cat;
@@ -78,6 +87,58 @@ public class CatEntityHelper extends TameableEntityHelper<Cat> {
      */
     public String getVariant() {
         return mc.getConnection().registryAccess().lookupOrThrow(Registries.CAT_VARIANT).getKey(base.getVariant().value()).toString();
+    }
+
+    /**
+     * Gets the sound variant ID. Sound variants select the ambient, hurt, death and other
+     * sounds independently of the coat.
+     *
+     * @return the sound variant ID, or {@code null} when no sound variant is present or on
+     *         targets before 26.1
+     * @since 2.4.0
+     */
+    @Nullable
+    public String getSoundVariant() {
+        //? if >=26.1 {
+        /*var variant = base.get(DataComponents.CAT_SOUND_VARIANT);
+        if (variant == null) return null;
+        return variant.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
+        *///? } else {
+        return null;
+        //?}
+    }
+
+    /**
+     * Gets sound overrides for the current age, keyed by role. Keys are {@code "ambient"},
+     * {@code "strayAmbient"}, {@code "hiss"}, {@code "hurt"}, {@code "death"}, {@code "eat"},
+     * {@code "begForFood"}, {@code "purr"} and {@code "purreow"}; values are sound event ids.
+     * On 26.1-26.3 every role is present; from 26.4 roles the variant leaves empty are omitted,
+     * so the map can be empty.
+     *
+     * @return the configured sounds, or {@code null} when no sound variant is present or on
+     *         targets before 26.1
+     * @since 2.4.0
+     */
+    @Nullable
+    public Map<String, String> getSounds() {
+        //? if >=26.1 {
+        /*var variant = base.get(DataComponents.CAT_SOUND_VARIANT);
+        if (variant == null) return null;
+        var set = base.isBaby() ? variant.value().babySounds() : variant.value().adultSounds();
+        Map<String, String> sounds = new LinkedHashMap<>();
+        SoundVariantSounds.put(sounds, "ambient", set.ambientSound());
+        SoundVariantSounds.put(sounds, "strayAmbient", set.strayAmbientSound());
+        SoundVariantSounds.put(sounds, "hiss", set.hissSound());
+        SoundVariantSounds.put(sounds, "hurt", set.hurtSound());
+        SoundVariantSounds.put(sounds, "death", set.deathSound());
+        SoundVariantSounds.put(sounds, "eat", set.eatSound());
+        SoundVariantSounds.put(sounds, "begForFood", set.begForFoodSound());
+        SoundVariantSounds.put(sounds, "purr", set.purrSound());
+        SoundVariantSounds.put(sounds, "purreow", set.purreowSound());
+        return sounds;
+        *///? } else {
+        return null;
+        //?}
     }
 
 }

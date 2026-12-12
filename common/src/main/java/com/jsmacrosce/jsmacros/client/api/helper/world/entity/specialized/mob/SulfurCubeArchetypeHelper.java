@@ -9,28 +9,88 @@ import java.util.List;
 
 //? if >=26.2 {
 /*import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.SulfurCubeArchetype;
 
 /^*
- * Describes one data-driven sulfur cube archetype: the items that select it, its movement and
- * explosion behavior, contact damage, knockback and sounds.
+ * Describes one data-driven sulfur cube archetype, which changes how a cube moves, attacks and
+ * sounds after it absorbs a matching item. More than one archetype can match, so use
+ * {@link #getId()} to tell them apart.
+ * <pre>
+ * const cubes = World.getEntities(32, "sulfur_cube");
+ * if (cubes !== null) {
+ *   for (const cube of cubes) {
+ *     if (!(cube instanceof EntityHelpers.SulfurCube)) continue;
+ *     for (const archetype of cube.getMatchingArchetypes(cube.getAbsorbedItem())) {
+ *       Chat.log(`${archetype.getId()} changes ${archetype.getAttributeModifiers().size()} attributes`);
+ *     }
+ *   }
+ * }
+ * </pre>
  *
  * @since 2.4.0
  ^/
 @DocletCategory("Entity Helpers")
 public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchetype> {
-    SulfurCubeArchetypeHelper(SulfurCubeArchetype base) {
+    @Nullable
+    private final String id;
+
+    @DocletIgnore
+    public SulfurCubeArchetypeHelper(Holder<SulfurCubeArchetype> holder) {
+        this(holder.value(), holder.unwrapKey().orElse(null));
+    }
+
+    @DocletIgnore
+    public SulfurCubeArchetypeHelper(SulfurCubeArchetype base, @Nullable ResourceKey<SulfurCubeArchetype> key) {
         super(base);
+        this.id = key == null ? null : key.identifier().toString();
     }
 
     /^*
-     * Returns the item IDs that select this archetype. A data pack can use a tag instead of
+     * Gets the registry id, captured when the helper is created.
+     *
+     * @return the archetype id, or {@code null} when not registry-backed
+     ^/
+    @Nullable
+    public String getId() {
+        return id;
+    }
+
+    /^*
+     * Gets the attribute modifiers in declaration order.
+     *
+     * @return the configured attribute modifiers
+     ^/
+    public List<SulfurCubeArchetypeAttributeHelper> getAttributeModifiers() {
+        return base.attributeModifiers().stream().map(SulfurCubeArchetypeAttributeHelper::new).toList();
+    }
+
+    /^*
+     * Gets the location-based effects in declaration order. Each entry reports its optional
+     * activation condition. These effects exist from 26.4; earlier targets return an empty list.
+     *
+     * @return the configured location-based effects
+     ^/
+    public List<SulfurCubeArchetypeEffectHelper> getLocationEffects() {
+        //? if >=26.4 {
+        /^return base.locationBasedEffects().stream().map(SulfurCubeArchetypeEffectHelper::new).toList();
+        ^///?} else {
+        return List.of();
+        //?}
+    }
+
+    /^*
+     * Gets the item IDs that select the archetype. A data pack can use a tag instead of
      * individual items; {@link #getItemTagId()} reports that tag.
      *
      * @return the item IDs, in registry order
      ^/
     public List<String> getItemIds() {
-        return base.items().stream().map(Holder::getRegisteredName).toList();
+        return base.items().stream()
+                .map(item -> item.unwrapKey()
+                        .map(key -> key.identifier().toString())
+                        .orElseGet(item::getRegisteredName))
+                .toList();
     }
 
     /^*
@@ -107,7 +167,10 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
      ^/
     @Nullable
     public String getContactDamageTypeId() {
-        return base.contactDamage().map(damage -> damage.damageType().getRegisteredName()).orElse(null);
+        return base.contactDamage()
+                .flatMap(damage -> damage.damageType().unwrapKey()
+                        .map(key -> key.identifier().toString()))
+                .orElse(null);
     }
 
     /^*
@@ -156,7 +219,11 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     ^///?}
     public String getHitSoundId() {
         //? if >=26.4 {
-        /^return base.soundSettings().hitSound().map(sound -> sound.value().location().toString()).orElse(null);
+        /^return base.soundSettings().hitSound()
+                .map(sound -> sound.unwrapKey()
+                        .map(key -> key.identifier().toString())
+                        .orElseGet(() -> sound.value().location().toString()))
+                .orElse(null);
         ^///?} else {
         return base.soundSettings().hitSound().getRegisteredName();
         //?}
@@ -172,7 +239,11 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     ^///?}
     public String getPushSoundId() {
         //? if >=26.4 {
-        /^return base.soundSettings().pushSound().map(sound -> sound.value().location().toString()).orElse(null);
+        /^return base.soundSettings().pushSound()
+                .map(sound -> sound.unwrapKey()
+                        .map(key -> key.identifier().toString())
+                        .orElseGet(() -> sound.value().location().toString()))
+                .orElse(null);
         ^///?} else {
         return base.soundSettings().pushSound().getRegisteredName();
         //?}

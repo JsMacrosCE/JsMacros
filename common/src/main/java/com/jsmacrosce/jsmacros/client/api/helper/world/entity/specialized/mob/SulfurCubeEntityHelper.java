@@ -9,7 +9,10 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
 import java.util.List;
 
 //? if >=26.2 {
-/*import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+/*import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.SulfurCubeArchetype;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 *///?}
 
@@ -158,8 +161,11 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
      */
     public List<SulfurCubeArchetypeHelper> getMatchingArchetypes(ItemStackHelper stack) {
         //? if >=26.2 {
-        /*return ((SulfurCube) base).matchingArchetypes(stack.getRaw()).stream()
-                .map(SulfurCubeArchetypeHelper::new)
+        /*Registry<SulfurCubeArchetype> registry = base.level().registryAccess()
+                .lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE);
+        return ((SulfurCube) base).matchingArchetypes(stack.getRaw()).stream()
+                .map(archetype -> new SulfurCubeArchetypeHelper(
+                        archetype, registry.getResourceKey(archetype).orElse(null)))
                 .toList();
         *///?} else {
         return List.of();

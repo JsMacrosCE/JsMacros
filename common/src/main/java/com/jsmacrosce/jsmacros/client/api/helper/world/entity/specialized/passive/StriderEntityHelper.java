@@ -51,4 +51,16 @@ public class StriderEntityHelper extends AnimalEntityHelper<Strider> {
         return base.isSuffocating();
     }
 
+    /**
+     * Gets the total duration of the strider's warped-fungus-on-a-stick boost in ticks, not the
+     * remaining time. Minecraft 26.4 and later reset it to zero when the boost ends; earlier
+     * targets keep the last total.
+     *
+     * @return the total duration in ticks
+     * @since 2.4.0
+     */
+    public int getBoostDuration() {
+        return base.getEntityData().get(Strider.DATA_BOOST_TIME);
+    }
+
 }

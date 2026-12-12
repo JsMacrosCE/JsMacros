@@ -73,6 +73,9 @@ public final class EntityHelpers {
     //? if >=26.2 {
     /*public static final Class<SulfurCubeEntityHelper> SulfurCube = SulfurCubeEntityHelper.class;
     *///?}
+    //? if >=26.4 {
+    /*public static final Class<FrostbiteEntityHelper> Frostbite = FrostbiteEntityHelper.class;
+    *///?}
     public static final Class<DrownedEntityHelper> Drowned = DrownedEntityHelper.class;
     public static final Class<EndermanEntityHelper> Enderman = EndermanEntityHelper.class;
     public static final Class<GhastEntityHelper> Ghast = GhastEntityHelper.class;
@@ -142,6 +145,9 @@ public final class EntityHelpers {
     public static final Class<FishingBobberEntityHelper> FishingBobber = FishingBobberEntityHelper.class;
     public static final Class<TridentEntityHelper> Trident = TridentEntityHelper.class;
     public static final Class<ThrowableItemProjectileEntityHelper> ThrowableItemProjectile = ThrowableItemProjectileEntityHelper.class;
+    //? if >=26.4 {
+    /*public static final Class<IceBallEntityHelper> IceBall = IceBallEntityHelper.class;
+    *///?}
     public static final Class<ThrownPotionEntityHelper> ThrownPotion = ThrownPotionEntityHelper.class;
     public static final Class<HurtingProjectileEntityHelper> HurtingProjectile = HurtingProjectileEntityHelper.class;
     public static final Class<FireballEntityHelper> Fireball = FireballEntityHelper.class;

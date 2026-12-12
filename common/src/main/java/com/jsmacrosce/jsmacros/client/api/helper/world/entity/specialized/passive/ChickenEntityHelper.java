@@ -2,6 +2,14 @@ package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.passi
 
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.jsmacros.client.util.SoundVariantSounds;
+
+//? if >=26.1 {
+/*import net.minecraft.core.component.DataComponents;
+*///?}
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 //? if >=1.21.11 {
 /*import net.minecraft.world.entity.animal.chicken.Chicken;
@@ -53,9 +61,55 @@ public class ChickenEntityHelper extends AnimalEntityHelper<Chicken> {
     }
 
     /**
-     * Reports whether the chicken is carrying a baby zombie or husk.
+     * Gets the sound variant ID. Sound variants select the ambient, hurt, death and step sounds
+     * independently of the biome variant.
      *
-     * @return {@code true} if the chicken is a chicken jockey
+     * @return the sound variant ID, or {@code null} when no sound variant is present or on
+     *         targets before 26.1
+     * @since 2.4.0
+     */
+    @Nullable
+    public String getSoundVariant() {
+        //? if >=26.1 {
+        /*var variant = base.get(DataComponents.CHICKEN_SOUND_VARIANT);
+        if (variant == null) return null;
+        return variant.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
+        *///? } else {
+        return null;
+        //?}
+    }
+
+    /**
+     * Gets sound overrides for the current age, keyed by role. Keys are {@code "ambient"},
+     * {@code "hurt"}, {@code "death"} and {@code "step"}; values are sound event ids. On
+     * 26.1-26.3 every role is present; from 26.4 roles the variant leaves empty are omitted, so
+     * the map can be empty.
+     *
+     * @return the configured sounds, or {@code null} when no sound variant is present or on
+     *         targets before 26.1
+     * @since 2.4.0
+     */
+    @Nullable
+    public Map<String, String> getSounds() {
+        //? if >=26.1 {
+        /*var variant = base.get(DataComponents.CHICKEN_SOUND_VARIANT);
+        if (variant == null) return null;
+        var set = base.isBaby() ? variant.value().babySounds() : variant.value().adultSounds();
+        Map<String, String> sounds = new LinkedHashMap<>();
+        SoundVariantSounds.put(sounds, "ambient", set.ambientSound());
+        SoundVariantSounds.put(sounds, "hurt", set.hurtSound());
+        SoundVariantSounds.put(sounds, "death", set.deathSound());
+        SoundVariantSounds.put(sounds, "step", set.stepSound());
+        return sounds;
+        *///? } else {
+        return null;
+        //?}
+    }
+
+    /**
+     * Checks whether a baby zombie or husk is riding it, making it a chicken jockey.
+     *
+     * @return whether this is a chicken jockey
      */
     public boolean isChickenJockey() {
         return base.isChickenJockey();

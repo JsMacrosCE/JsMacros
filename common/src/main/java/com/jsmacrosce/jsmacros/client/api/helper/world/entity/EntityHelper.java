@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.*;
@@ -205,6 +206,11 @@ import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
 /*import net.minecraft.world.entity.decoration.Cushion;
 *///?}
 
+//? if >=26.4 {
+/*import net.minecraft.world.entity.monster.zombie.Frostbite;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.IceBall;
+*///?}
+
 //? if >1.21.5 {
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -354,6 +360,72 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
+     * Returns the entity's head yaw in degrees, wrapped to the range {@code [-180, 180)}. For a
+     * living entity this is the direction its head faces, which can differ from {@link #getYaw()}
+     * while it looks around.
+     *
+     * @return the head yaw in degrees
+     * @since 2.4.0
+     */
+    public float getHeadYaw() {
+        return Mth.wrapDegrees(base.getYHeadRot());
+    }
+
+    /**
+     * Returns how many ticks this entity has spent frozen. This is the powder-snow freezing
+     * counter, not the duration of a status effect.
+     *
+     * @return the current frozen ticks
+     * @since 2.4.0
+     */
+    public int getTicksFrozen() {
+        return base.getTicksFrozen();
+    }
+
+    /**
+     * Returns how far this entity is toward being fully frozen, where {@code 0} is unfrozen and
+     * {@code 1} is fully frozen. This uses the entity's freezing counter, not a status effect.
+     *
+     * @return the frozen fraction in the range {@code [0, 1]}
+     * @since 2.4.0
+     */
+    public float getPercentFrozen() {
+        return base.getPercentFrozen();
+    }
+
+    /**
+     * Returns the number of frozen ticks needed before the entity is fully frozen.
+     *
+     * @return the ticks required to fully freeze
+     * @since 2.4.0
+     */
+    public int getTicksRequiredToFreeze() {
+        return base.getTicksRequiredToFreeze();
+    }
+
+    /**
+     * Reports whether the entity's freezing counter has reached the fully frozen threshold. This
+     * does not report whether the entity is immune to freezing.
+     *
+     * @return {@code true} if the entity is fully frozen
+     * @since 2.4.0
+     */
+    public boolean isFullyFrozen() {
+        return base.isFullyFrozen();
+    }
+
+    /**
+     * Reports whether this entity can be frozen at all. Entities such as some nether mobs return
+     * {@code false}.
+     *
+     * @return {@code true} if freezing can affect this entity
+     * @since 2.4.0
+     */
+    public boolean canFreeze() {
+        return base.canFreeze();
+    }
+
+    /**
      * Returns the entity's displayed name as text, including its styling or custom name.
      * Before 1.6.4, this returned a {@code String}.
      *
@@ -373,6 +445,38 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     @DocletReplaceReturn("EntityId")
     public String getType() {
         return EntityType.getKey(base.getType()).toString();
+    }
+
+    /**
+     * Returns the full ids of the tags on this entity's type, sorted for stable output. Tags
+     * belong to the type rather than the individual, so two entities of the same type give the
+     * same list. They are data-driven and may differ between loaded data packs.
+     *
+     * @return the entity type tag ids, sorted
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<MobTag>")
+    public List<String> getTypeTags() {
+        return base.getType().builtInRegistryHolder().tags()
+                .map(tag -> tag.location().toString())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Returns whether this entity's type belongs to the supplied entity type tag. Tag
+     * membership is data-driven, so it can differ between loaded data packs. Unknown tags and
+     * tags from other registries return {@code false}.
+     *
+     * @param tag the entity type tag id, optionally prefixed with {@code #} or missing its namespace
+     * @return {@code true} if this entity's type is in the tag
+     * @since 2.4.0
+     */
+    @DocletReplaceParams("tag: CanOmitNamespace<MobTag>")
+    public boolean hasTypeTag(String tag) {
+        String id = tag.startsWith("#") ? tag.substring(1) : tag;
+        return base.getType().builtInRegistryHolder().is(
+                TagKey.create(Registries.ENTITY_TYPE, RegistryHelper.parseIdentifier(id)));
     }
 
     /**
@@ -818,6 +922,11 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
             } else if (e instanceof Creeper) {
                 return new CreeperEntityHelper(((Creeper) e));
             } else if (e instanceof Zombie) {
+                //? if >=26.4 {
+                /*if (e instanceof Frostbite) {
+                    return new FrostbiteEntityHelper(((Frostbite) e));
+                }
+                *///?}
                 if (e instanceof Drowned) {
                     return new DrownedEntityHelper(((Drowned) e));
                 } else if (e instanceof ZombieVillager) {
@@ -998,6 +1107,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
                 return new FireworkRocketEntityHelper(((FireworkRocketEntity) e));
             } else if (e instanceof AbstractThrownPotion) {
                 return new ThrownPotionEntityHelper<>(((AbstractThrownPotion) e));
+            //? if >=26.4 {
+            /*} else if (e instanceof IceBall) {
+                return new IceBallEntityHelper(((IceBall) e));
+            *///?}
             } else if (e instanceof ThrowableItemProjectile) {
                 return new ThrowableItemProjectileEntityHelper<>(((ThrowableItemProjectile) e));
             } else if (e instanceof LargeFireball || e instanceof SmallFireball) {

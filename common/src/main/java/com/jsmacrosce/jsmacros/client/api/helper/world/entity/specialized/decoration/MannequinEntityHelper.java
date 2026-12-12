@@ -6,13 +6,13 @@ import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.api.helper.TextHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.LivingEntityHelper;
-import com.jsmacrosce.jsmacros.client.mixin.access.MixinMannequin;
 
 import java.util.Locale;
 import java.util.UUID;
 
 //? if >=1.21.10 {
-/*import net.minecraft.core.component.DataComponents;
+/*import com.jsmacrosce.jsmacros.client.mixin.access.MixinMannequin;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.decoration.Mannequin;
 *///?}
 
