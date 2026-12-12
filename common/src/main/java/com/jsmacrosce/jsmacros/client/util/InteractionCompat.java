@@ -21,6 +21,8 @@ import org.jetbrains.annotations.ApiStatus;
  * On Minecraft 26.1 and later, constructs an {@code EntityHitResult} for the entity;
  * earlier versions pass the entity directly.
  */
+@ApiStatus.Internal
+@DocletIgnore
 public final class InteractionCompat {
 
     private InteractionCompat() {

@@ -2,14 +2,18 @@ package com.jsmacrosce.jsmacros.client.util;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.api.event.impl.inventory.EventClickSlot;
 import com.jsmacrosce.jsmacros.client.api.event.impl.inventory.EventDropSlot;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Dispatches slot-click and applicable drop events for container-screen mixins.
  * The click is triggered first; if it is cancelled, no drop event is triggered. Otherwise,
  * a drop event is triggered for a throw action or an outside-window slot click.
  */
+@ApiStatus.Internal
+@DocletIgnore
 public final class SlotClickEvents {
 
     private SlotClickEvents() {

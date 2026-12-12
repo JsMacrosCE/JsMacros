@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.util;
 
+import com.jsmacrosce.doclet.DocletIgnore;
+import org.jetbrains.annotations.ApiStatus;
 //? if >=26.1 {
 /*import net.minecraft.world.inventory.ContainerInput;
 *///? } else {
@@ -11,6 +13,8 @@ import net.minecraft.world.inventory.ClickType;
  * The target-specific overloads expose the action's ordinal and test whether it is
  * {@code THROW}.
  */
+@ApiStatus.Internal
+@DocletIgnore
 public final class ContainerInputCompat {
 
     private ContainerInputCompat() {
