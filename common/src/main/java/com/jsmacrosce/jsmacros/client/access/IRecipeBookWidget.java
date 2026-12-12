@@ -1,7 +1,17 @@
 package com.jsmacrosce.jsmacros.client.access;
 
+import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.client.ClientRecipeBook;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
+import org.jetbrains.annotations.Nullable;
+
+//? if >=26.4 {
+/*import net.minecraft.client.gui.components.tabs.TabManager;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
+import net.minecraft.world.item.crafting.display.RecipeDisplayId;
+*///?}
 
 /**
  * Accesses recipe-book state on a focused screen component.
@@ -35,5 +45,39 @@ public interface IRecipeBookWidget {
      * @return the same raw client recipe book, or {@code null} before component initialization
      */
     ClientRecipeBook jsmacros_getRecipeBook();
+
+    @DocletIgnore
+    @Nullable
+    EditBox jsmacros_getSearchBox();
+
+    //? if <26.4 {
+    @DocletIgnore
+    void jsmacros_refreshRecipeSearch();
+    //?}
+
+    //? if >=26.4 {
+    /*@DocletIgnore
+    @Nullable
+    TabNavigationBar jsmacros_getTabBar();
+
+    @DocletIgnore
+    @Nullable
+    TabManager jsmacros_getTabManager();
+
+    @DocletIgnore
+    void jsmacros_tryPlaceRecipe(RecipeCollection collection, RecipeDisplayId recipe, boolean craftAll);
+    *///?}
+
+    @DocletIgnore
+    boolean jsmacros_isRecipeBookFiltering();
+
+    @DocletIgnore
+    void jsmacros_setRecipeBookFiltering(boolean filtering);
+
+    @DocletIgnore
+    void jsmacros_sendRecipeBookSettings();
+
+    @DocletIgnore
+    void jsmacros_updateRecipeCollections(boolean resetPage, boolean filtering);
 
 }
