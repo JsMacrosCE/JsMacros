@@ -70,8 +70,8 @@ import java.util.stream.Collectors;
  *   Chat.log(`now at ${player.getPos()}`);
  * }
  * </pre>
+ * 
  * @param <T> the concrete local-player type wrapped by this helper
- *
  * @author Wagyourtail
  * @since 1.0.3
  */

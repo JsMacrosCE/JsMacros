@@ -94,7 +94,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the item tag that selects this archetype.
+     * Gets the item tag that selects the archetype.
      *
      * @return the tag ID, or {@code null} when the archetype lists individual items
      ^/
@@ -104,25 +104,25 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Reports whether the sulfur cube floats in this archetype.
+     * Checks whether the cube floats.
      *
-     * @return {@code true} if the cube is buoyant
+     * @return whether the cube is buoyant
      ^/
     public boolean isBuoyant() {
         return base.buoyant();
     }
 
     /^*
-     * Reports whether absorbing this archetype lets the cube explode.
+     * Checks whether absorbing the archetype lets the cube explode.
      *
-     * @return {@code true} if an explosion is configured
+     * @return whether an explosion is configured
      ^/
     public boolean hasExplosion() {
         return base.explosion().isPresent();
     }
 
     /^*
-     * Returns the configured explosion power.
+     * Gets the configured explosion power.
      *
      * @return the explosion power, or {@code null} when no explosion is configured
      ^/
@@ -132,17 +132,16 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Reports whether the configured explosion causes fire.
+     * Checks whether the configured explosion causes fire.
      *
-     * @return {@code true} if the explosion causes fire; {@code false} when it does not or no
-     *         explosion is configured
+     * @return whether the explosion causes fire
      ^/
     public boolean doesExplosionCauseFire() {
         return base.explosion().map(SulfurCubeArchetype.ExplosionData::causesFire).orElse(false);
     }
 
     /^*
-     * Returns the configured explosion fuse length.
+     * Gets the configured explosion fuse length.
      *
      * @return the fuse in ticks, or {@code null} when no explosion is configured
      ^/
@@ -152,16 +151,16 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Reports whether touching this cube deals contact damage.
+     * Checks whether touching the cube deals contact damage.
      *
-     * @return {@code true} if contact damage is configured
+     * @return whether contact damage is configured
      ^/
     public boolean hasContactDamage() {
         return base.contactDamage().isPresent();
     }
 
     /^*
-     * Returns the configured contact damage type.
+     * Gets the configured contact damage type.
      *
      * @return the damage type ID, or {@code null} when no contact damage is configured
      ^/
@@ -174,7 +173,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the minimum contact damage before the provider is sampled.
+     * Gets the minimum contact damage before the provider is sampled.
      *
      * @return the minimum damage, or zero when no contact damage is configured
      ^/
@@ -183,7 +182,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the maximum contact damage before the provider is sampled.
+     * Gets the maximum contact damage before the provider is sampled.
      *
      * @return the maximum damage, or zero when no contact damage is configured
      ^/
@@ -192,7 +191,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the horizontal knockback power applied by this archetype.
+     * Gets the horizontal knockback power.
      *
      * @return the horizontal power
      ^/
@@ -201,7 +200,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the vertical knockback power applied by this archetype.
+     * Gets the vertical knockback power.
      *
      * @return the vertical power
      ^/
@@ -210,9 +209,10 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the sound played when this cube is hit.
+     * Gets the sound played when the cube is hit.
      *
-     * @return the hit sound ID, or {@code null} on Minecraft 26.4 and later if there is no sound
+     * @return the hit sound ID, or {@code null} on Minecraft 26.4 and later when no sound is
+     *         configured
      ^/
     //? if >=26.4 {
     /^@Nullable
@@ -230,9 +230,10 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the sound played when this cube is pushed.
+     * Gets the sound played when the cube is pushed.
      *
-     * @return the push sound ID, or {@code null} on Minecraft 26.4 and later if there is no sound
+     * @return the push sound ID, or {@code null} on Minecraft 26.4 and later when no sound is
+     *         configured
      ^/
     //? if >=26.4 {
     /^@Nullable
@@ -250,7 +251,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the impulse threshold for the push sound.
+     * Gets the impulse threshold for the push sound.
      *
      * @return the threshold
      ^/
@@ -259,7 +260,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
     }
 
     /^*
-     * Returns the cooldown between push sounds.
+     * Gets the cooldown between push sounds.
      *
      * @return the cooldown in seconds
      ^/

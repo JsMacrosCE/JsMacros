@@ -54,8 +54,8 @@ import net.minecraft.world.inventory.ClickType;
  *   Chat.log(`${id} x ${counts.get(id)}`);
  * }
  * </pre>
+ * 
  * @param <T> concrete screen type wrapped by this inventory
- *
  * @author Wagyourtail
  * @since 1.0.8
  */

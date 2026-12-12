@@ -23,18 +23,17 @@ import net.minecraft.world.entity.animal.Cat;
 /**
  * A tameable cat with a coat variant and collar color.
  * <p>
- * {@link #getVariant() getVariant} is the registry id of the cat's coat - {@code
- * minecraft:tabby} and the like - with the namespace on the front. That is unlike most of
- * the variant names in this package, which are the bare serialized name such as {@code
- * red_blue}, so a script that compares variant strings across animals will not match here.
+ * {@link #getVariant() getVariant} is the coat's registry id - {@code minecraft:tabby}
+ * and the like - with the namespace on the front. Most other variant names in this package
+ * are the bare serialized name such as {@code red_blue}, so scripts that compare variant
+ * strings across animals should handle this format separately.
  * <p>
- * The collar is there whether or not the cat is tamed, so a collar color is not evidence of
- * anything having happened to the cat.
+ * Cats have a collar color whether or not they are tamed.
  * <pre>
  * const cats = World.getEntities(32, "cat");
  * if (cats !== null) {
  *   for (const entity of cats) {
-  *     if (!(entity instanceof EntityHelpers.Cat)) continue;
+ *     if (!(entity instanceof EntityHelpers.Cat)) continue;
  *     Chat.log(`a ${entity.getVariant()} cat in ${entity.getCollarColor().getName()}`);
  *   }
  * }
@@ -49,19 +48,19 @@ public class CatEntityHelper extends TameableEntityHelper<Cat> {
     private static final Minecraft mc = Minecraft.getInstance();
 
     /**
-     * Wraps the supplied cat, forwarding its reference to the superclass for storage.
+     * Wraps the supplied cat.
      *
-     * @param base the cat entity to wrap
+     * @param base the cat to wrap
      */
     public CatEntityHelper(Cat base) {
         super(base);
     }
 
     /**
-     * Whether the cat has a sleeping position. This is distinct from its sitting order
-     * ({@link TameableEntityHelper#isSitting() isSitting}) and sitting pose.
+     * Checks whether it is sleeping. Sitting order is checked with
+     * {@link TameableEntityHelper#isSitting() isSitting}.
      *
-     * @return {@code true} if this cat is sleeping, {@code false} otherwise.
+     * @return whether sleeping
      * @since 1.8.4
      */
     public boolean isSleeping() {
@@ -69,9 +68,9 @@ public class CatEntityHelper extends TameableEntityHelper<Cat> {
     }
 
     /**
-     * Returns the cat's collar color, whether or not it is tamed.
+     * Gets the collar color.
      *
-     * @return the color of this cat's collar.
+     * @return the collar color.
      * @since 1.8.4
      */
     public DyeColorHelper getCollarColor() {
@@ -79,10 +78,10 @@ public class CatEntityHelper extends TameableEntityHelper<Cat> {
     }
 
     /**
-     * Returns the coat's registry id, including its namespace (for example,
-     * {@code minecraft:tabby}). The id is obtained from the cat variant registry.
+     * Gets the coat's registry id, including its namespace (for example,
+     * {@code minecraft:tabby}).
      *
-     * @return the namespaced registry id of this cat's coat.
+     * @return the namespaced coat id.
      * @since 1.8.4
      */
     public String getVariant() {

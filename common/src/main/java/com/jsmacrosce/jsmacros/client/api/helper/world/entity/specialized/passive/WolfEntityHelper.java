@@ -11,8 +11,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Provides access to wolf-specific state, including taming, coat and sound variants, wolf
- * armor, collar color, begging, anger and wetness.
+ * Reads wolf state beyond taming: coat and sound variants, wolf armor, collar color, begging,
+ * anger and wetness.
  * <pre>
  * const player = Player.getPlayer();
  * const wolves = World.getEntities(32, "wolf");
@@ -36,19 +36,18 @@ import java.util.Map;
 @SuppressWarnings("unused")
 public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
 
-    /** Wraps the wolf and retains its reference for this helper.
-     * @param base wolf entity to wrap
+    /** Wraps the supplied wolf.
+     * @param base wolf to wrap
      */
     public WolfEntityHelper(Wolf base) {
         super(base);
     }
 
     /**
-     * Whether the wolf's begging goal is active. Wild wolves can beg too; the goal checks
-     * for a nearby player holding a bone or wolf food.
+     * Checks whether the begging goal is active. Wild wolves can beg too; the goal checks for a
+     * nearby player holding a bone or wolf food.
      *
-     * @return {@code true} if this wolf is begging off a nearby player holding something it
-     * wants, {@code false} otherwise.
+     * @return whether begging off a nearby player holding something it wants
      * @since 1.8.4
      */
     public boolean isBegging() {
@@ -56,10 +55,9 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
     }
 
     /**
-     * Returns the wolf's collar color. Wild wolves have a collar color too, so this does not
-     * indicate whether the wolf is tamed.
+     * Gets the collar color. Wild wolves have a collar color too.
      *
-     * @return the color of this wolf's collar.
+     * @return the collar color
      * @since 1.8.4
      */
     public DyeColorHelper getCollarColor() {
@@ -67,10 +65,9 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
     }
 
     /**
-     * Whether the wolf is angry; this reports anger state, not a timer value or its current
-     * target.
+     * Checks whether it is angry.
      *
-     * @return {@code true} if this wolf is angry, {@code false} otherwise.
+     * @return whether angry
      * @since 1.8.4
      */
     public boolean isAngry() {
@@ -78,11 +75,10 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
     }
 
     /**
-     * Whether the wolf's wet flag is set. The flag is updated by its water/rain and drying
-     * behavior, but is not synchronized or saved, so the client-side value may not reflect
-     * the server's state.
+     * Checks whether the wet flag is set. The client-side value may differ from the server
+     * because the flag is not synchronized or saved.
      *
-     * @return {@code true} if this wolf is wet, {@code false} otherwise.
+     * @return whether wet
      * @since 1.8.4
      */
     public boolean isWet() {
@@ -90,9 +86,9 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
     }
 
     /**
-     * Returns the wolf's coat variant ID, such as {@code minecraft:pale}.
+     * Gets the coat variant ID, such as {@code minecraft:pale}.
      *
-     * @return the variant ID, or {@code null} when the variant is not registry-backed
+     * @return the coat variant ID, or {@code null} when it is not registry-backed
      * @since 2.4.0
      */
     @Nullable
@@ -107,8 +103,8 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
     }
 
     /**
-     * Returns the wolf's sound variant ID. Sound variants select the ambient, hurt and death
-     * sounds independently of the coat.
+     * Gets the sound variant ID. Sound variants select the ambient, hurt, death and other sounds
+     * independently of the coat.
      *
      * @return the sound variant ID, or {@code null} when it is not registry-backed
      * @since 2.4.0

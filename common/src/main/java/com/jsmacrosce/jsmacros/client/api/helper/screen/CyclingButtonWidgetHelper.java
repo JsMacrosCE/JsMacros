@@ -48,7 +48,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * </pre>
  *
  * @param <T> the type of values displayed by the button
- *
  * @author Etheradon
  * @since 1.8.4
  */

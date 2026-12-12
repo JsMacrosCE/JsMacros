@@ -4,7 +4,7 @@ import net.minecraft.world.entity.monster.Strider;
 import com.jsmacrosce.doclet.DocletCategory;
 
 /**
- * Provides access to a strider's saddle and suffocating state.
+ * Reads saddle, suffocating and boost state.
  * <pre>
  * const striders = World.getEntities(32, "strider");
  * if (striders !== null) {
@@ -22,17 +22,17 @@ import com.jsmacrosce.doclet.DocletCategory;
 @SuppressWarnings("unused")
 public class StriderEntityHelper extends AnimalEntityHelper<Strider> {
 
-    /** Wraps the strider and retains its reference.
-     * @param base strider entity to wrap
+    /** Wraps the supplied strider.
+     * @param base strider to wrap
      */
     public StriderEntityHelper(Strider base) {
         super(base);
     }
 
     /**
-     * Returns whether the strider has a saddle equipped.
+     * Checks whether a saddle is equipped.
      *
-     * @return {@code true} if this strider is saddled, {@code false} otherwise.
+     * @return whether saddled
      * @since 1.8.4
      */
     public boolean isSaddled() {
@@ -40,11 +40,10 @@ public class StriderEntityHelper extends AnimalEntityHelper<Strider> {
     }
 
     /**
-     * Returns the game's suffocating flag, which is set when the strider is not on a warm
-     * block or in lava, or when its vehicle is a suffocating strider. The state applies a
-     * movement-speed penalty.
+     * Checks whether the suffocating flag is set. The flag is set away from warm blocks and lava,
+     * and while riding a suffocating strider. The state applies a movement-speed penalty.
      *
-     * @return {@code true} when the strider is suffocating, {@code false} otherwise.
+     * @return whether suffocating
      * @since 1.8.4
      */
     public boolean isShivering() {

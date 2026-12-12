@@ -147,7 +147,6 @@ public class FPlayer extends BaseLibrary {
      * Returns the client's current gamemode name in lowercase.
      *
      * @return the client's current gamemode
-     *
      * @since 1.0.9
      */
     @DocletReplaceReturn("Gamemode")
@@ -161,7 +160,6 @@ public class FPlayer extends BaseLibrary {
      * Sets the local client's gamemode; the server may subsequently override it.
      *
      * @param gameMode gamemode name; names are case-insensitive and unrecognized names leave the current mode unchanged
-     *
      * @since 1.8.4
      */
     @DocletReplaceParams("gameMode: Gamemode")

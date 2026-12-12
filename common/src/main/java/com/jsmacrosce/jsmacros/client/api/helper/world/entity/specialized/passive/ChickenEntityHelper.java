@@ -18,8 +18,8 @@ import net.minecraft.world.entity.animal.Chicken;
 //?}
 
 /**
- * Reads a chicken's biome variant and chicken-jockey state. Chickens use data-driven cold
- * and temperate variants; a baby zombie or husk riding a chicken makes it a jockey.
+ * Reads the biome variant and chicken-jockey state. Chickens use data-driven cold and
+ * temperate variants; a baby zombie or husk riding a chicken makes it a jockey.
  * <pre>
  * const chickens = World.getEntities(32, "chicken");
  * if (chickens !== null) {
@@ -37,16 +37,16 @@ import net.minecraft.world.entity.animal.Chicken;
 public class ChickenEntityHelper extends AnimalEntityHelper<Chicken> {
 
     /**
-     * Wraps the supplied chicken and retains its reference for this helper.
+     * Wraps the supplied chicken.
      *
-     * @param base chicken entity to wrap
+     * @param base chicken to wrap
      */
     public ChickenEntityHelper(Chicken base) {
         super(base);
     }
 
     /**
-     * Returns the chicken's variant ID.
+     * Gets the biome variant ID.
      *
      * @return the variant ID, or {@code null} when the variant is not registry-backed
      */

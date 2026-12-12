@@ -6,51 +6,120 @@ declarations, Python stubs, legacy HTML, and the VitePress site. Write one
 accurate contract that survives all four; do not write four renderer-specific
 versions in the comment.
 
-## 1. Explain the purpose, then the contract
+## 1. Write for the caller
 
-Lead with what the code lets the reader do and, where it is not obvious, why it
-exists. Write for someone who knows programming but is new to this part of the
-project. A description should make sense before they read the implementation.
-Do not make them decode framework jargon or Java declarations to discover the
-point. Explain the mechanics afterward, when they help the reader use or maintain
-the code.
+API documentation should be easy to scan and understandable without reading
+the implementation. Write for a script developer who knows programming and
+Minecraft gameplay, but may not know Minecraft internals or this part of
+JsMacrosCE.
+
+Describe the action or value in plain language. Use familiar gameplay
+terminology to establish context when the API's terminology alone is ambiguous.
+Prefer a few contextual words within the description over a separate explanation.
+
+For example:
+
+- Too vague: "Gets the total boost duration in ticks."
+- Preferred: "Gets the total duration of the pig's carrot-on-a-stick boost in ticks, not the remaining time."
+- Too detailed: "Returns the synchronized boost-time total associated with the underlying pig entity's boost state."
+
+Introduce concepts before describing their technical representation or
+consequences. When a limitation or behavior follows from a Minecraft mechanic,
+explain the mechanic briefly where it helps the reader understand the API.
+
+Prefer familiar, concrete terminology over unnecessary abstractions.
+Use technical terms where they convey precision, not where they merely
+make a simple concept sound more technical.
 
 For example, prefer:
 
-> Gives scripts short names for Java types, such as `EntityHelpers.Horse`, so
-> scripts do not need to know where those classes live in the Java source.
+> Since Minecraft 26.4, sound variants can leave individual sounds
+> unspecified. Their keys are omitted from the returned map.
 
 over:
 
-> Exports catalog fields as guest-language host-type symbols.
+> From 26.4, roles the variant leaves empty are omitted.
 
-This is a choice of explanation, not a reason to omit precision. Keep verified
-contracts and caveats; do not turn descriptions into tutorials or invent benefits.
-For a straightforward getter, a direct statement of what it returns is enough.
-Add details that change a caller's understanding or use of it, such as:
+### Choose what to document
 
-- units, coordinate systems, index bases, defaults, or the meaning of a value;
-- null, sentinel, empty-result, or failure behavior;
-- side effects, state changes, lifecycle, thread, or cancellation behavior;
-- a meaningful distinction between overloads;
-- version-dependent behavior or a non-obvious limitation.
+Document information that helps the caller understand or correctly use the API.
+Relevant details may include:
 
-Improve clarity while preserving useful information; concision is a constraint,
-not the objective. A shorter, accurate comment can still be a worse replacement
-if it loses usage guidance, a useful relationship, or the shape of a value.
-Prefer the shortest wording that preserves those facts. Remove repeated
-introductions, restatements of names and signatures, obvious implications,
-hypothetical use cases, rhetorical warnings, and advice not supported by the
-implementation. Do not add prose merely to make a comment look complete. There
-is no sentence or word quota: a complicated contract can need more explanation
-than a simple getter.
+- Units, coordinate systems, value meanings, and accepted inputs.
+- Null, sentinel, empty-result, and failure behavior.
+- Non-obvious side effects, restrictions, and lifecycle behavior.
+- Meaningful differences between overloads or Minecraft versions.
+- Relationships to other APIs or familiar Minecraft mechanics.
 
-Descriptions are not a place to say “Don't modify” or repeat a type constraint.
-Use the appropriate metadata and generated typing contract described below.
-Never infer behavior from a method name, a Minecraft convention, or the previous
-Javadoc. Check the implementation and, for a Minecraft-facing claim, the
-matching target's source snapshot. If behavior cannot be established, narrow the
-claim or flag it for investigation instead of presenting a guess as fact.
+These are considerations, not a checklist of information every member must document.
+
+Do not explain obvious behavior, enumerate absent side effects, anticipate every
+hypothetical misunderstanding, or expose implementation details that do not
+affect scripting. Ordinary getters do not need assurances that they leave state
+unchanged.
+
+### Use the surrounding context
+
+Write descriptions in the context of their owning class, member name, signature,
+and rendered documentation. Assume the reader knows which object they are
+working with.
+
+Do not routinely repeat the owning entity, object, or instance using phrases
+such as "the wolf", "this wolf", "this entity", or "the underlying object".
+Include the subject when necessary for natural wording, clarity, or
+distinguishing between multiple objects.
+
+Distinguish useful context from redundant context. Gameplay terminology that
+explains what a value represents is useful; restating the type of object that
+owns the value generally is not.
+
+For example:
+
+- In `WolfEntityHelper.getCollarColor()`, prefer "Gets the collar color." over "Returns the color of this wolf's collar."
+- In `WolfEntityHelper.getVariant()`, prefer "Gets the coat variant ID." over "Gets the variant ID." The word "coat" identifies what varies.
+- In `PigEntityHelper.getBoostDuration()`, retain "carrot-on-a-stick boost" because it identifies the gameplay mechanic, not because the owning entity needs to be restated.
+
+Do not sacrifice natural language to eliminate every redundant word. The goal
+is readable, information-dense documentation, not the fewest possible words.
+
+Treat the description, signature, and Javadoc tags as one documentation unit.
+Keep required tags concise rather than repeating the entire description or its
+caveats.
+
+### Keep descriptions proportionate
+
+A straightforward member usually needs one sentence and its applicable Javadoc
+tags. Add another sentence or paragraph only when it contributes information a
+caller would reasonably need.
+
+Prefer concise context over extended explanation. Remove redundant wording
+before removing useful information. Do not omit gameplay context, meaningful
+distinctions, or important caveats merely to shorten a comment.
+
+Every additional detail must earn its place by improving the caller's
+understanding, not merely by being technically correct.
+
+State facts directly and allow the reader to draw straightforward conclusions.
+Do not enumerate the obvious implications of a documented fact unless an
+implication is particularly important or easily missed.
+
+Treat the description and block tags as a single documentation unit.
+Place parameter-specific details in @param and return-specific details
+in @return. Do not repeat caveats across the description and tags unless
+they are important to understanding the method's purpose.
+
+Use consistent terminology and sentence structure for closely related
+members. Describe equivalent behavior equivalently, and make meaningful
+differences apparent without inventing stylistic variation.
+
+For example, the following pairs should naturally have similar documentation:
+- isUnderwaterConverting() and isFreezingConverting()
+- getDrowningConversionTargetId() and getFreezingConversionTargetId()
+
+Verify behavioral claims against the implementation and, for Minecraft-facing
+behavior, the matching target's source snapshot. Verification establishes
+whether a claim is accurate, not whether it needs to be documented. If
+behavior cannot be established, narrow the claim or flag it for investigation.
 
 ### Class documentation
 
@@ -92,6 +161,12 @@ long catalogue of examples.
 - Overloads: explain the meaningful difference once where possible, but make
   each overload's own contract understandable. Do not copy the same long
   caveat/example into every overload.
+- Aliases: prefer `Alias for {@link #method()}.` for alternative names
+  with equivalent behavior. Keep the applicable parameter and return
+  tags without duplicating the linked member's description. Add
+  clarification where the alias's name may be misleading or the
+  relationship alone is insufficient. Do not treat delegation alone
+  as evidence that a member is an alias.
 
 Preserve useful lifecycle consequences, intended-use restrictions, extension
 guidance, and API relationships. These supplement the factual description;

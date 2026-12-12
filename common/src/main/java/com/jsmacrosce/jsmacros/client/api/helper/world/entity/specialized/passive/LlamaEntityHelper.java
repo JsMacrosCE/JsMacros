@@ -23,8 +23,8 @@ import net.minecraft.world.entity.animal.horse.Llama;
  *   }
  * }
  * </pre>
+ * 
  * @param <T> the llama subtype wrapped by this helper
- *
  * @author Etheradon
  * @since 1.8.4
  */

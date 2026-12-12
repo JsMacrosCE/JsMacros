@@ -18,7 +18,7 @@ import net.minecraft.world.entity.animal.Cow;
 //?}
 
 /**
- * Reads a cow's biome variant. Cows use data-driven cold, temperate and warm variants, and
+ * Reads the biome variant. Cows use data-driven cold, temperate and warm variants, and
  * servers can add more.
  * <pre>
  * const cows = World.getEntities(32, "cow");
@@ -38,16 +38,16 @@ import net.minecraft.world.entity.animal.Cow;
 public class CowEntityHelper extends AnimalEntityHelper<Cow> {
 
     /**
-     * Wraps the supplied cow and retains its reference for this helper.
+     * Wraps the supplied cow.
      *
-     * @param base cow entity to wrap
+     * @param base cow to wrap
      */
     public CowEntityHelper(Cow base) {
         super(base);
     }
 
     /**
-     * Returns the cow's variant ID.
+     * Gets the biome variant ID.
      *
      * @return the variant ID, or {@code null} when the variant is not registry-backed
      */

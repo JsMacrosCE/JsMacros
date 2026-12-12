@@ -17,9 +17,9 @@ import net.minecraft.world.entity.decoration.Mannequin;
 *///?}
 
 /**
- * Reads a mannequin's player profile, description, pose and immovable flag. Mannequins are
- * decorative player-shaped entities that servers and creative players can place. They are not
- * players, so player-only helpers do not apply.
+ * Reads the player profile, description, pose and immovable flag. Mannequins are decorative
+ * player-shaped entities that servers and creative players can place. They are not players, so
+ * player-only helpers do not apply.
  * <pre>
  * const mannequins = World.getEntities(32, "mannequin");
  * if (mannequins !== null) {
@@ -43,16 +43,16 @@ public class MannequinEntityHelper extends LivingEntityHelper<LivingEntity> {
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     /**
-     * Wraps the supplied mannequin and retains its reference for this helper.
+     * Wraps the supplied mannequin.
      *
-     * @param base mannequin entity to wrap
+     * @param base mannequin to wrap
      */
     public MannequinEntityHelper(LivingEntity base) {
         super(base);
     }
 
     /**
-     * Returns the profile name shown on the mannequin, if the profile includes one.
+     * Gets the profile name.
      *
      * @return the profile name, or {@code null} when the profile has no name or the version
      *         has no mannequins
@@ -68,7 +68,7 @@ public class MannequinEntityHelper extends LivingEntityHelper<LivingEntity> {
     }
 
     /**
-     * Returns the profile UUID shown on the mannequin as a string, if the profile includes one.
+     * Gets the profile UUID as a string.
      *
      * @return the profile UUID string, or {@code null} when the profile has no UUID or the
      *         version has no mannequins
@@ -86,19 +86,18 @@ public class MannequinEntityHelper extends LivingEntityHelper<LivingEntity> {
     }
 
     /**
-     * Reports whether the mannequin has a profile with a name or UUID.
+     * Checks whether a profile with a name or UUID is present.
      *
-     * @return {@code true} if a profile is present
+     * @return whether a profile is present
      */
     public boolean hasProfile() {
         return getProfileName() != null || getProfileId() != null;
     }
 
     /**
-     * Returns the description shown when a player looks at the mannequin.
+     * Gets the description shown when a player looks at the mannequin.
      *
-     * @return the description, or {@code null} when the description is hidden or the version
-     *         has no mannequins
+     * @return the description, or {@code null} when it is hidden or the version has no mannequins
      */
     @Nullable
     public TextHelper getDescription() {
@@ -110,9 +109,9 @@ public class MannequinEntityHelper extends LivingEntityHelper<LivingEntity> {
     }
 
     /**
-     * Reports whether the mannequin is immovable in addition to its normal AI state.
+     * Checks whether it is immovable in addition to its normal AI state.
      *
-     * @return {@code true} if the mannequin cannot move
+     * @return whether immovable
      */
     public boolean isImmovable() {
         //? if >=1.21.10 {
@@ -123,8 +122,8 @@ public class MannequinEntityHelper extends LivingEntityHelper<LivingEntity> {
     }
 
     /**
-     * Returns the mannequin's current pose name, such as {@code standing}, {@code crouching}
-     * or {@code sleeping}.
+     * Gets the current pose name, such as {@code standing}, {@code crouching} or
+     * {@code sleeping}.
      *
      * @return the pose name
      */

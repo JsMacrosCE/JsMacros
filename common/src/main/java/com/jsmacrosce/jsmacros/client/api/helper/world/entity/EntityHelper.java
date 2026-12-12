@@ -219,7 +219,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 /**
  * Wraps a Minecraft entity for script access. Factories such as
  * {@code World.getEntities()} return the most specific supported helper subtype;
- * helpers wrap the underlying entity rather than copying it.
+ * helpers wrap the live entity.
  * Use the global {@code EntityHelpers} types for inheritance-aware checks such as
  * {@code entity instanceof EntityHelpers.Horse}; {@link #is(String...)} instead
  * checks entity registry IDs.
@@ -244,25 +244,24 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns a copy of the entity's current position in world coordinates.
-     * @return the entity's position.
+     * Gets the current position in world coordinates.
+     * @return a copy of the position
      */
     public Pos3D getPos() {
         return new Pos3D(base.getX(), base.getY(), base.getZ());
     }
 
     /**
-     * Returns the entity's position interpolated between its previous and current
-     * positions by the supplied partial-tick fraction.
+     * Gets the position interpolated between the previous and current ticks.
      * @param partialTicks the partial-tick interpolation fraction.
-     * @return the interpolated entity position.
+     * @return the interpolated position.
      */
     public Pos3D getPos(float partialTicks) {
         return new Pos3D(base.getPosition(partialTicks));
     }
 
     /**
-     * Interpolated entity position, used for render-time placement.
+     * Interpolated position, used for render-time placement.
      *
      * @since 2.1.0
      */
@@ -272,9 +271,8 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the block position containing the entity's position (coordinates are
-     * rounded down, not to the nearest block).
-     * @return the entity's block position.
+     * Gets the block position containing the current position. Coordinates are rounded down.
+     * @return the block position.
      * @since 1.6.5
      */
     public BlockPosHelper getBlockPos() {
@@ -282,8 +280,8 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the position of the entity's eyes, which depends on its current pose.
-     * @return the entity's eye position.
+     * Gets the position of the eyes, which depends on the current pose.
+     * @return the eye position.
      * @since 1.8.4
      */
     public Pos3D getEyePos() {
@@ -291,9 +289,8 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's chunk coordinates as a {@link Pos2D}: x is chunk x and y
-     * is world chunk z.
-     * @return the entity's chunk coordinates.
+     * Gets the chunk coordinates as a {@link Pos2D}: x is chunk x and y is world chunk z.
+     * @return the chunk coordinates.
      * @since 1.6.5
      */
     public Pos2D getChunkPos() {
@@ -302,7 +299,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's current x coordinate in world coordinates.
+     * Gets the current x coordinate in world coordinates.
      * @return the x coordinate.
      * @since 1.0.8
      */
@@ -311,7 +308,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's current y coordinate in world coordinates.
+     * Gets the current y coordinate in world coordinates.
      * @return the y coordinate.
      * @since 1.0.8
      */
@@ -320,7 +317,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's current z coordinate in world coordinates.
+     * Gets the current z coordinate in world coordinates.
      * @return the z coordinate.
      * @since 1.0.8
      */
@@ -329,10 +326,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's eye-height offset for its current pose. Adding it to
-     * {@link #getY()} gives the eye position's y coordinate.
+     * Gets the eye-height offset for the current pose. Adding it to {@link #getY()} gives the eye
+     * position's y coordinate.
      *
-     * @return the current eye height offset for the entity.
+     * @return the current eye-height offset.
      * @since 1.2.8
      */
     public double getEyeHeight() {
@@ -340,9 +337,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's pitch in degrees, without angle wrapping.
+     * Gets the pitch in degrees.
      *
-     * @return the {@code pitch} value of the entity.
+     * @return the pitch in degrees.
      * @since 1.0.8
      */
     public float getPitch() {
@@ -350,9 +347,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's yaw in degrees, wrapped to the range {@code [-180, 180)}.
+     * Gets the yaw in degrees, wrapped to the range {@code [-180, 180)}.
      *
-     * @return the {@code yaw} value of the entity.
+     * @return the yaw in degrees.
      * @since 1.0.8
      */
     public float getYaw() {
@@ -360,9 +357,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's head yaw in degrees, wrapped to the range {@code [-180, 180)}. For a
-     * living entity this is the direction its head faces, which can differ from {@link #getYaw()}
-     * while it looks around.
+     * Gets the head yaw in degrees, wrapped to the range {@code [-180, 180)}. For a living entity
+     * this is the direction its head faces, which can differ from {@link #getYaw()} while it looks
+     * around.
      *
      * @return the head yaw in degrees
      * @since 2.4.0
@@ -372,8 +369,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns how many ticks this entity has spent frozen. This is the powder-snow freezing
-     * counter, not the duration of a status effect.
+     * Gets how many ticks it has spent frozen, such as from powder snow.
      *
      * @return the current frozen ticks
      * @since 2.4.0
@@ -383,10 +379,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns how far this entity is toward being fully frozen, where {@code 0} is unfrozen and
-     * {@code 1} is fully frozen. This uses the entity's freezing counter, not a status effect.
+     * Gets the frozen fraction.
      *
-     * @return the frozen fraction in the range {@code [0, 1]}
+     * @return the frozen fraction, from {@code 0} (unfrozen) to {@code 1} (fully frozen)
      * @since 2.4.0
      */
     public float getPercentFrozen() {
@@ -394,7 +389,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the number of frozen ticks needed before the entity is fully frozen.
+     * Gets the number of frozen ticks needed before it is fully frozen.
      *
      * @return the ticks required to fully freeze
      * @since 2.4.0
@@ -404,10 +399,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Reports whether the entity's freezing counter has reached the fully frozen threshold. This
-     * does not report whether the entity is immune to freezing.
+     * Checks whether the freezing counter has reached the fully frozen threshold.
      *
-     * @return {@code true} if the entity is fully frozen
+     * @return whether fully frozen
      * @since 2.4.0
      */
     public boolean isFullyFrozen() {
@@ -415,10 +409,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Reports whether this entity can be frozen at all. Entities such as some nether mobs return
-     * {@code false}.
+     * Checks whether it can be frozen.
      *
-     * @return {@code true} if freezing can affect this entity
+     * @return whether freezing can affect it
      * @since 2.4.0
      */
     public boolean canFreeze() {
@@ -426,10 +419,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's displayed name as text, including its styling or custom name.
-     * Before 1.6.4, this returned a {@code String}.
+     * Gets the displayed name as text, including its styling or custom name. Before 1.6.4, this
+     * returned a {@code String}.
      *
-     * @return the name of the entity.
+     * @return the displayed name.
      * @since 1.0.2
      */
     public TextHelper getName() {
@@ -437,10 +430,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity type's registry id, including its namespace; this identifies
-     * the type, not an individual entity.
+     * Gets the entity type's registry id, including its namespace.
      *
-     * @return the type of the entity.
+     * @return the type's registry id
      */
     @DocletReplaceReturn("EntityId")
     public String getType() {
@@ -448,11 +440,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the full ids of the tags on this entity's type, sorted for stable output. Tags
-     * belong to the type rather than the individual, so two entities of the same type give the
-     * same list. They are data-driven and may differ between loaded data packs.
+     * Gets the full ids of the entity type's tags, sorted. Tags can differ between data packs.
      *
-     * @return the entity type tag ids, sorted
+     * @return the entity type tag ids
      * @since 2.4.0
      */
     @DocletReplaceReturn("JavaList<MobTag>")
@@ -464,12 +454,11 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether this entity's type belongs to the supplied entity type tag. Tag
-     * membership is data-driven, so it can differ between loaded data packs. Unknown tags and
-     * tags from other registries return {@code false}.
+     * Checks whether the type is in the supplied entity type tag. Unknown tags and tags from
+     * other registries return {@code false}.
      *
      * @param tag the entity type tag id, optionally prefixed with {@code #} or missing its namespace
-     * @return {@code true} if this entity's type is in the tag
+     * @return whether the type is in the tag
      * @since 2.4.0
      */
     @DocletReplaceParams("tag: CanOmitNamespace<MobTag>")
@@ -480,19 +469,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether this entity's type matches any specified entity id.
-     * <p>
-     * This is a check on {@link #getType()}, so what is being matched is the kind of
-     * thing rather than anything about this individual. Several types can be given at
-     * once, in which case the answer is whether the entity is any of them rather than
-     * all of them. Each is an entity id and the namespace may be left off, in which case
-     * it is read as {@code minecraft}.
-     * <p>
-     * Giving no ids answers {@code false}, since there is nothing to match.
+     * Checks whether the entity type matches any of the given IDs.
      *
-     * @param types the entity ids to match against
-     * @return {@code true} if this entity is any of the given types, {@code false}
-     * otherwise.
+     * @param types entity type IDs; the namespace defaults to {@code minecraft}
+     * @return whether any ID matches, or {@code false} if no IDs are given
      * @since 1.9.0
      */
     @DocletReplaceTypeParams("E extends CanOmitNamespace<EntityId>")
@@ -503,10 +483,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether the entity is currently glowing. This does not identify the
-     * cause; the outline color is read separately with {@link #getGlowingColor()}.
+     * Checks whether it is currently glowing. The outline color is read separately with
+     * {@link #getGlowingColor()}.
      *
-     * @return if the entity has the glowing effect.
+     * @return whether glowing
      * @since 1.1.9
      */
     public boolean isGlowing() {
@@ -514,9 +494,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether the entity is in lava; this is distinct from {@link #isOnFire()}.
+     * Checks whether it is in lava.
      *
-     * @return if the entity is in lava.
+     * @return whether in lava
      * @since 1.1.9
      */
     public boolean isInLava() {
@@ -524,9 +504,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether the entity is on fire.
+     * Checks whether the entity is on fire.
      *
-     * @return if the entity is on fire.
+     * @return whether on fire
      * @since 1.1.9
      */
     public boolean isOnFire() {
@@ -534,9 +514,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether the entity's shift-key-down state is set; this is not a pose check.
+     * Checks whether the shift-key-down state is set.
      *
-     * @return {@code true} if the entity is sneaking, {@code false} otherwise.
+     * @return whether sneaking
      * @since 1.8.4
      */
     public boolean isSneaking() {
@@ -544,9 +524,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether the entity's sprinting state is set.
+     * Checks whether the sprinting state is set.
      *
-     * @return {@code true} if the entity is sprinting, {@code false} otherwise.
+     * @return whether sprinting
      * @since 1.8.4
      */
     public boolean isSprinting() {
@@ -554,9 +534,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the vehicle carrying this entity, or {@code null} if it has none.
+     * Gets the vehicle being ridden.
      *
-     * @return the vehicle of the entity.
+     * @return the vehicle, or {@code null} if there is none
      * @since 1.2.5
      */
     @Nullable
@@ -569,13 +549,11 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Traces from the entity to find a block within the given distance, or returns
-     * {@code null} if the trace misses or hits void air. Distance is in blocks; the
-     * {@code fluid} argument controls fluid handling.
+     * Traces forward from the entity to find a block.
      *
-     * @param distance how far to reach in blocks
+     * @param distance how far to reach, in blocks
      * @param fluid    whether fluids should be traced through and against
-     * @return the block the entity is looking at, or {@code null} if there is none
+     * @return the block being looked at, or {@code null} if the trace misses or hits void air
      * @since 1.9.0
      */
     @Nullable
@@ -594,11 +572,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
 
 
     /**
-     * Returns the pickable entity hit by the entity's targeting trace, or {@code null}
-     * if no entity is hit within the given distance. Distance is in blocks.
+     * Gets the pickable entity hit by the targeting trace.
      *
-     * @param distance how far to reach in blocks
-     * @return the hit entity, or {@code null} if there is no hit
+     * @param distance how far to reach, in blocks
+     * @return the hit entity, or {@code null} if no entity is hit within the distance
      * @since 1.9.0
      */
     @Nullable
@@ -607,9 +584,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's passengers, or {@code null} if it has none.
+     * Gets the passengers.
      *
-     * @return the entity passengers, or {@code null} if there are none
+     * @return the passengers, or {@code null} if there are none
      * @since 1.2.5
      */
     @Nullable
@@ -620,9 +597,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns a newly serialized NBT compound for the entity, excluding its ID.
+     * Gets a newly serialized NBT compound excluding the entity ID.
      *
-     * @return the entity as a piece of NBT
+     * @return the serialized NBT
      * @since 1.2.8, was a {@link String} until 1.5.0
      */
     public NBTElementHelper.NBTCompoundHelper getNBT() {
@@ -642,10 +619,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Sets the entity's custom name; passing {@code null} clears it.
+     * Sets the custom name.
      *
-     * @param name the name to give the entity, or {@code null} to take it off
-     * @return self for chaining.
+     * @param name the name to set, or {@code null} to clear it
+     * @return self for chaining
      * @since 1.6.4
      */
     public EntityHelper<T> setCustomName(@Nullable TextHelper name) {
@@ -658,10 +635,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Sets whether the entity's custom name is always visible.
+     * Sets whether the custom name is always visible.
      *
      * @param b whether the name should always be shown
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.0
      */
     public EntityHelper<T> setCustomNameVisible(boolean b) {
@@ -670,11 +647,11 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Sets the entity's client-side glow color using a packed color value. This can
-     * override the color used for drawing without changing its team color.
+     * Sets the client-side glow color. This overrides the drawing color; the team color stays
+     * the same.
      *
      * @param color the packed rgb color to glow in
-     * @return self for chaining.
+     * @return self for chaining
      */
     public EntityHelper<T> setGlowingColor(int color) {
         ((IMixinEntity) base).jsmacros_setGlowingColor(color);
@@ -682,10 +659,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Restores the entity's team-derived glow color after {@link #setGlowingColor(int)}.
-     * This does not change whether the entity glows; use {@link #resetGlowing()} for that.
+     * Restores the team-derived glow color after {@link #setGlowingColor(int)}. Use
+     * {@link #resetGlowing()} to restore the game's glow decision.
      *
-     * @return self for chaining.
+     * @return self for chaining
      */
     public EntityHelper<T> resetGlowingColor() {
         ((IMixinEntity) base).jsmacros_resetColor();
@@ -693,11 +670,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the entity's team color, or {@code 0} if it has no team color.
-     * A color set by {@link #setGlowingColor(int)} can override the color used for drawing
-     * without changing this value.
+     * Gets the team color. A color set by {@link #setGlowingColor(int)} overrides the drawing
+     * color; this value stays the team color.
      *
-     * @return glow color
+     * @return the team color as a packed rgb value, or {@code 0} if there is no team color
      * @since 1.8.2
      */
     public int getGlowingColor() {
@@ -705,11 +681,11 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Forces the entity's client-side glow outline on or off, overriding the game's
-     * normal decision. {@link #resetGlowing()} restores the game's decision.
+     * Forces the client-side glow outline on or off, overriding the game's normal decision.
+     * {@link #resetGlowing()} restores the game's decision.
      *
-     * @param val whether the entity should be glowing
-     * @return self for chaining.
+     * @param val whether it should glow
+     * @return self for chaining
      * @since 1.1.9
      */
     public EntityHelper<T> setGlowing(boolean val) {
@@ -718,10 +694,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Restores the game's decision about whether the entity glows. This does not reset
-     * its glow color; use {@link #resetGlowingColor()} for that.
+     * Restores the game's glow decision. Use {@link #resetGlowingColor()} to restore the
+     * team-derived color.
      *
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.6.3
      */
     public EntityHelper<T> resetGlowing() {
@@ -730,9 +706,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns whether the entity is alive.
+     * Checks whether it is alive.
      *
-     * @return {@code true} if the entity has not been killed, {@code false} otherwise
+     * @return whether alive
      * @since 1.2.8
      */
     public boolean isAlive() {
@@ -740,8 +716,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * @return the entity's UUID as a string.
+     * Gets the UUID as a string.
      *
+     * @return the UUID
      * @since 1.6.5
      */
     public String getUUID() {
@@ -749,9 +726,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the maximum air supply, in ticks.
+     * Gets the maximum air supply.
      *
-     * @return the maximum amount of air this entity can have.
+     * @return the maximum air supply in ticks
      * @since 1.8.4
      */
     public int getMaxAir() {
@@ -759,9 +736,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the current air supply, in ticks.
+     * Gets the current air supply.
      *
-     * @return the amount of air this entity has.
+     * @return the current air supply in ticks
      * @since 1.8.4
      */
     public int getAir() {
@@ -769,9 +746,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns horizontal movement since the previous tick, scaled to blocks per second.
+     * Gets horizontal movement since the previous tick.
      *
-     * @return this entity's current speed in blocks per second.
+     * @return the current speed in blocks per second
      * @since 1.8.4
      */
     public double getSpeed() {
@@ -781,9 +758,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the horizontal cardinal direction corresponding to the entity's yaw.
+     * Gets the horizontal cardinal direction corresponding to the yaw.
      *
-     * @return the direction the entity is facing, rounded to the nearest 90 degrees.
+     * @return the direction being faced, rounded to the nearest 90 degrees
      * @since 1.8.4
      */
     public DirectionHelper getFacingDirection() {
@@ -791,10 +768,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the three-dimensional distance between the entities' positions (not their eyes).
+     * Gets the three-dimensional distance to another entity, measured between positions.
      *
      * @param entity the entity to measure to
-     * @return the distance in blocks.
+     * @return the distance in blocks
      * @since 1.8.4
      */
     public float distanceTo(EntityHelper<?> entity) {
@@ -802,10 +779,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the distance from this entity's position to the center of the block.
+     * Gets the distance from the current position to the center of the block.
      *
      * @param pos the position to measure to
-     * @return the distance in blocks.
+     * @return the distance in blocks
      * @since 1.8.4
      */
     public double distanceTo(BlockPosHelper pos) {
@@ -813,10 +790,10 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the three-dimensional distance from this entity's position to the given position.
+     * Gets the three-dimensional distance from the current position to the given position.
      *
      * @param pos the position to measure to
-     * @return the distance in blocks.
+     * @return the distance in blocks
      * @since 1.8.4
      */
     public double distanceTo(Pos3D pos) {
@@ -824,12 +801,12 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the three-dimensional distance from this entity's position to the given coordinates.
+     * Gets the three-dimensional distance from the current position to the given coordinates.
      *
      * @param x the x coordinate to measure to
      * @param y the y coordinate to measure to
      * @param z the z coordinate to measure to
-     * @return the distance in blocks.
+     * @return the distance in blocks
      * @since 1.8.4
      */
     public double distanceTo(double x, double y, double z) {
@@ -837,10 +814,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns a copy of the entity's current movement vector, in blocks per tick. Changing
-     * the returned position does not change the entity's movement.
+     * Gets a copy of the current movement vector, in blocks per tick.
      *
-     * @return the velocity vector.
+     * @return the velocity vector
      * @since 1.8.4
      */
     public Pos3D getVelocity() {
@@ -848,9 +824,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the chunk containing this entity's block position.
+     * Gets the chunk containing the block position.
      *
-     * @return the chunk helper for the chunk this entity is in.
+     * @return the chunk helper for the current chunk
      * @since 1.8.4
      */
     public ChunkHelper getChunk() {
@@ -858,9 +834,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns the registry ID of the biome at this entity's block position in the client's current world.
+     * Gets the biome at the block position in the client's current world.
      *
-     * @return the biome registry ID, including its namespace.
+     * @return the biome registry ID, including its namespace
      * @since 1.8.4
      */
     @DocletReplaceReturn("Biome")
@@ -869,9 +845,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Returns a diagnostic string containing this helper's runtime class name, the
-     * representation of its {@link #getName()} text helper, and its entity type ID.
-     * @return a diagnostic representation of the entity
+     * Gets a diagnostic string containing the helper's runtime class name, the representation of
+     * its {@link #getName()} text helper, and its entity type ID.
+     * @return a diagnostic representation
      */
     @Override
     public String toString() {
@@ -883,7 +859,8 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
      * {@link NullPointerException} if {@code e} is {@code null}.
      *
      * @param e the Minecraft entity to wrap
-     * @return the helper subtype matching the entity, or a plain {@code EntityHelper} if no more specific helper applies
+     * @return the helper subtype matching the entity, or a plain {@code EntityHelper} if no more
+     *         specific helper applies
      */
     public static EntityHelper<?> create(@NotNull Entity e) {
         Objects.requireNonNull(e, "Entity cannot be null.");
@@ -1206,9 +1183,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Casts this helper to a local-player helper. This is a Java cast, not a type check;
-     * it throws {@code ClassCastException} unless this helper wraps the local player. Use
-     * {@code instanceof EntityHelpers.ClientPlayer} to test for one.
+     * Casts this helper to a local-player helper. Use
+     * {@code instanceof EntityHelpers.ClientPlayer} to test first; casting another entity throws
+     * {@code ClassCastException}.
      *
      * @return this helper as a local-player helper
      * @since 1.6.3
@@ -1218,9 +1195,8 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Casts this helper to a player helper. This is a Java cast, not a type check;
-     * it throws {@code ClassCastException} unless this helper wraps a player. Use
-     * {@code instanceof EntityHelpers.Player} to test for one.
+     * Casts this helper to a player helper. Use {@code instanceof EntityHelpers.Player} to test
+     * first; casting another entity throws {@code ClassCastException}.
      *
      * @return this helper as a player helper
      * @since 1.6.3
@@ -1230,9 +1206,9 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Casts this helper to a villager helper. This cast is valid only for villagers;
-     * other merchant entities, such as wandering traders, are not villagers. Use
-     * {@code instanceof EntityHelpers.Villager} to test for one.
+     * Casts this helper to a villager helper. Use {@code instanceof EntityHelpers.Villager} to
+     * test first; wandering traders use {@link #asMerchant()}. Casting another entity throws
+     * {@code ClassCastException}.
      *
      * @return this helper as a villager helper
      * @since 1.6.3
@@ -1265,9 +1241,8 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Casts this helper to an animal-entity helper. The entity must be an animal;
-     * being a living entity alone is not sufficient. Use
-     * {@code instanceof EntityHelpers.Animal} to test for one.
+     * Casts this helper to an animal-entity helper. Use {@code instanceof EntityHelpers.Animal}
+     * to test first; casting another entity throws {@code ClassCastException}.
      *
      * @return this helper as an animal-entity helper
      * @since 1.8.4

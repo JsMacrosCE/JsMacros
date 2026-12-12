@@ -24,7 +24,6 @@ public final class SlotClickEvents {
      * @param isThrow whether the action is a throw
      * @param button button value supplied by the screen handler
      * @param slotId clicked menu slot, or the outside-window sentinel
-     *
      * @return {@code true} when the click event is cancelled, or when the applicable drop event
      *         is cancelled; {@code false} otherwise
      */

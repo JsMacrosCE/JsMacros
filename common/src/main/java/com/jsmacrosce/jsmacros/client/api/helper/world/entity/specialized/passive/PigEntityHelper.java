@@ -18,7 +18,7 @@ import net.minecraft.world.entity.animal.Pig;
 //?}
 
 /**
- * Provides pig-specific access to saddle state and the biome variant.
+ * Reads saddle state, boost duration and the biome and sound variants.
  * <pre>
  * const pigs = World.getEntities(32, "pig");
  * if (pigs !== null) {
@@ -39,18 +39,18 @@ import net.minecraft.world.entity.animal.Pig;
 public class PigEntityHelper extends AnimalEntityHelper<Pig> {
 
     /**
-     * Wraps the supplied pig and retains its reference for this helper.
+     * Wraps the supplied pig.
      *
-     * @param base pig entity to wrap
+     * @param base pig to wrap
      */
     public PigEntityHelper(Pig base) {
         super(base);
     }
 
     /**
-     * Checks whether the pig has a valid equippable item in its saddle slot.
+     * Checks whether a saddle is equipped.
      *
-     * @return {@code true} if the pig has a valid saddle-slot item; {@code false} otherwise.
+     * @return whether saddled
      * @since 1.8.4
      */
     public boolean isSaddled() {
