@@ -2,6 +2,8 @@ package com.jsmacrosce.jsmacros.client.api.event.impl.inventory;
 
 import com.jsmacrosce.doclet.DocletCategory;
 
+import net.minecraft.client.InputType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
@@ -22,6 +24,10 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * <br>
  * For drops on their own, see {@link EventDropSlot}. For a single slot changing because the
  * server sent an update, see {@link EventSlotUpdate}.
+ * <p>
+ * In the creative inventory this event is raised at the start of the creative screen's own
+ * slot-click handler, before that screen decides whether to clone an item, drop it, or ignore the
+ * click. The event can therefore describe a click that the creative screen later discards.
  * <pre>
  * JsMacros.on("ClickSlot", true, JavaWrapper.methodToJava(function (event) {
  *   if (event.mode === 1) {
@@ -74,9 +80,19 @@ public class EventClickSlot extends BaseEvent {
      * {@link com.jsmacrosce.jsmacros.client.api.event.impl.inventory.EventDropSlot}.
      */
     public final int slot;
+    /**
+     * The client's most recent input type when the click is dispatched: {@code "mouse"},
+     * {@code "keyboard"}, or {@code "none"} when the input type is unknown. It reflects the last
+     * real input, which need not be the input that triggered the click; scripts and other callers
+     * can invoke slot handling directly.
+     *
+     * @since 2.4.0
+     */
+    public final String inputType;
 
     /**
-     * Stores the screen reference and click values unchanged, and initializes the event with the client core.
+     * Stores the screen reference and click values unchanged, records the client's current input
+     * type, and initializes the event with the client core.
      * A {@code null} screen is accepted and is not dereferenced here.
      * @param screen source container screen; may be {@code null}
      * @param mode numeric click-action ID; no click-type range is enforced
@@ -89,6 +105,8 @@ public class EventClickSlot extends BaseEvent {
         this.mode = mode;
         this.button = button;
         this.slot = slot;
+        InputType type = Minecraft.getInstance().getLastInputType();
+        this.inputType = type.isMouse() ? "mouse" : type.isKeyboard() ? "keyboard" : "none";
     }
 
     /**

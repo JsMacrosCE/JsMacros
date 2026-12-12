@@ -1,7 +1,10 @@
 package com.jsmacrosce.jsmacros.client.mixin.access;
 
+import com.jsmacrosce.jsmacros.client.util.ComponentPathCompat;
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.jsmacrosce.jsmacros.client.util.ScreenDimensions;
+import com.jsmacrosce.jsmacros.client.util.ScreenNarration;
+import com.jsmacrosce.jsmacros.client.util.WidgetCompat;
 import com.google.common.collect.ImmutableList;
 
 import net.minecraft.client.Minecraft;
@@ -1158,6 +1161,81 @@ public abstract class MixinScreen extends AbstractContainerEventHandler implemen
             ((CustomClickEvent) clickEvent).event().run();
             ci.cancel();
         }
+    }
+
+    @Override
+    @Nullable
+    public ClickableWidgetHelper<?, ?> getFocusedWidget() {
+        GuiEventListener leaf = jsmacros$focusedLeaf();
+        if (leaf instanceof EditBox editBox) {
+            return new TextFieldWidgetHelper(editBox);
+        }
+        if (leaf instanceof AbstractWidget widget) {
+            return new ClickableWidgetHelper<>(widget);
+        }
+        return null;
+    }
+
+    @Override
+    @Nullable
+    public ScreenControlHelper getFocusedControl() {
+        GuiEventListener leaf = jsmacros$focusedLeaf();
+        return leaf == null ? null : new ScreenControlHelper(leaf, (Screen) (Object) this);
+    }
+
+    @Override
+    public boolean isWidgetFocused(ClickableWidgetHelper<?, ?> widget) {
+        return widget != null && widget.getRaw() == jsmacros$focusedLeaf();
+    }
+
+    @Override
+    public IScreen focusWidget(ClickableWidgetHelper<?, ?> widget) {
+        if (widget != null) {
+            GuiEventListener raw = widget.getRaw();
+            minecraft.schedule(() -> {
+                if (GuiCompat.screen(minecraft) != (Screen) (Object) this) {
+                    return;
+                }
+                if (raw instanceof AbstractWidget abstractWidget
+                        && (!WidgetCompat.isVisible(abstractWidget) || !WidgetCompat.isActive(abstractWidget))) {
+                    return;
+                }
+                if (children().contains(raw)) {
+                    setFocused(raw);
+                }
+            });
+        }
+        return this;
+    }
+
+    @Override
+    public IScreen clearWidgetFocus() {
+        minecraft.schedule(() -> {
+            if (GuiCompat.screen(minecraft) == (Screen) (Object) this) {
+                ((Screen) (Object) this).clearFocus();
+            }
+        });
+        return this;
+    }
+
+    @Override
+    public String getFocusedWidgetNarration() {
+        GuiEventListener leaf = jsmacros$focusedLeaf();
+        if (leaf instanceof NarratableEntry entry) {
+            return ScreenNarration.collect(entry, leaf.isFocused());
+        }
+        return "";
+    }
+
+    @Unique
+    @Nullable
+    private GuiEventListener jsmacros$focusedLeaf() {
+        GuiEventListener leaf = ComponentPathCompat.leaf(getCurrentFocusPath());
+        if (leaf instanceof AbstractWidget widget
+                && (!WidgetCompat.isVisible(widget) || !WidgetCompat.isActive(widget))) {
+            return null;
+        }
+        return leaf;
     }
 
     @Override

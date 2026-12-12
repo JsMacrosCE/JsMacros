@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.api.event.impl.inventory;
 
+import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -54,6 +55,15 @@ public class EventDropSlot extends BaseEvent {
      * {@code entireStack} argument.
      */
     public final boolean all;
+    /**
+     * The client's most recent input type when the drop is dispatched: {@code "mouse"},
+     * {@code "keyboard"}, or {@code "none"} when the input type is unknown. It reflects the last
+     * real input, which need not be the input that triggered the drop; scripts and other callers
+     * can invoke a drop directly.
+     *
+     * @since 2.4.0
+     */
+    public final String inputType;
 
     /**
      * Stores the source screen and drop-slot values on the event after initializing its base event.
@@ -72,6 +82,8 @@ public class EventDropSlot extends BaseEvent {
         this.screen = screen;
         this.slot = slot;
         this.all = all;
+        InputType type = Minecraft.getInstance().getLastInputType();
+        this.inputType = type.isMouse() ? "mouse" : type.isKeyboard() ? "keyboard" : "none";
     }
 
     /**
