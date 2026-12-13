@@ -1,5 +1,6 @@
 import java.io.FilterReader
 import java.nio.file.Path
+import net.neoforged.nfrtgradle.CreateMinecraftArtifacts
 import org.gradle.api.tasks.testing.Test
 
 plugins {
@@ -99,6 +100,43 @@ val generateAccessTransformer by tasks.registering(Copy::class) {
 
 tasks.named("createMinecraftArtifacts") {
     dependsOn(generateAccessTransformer)
+}
+
+val minecraftArtifacts = tasks.named<CreateMinecraftArtifacts>("createMinecraftArtifacts")
+val minecraftResourcesJar = minecraftArtifacts.flatMap { it.resourcesArtifact.orElse(it.gameJarWithSourcesArtifact) }
+val minecraftSourcesJar = minecraftArtifacts.flatMap { it.gameSourcesArtifact.orElse(it.gameJarWithSourcesArtifact) }
+val fetchMinecraftLanguageMetadata by tasks.registering(MinecraftLanguageMetadata::class) {
+    group = "documentation"
+    description = "Fetches vanilla Minecraft $minecraft_version language metadata"
+    minecraftVersion.set(minecraft_version)
+    offline.set(gradle.startParameter.isOffline)
+    packMetadata.set(layout.buildDirectory.file("generated/minecraft-type-hints/pack.mcmeta"))
+}
+val minecraftReportsDirectory = layout.buildDirectory.dir("generated/minecraft-reports")
+val generateMinecraftReports by tasks.registering(JavaExec::class) {
+    group = "documentation"
+    description = "Exports vanilla Minecraft $minecraft_version data reports without starting the game"
+    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+    // Older NeoForm versions split the resources required by vanilla bootstrap into a separate JAR.
+    classpath = sourceSets.main.get().compileClasspath + files(minecraftResourcesJar)
+    mainClass.set("net.minecraft.data.Main")
+    jvmArgs("-Djava.awt.headless=true", "-XX:ActiveProcessorCount=2")
+    maxHeapSize = "512m"
+    val reportDirectory = minecraftReportsDirectory.get().asFile
+    args("--reports", "--output", reportDirectory.absolutePath)
+    workingDir = temporaryDir
+    outputs.dir(minecraftReportsDirectory)
+}
+tasks.register<MinecraftTypeHints>("generateMinecraftTypeHints") {
+    group = "documentation"
+    description = "Generates TypeScript ID and tag completions for Minecraft $minecraft_version"
+    minecraftVersion.set(minecraft_version)
+    minecraftResources.set(minecraftResourcesJar)
+    minecraftSources.set(minecraftSourcesJar)
+    languageMetadata.set(fetchMinecraftLanguageMetadata.flatMap { it.packMetadata })
+    registryReport.set(generateMinecraftReports.map { minecraftReportsDirectory.get().file("reports/registries.json") })
+    fallbackHeader.set(rootProject.layout.projectDirectory.file("docs/typescript/headers/McIdsAndEnums.d.ts"))
+    output.set(layout.buildDirectory.file("generated/typescript/McIdsAndEnums.d.ts"))
 }
 
 fletchingTable {

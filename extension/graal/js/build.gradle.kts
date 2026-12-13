@@ -76,4 +76,7 @@ tasks.named<Jar>("jar") {
 
 tasks.test {
     useJUnitPlatform()
+    val exporter = rootProject.layout.projectDirectory.file("docs/typescript/GenerateTypeHints.js")
+    inputs.file(exporter).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("jsmacros.test.typeHintsExporter", exporter.asFile.absolutePath)
 }

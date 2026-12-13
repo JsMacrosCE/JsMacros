@@ -1,6 +1,8 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletReplaceParams;
+import com.jsmacrosce.doclet.DocletReplaceReturn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.FluidState;
@@ -51,6 +53,7 @@ public class FluidStateHelper extends StateHelper<FluidState> {
      * @return the fluid's id.
      * @since 1.8.4
      */
+    @DocletReplaceReturn("FluidId")
     public String getId() {
         return BuiltInRegistries.FLUID.getKey(base.getType()).toString();
     }

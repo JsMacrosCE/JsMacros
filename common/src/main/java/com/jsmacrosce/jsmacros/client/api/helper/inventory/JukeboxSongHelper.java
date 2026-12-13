@@ -38,6 +38,7 @@ public final class JukeboxSongHelper extends BaseHelper<Holder<JukeboxSong>> {
      * @return the song id, or {@code null} for an inline song without a registry key
      */
     @Nullable
+    @DocletReplaceReturn("JukeboxSongId | null")
     public String getId() {
         //? if >=1.21.11 {
         /*return base.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
@@ -61,6 +62,7 @@ public final class JukeboxSongHelper extends BaseHelper<Holder<JukeboxSong>> {
      * @return the sound event id, or {@code null} if the sound has no registry key
      */
     @Nullable
+    @DocletReplaceReturn("SoundId | null")
     public String getSoundEventId() {
         //? if >=1.21.11 {
         /*return base.value().soundEvent().unwrapKey().map(key -> key.identifier().toString()).orElse(null);

@@ -461,7 +461,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
      * @return whether the type is in the tag
      * @since 2.4.0
      */
-    @DocletReplaceParams("tag: CanOmitNamespace<MobTag>")
+    @DocletReplaceParams("tag: TagArgument<MobTag>")
     public boolean hasTypeTag(String tag) {
         String id = tag.startsWith("#") ? tag.substring(1) : tag;
         return base.getType().builtInRegistryHolder().is(

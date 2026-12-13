@@ -2,6 +2,7 @@ package com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.mob;
 
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
+import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,6 +53,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
      * @return the archetype id, or {@code null} when not registry-backed
      ^/
     @Nullable
+    @DocletReplaceReturn("SulfurCubeArchetypeId | null")
     public String getId() {
         return id;
     }
@@ -85,6 +87,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
      *
      * @return the item IDs, in registry order
      ^/
+    @DocletReplaceReturn("JavaList<ItemId>")
     public List<String> getItemIds() {
         return base.items().stream()
                 .map(item -> item.unwrapKey()
@@ -99,6 +102,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
      * @return the tag ID, or {@code null} when the archetype lists individual items
      ^/
     @Nullable
+    @DocletReplaceReturn("ItemTag | null")
     public String getItemTagId() {
         return base.items().unwrapKey().map(key -> key.location().toString()).orElse(null);
     }
@@ -165,6 +169,7 @@ public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchet
      * @return the damage type ID, or {@code null} when no contact damage is configured
      ^/
     @Nullable
+    @DocletReplaceReturn("DamageTypeId | null")
     public String getContactDamageTypeId() {
         return base.contactDamage()
                 .flatMap(damage -> damage.damageType().unwrapKey()

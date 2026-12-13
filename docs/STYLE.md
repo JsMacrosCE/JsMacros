@@ -313,7 +313,9 @@ runtime behavior; do not use them to conceal an implementation mismatch.
   when Java types do not express the supported script-facing signature. Keep
   names, optionality, nullability, overloads, and declarations accurate. Some
   overrides contain complete TypeScript overload declarations; review their
-  output rather than assuming they are simple type names.
+  output rather than assuming they are simple type names. Omit overrides that
+  just repeat the generated signature, such as `tag: string` for a Java `String`.
+  Use the corresponding ID or tag alias when one describes the argument.
 - `@DocletReplaceReturn("...")`: replace the generated script return type.
   Preserve the actual value shape and nullable behavior.
 - `@DocletReplaceTypeParams("...")`: override generated generic constraints

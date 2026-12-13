@@ -3,6 +3,8 @@ package com.jsmacrosce.jsmacros.client.api.helper.world;
 //? if >=26.4 {
 /*import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
+import com.jsmacrosce.doclet.DocletReplaceParams;
+import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.client.api.classes.RegistryHelper;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import net.minecraft.core.Holder;
@@ -44,6 +46,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      * @return the registry id, or {@code null} when the set is inline
      ^/
     @Nullable
+    @DocletReplaceReturn("BlockSoundSetId | null")
     public String getId() {
         return base.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
     }
@@ -81,6 +84,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      * @return the sound id, or {@code null} when this set has no break entry
      ^/
     @Nullable
+    @DocletReplaceReturn("SoundId | null")
     public String getBreakSound() {
         return soundId(base.value().breakSound());
     }
@@ -91,6 +95,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      * @return the sound id, or {@code null} when this set has no step entry
      ^/
     @Nullable
+    @DocletReplaceReturn("SoundId | null")
     public String getStepSound() {
         return soundId(base.value().stepSound());
     }
@@ -101,6 +106,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      * @return the sound id, or {@code null} when this set has no place entry
      ^/
     @Nullable
+    @DocletReplaceReturn("SoundId | null")
     public String getPlaceSound() {
         return soundId(base.value().placeSound());
     }
@@ -111,6 +117,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      * @return the sound id, or {@code null} when this set has no hit entry
      ^/
     @Nullable
+    @DocletReplaceReturn("SoundId | null")
     public String getHitSound() {
         return soundId(base.value().hitSound());
     }
@@ -121,6 +128,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      * @return the sound id, or {@code null} when this set has no fall entry
      ^/
     @Nullable
+    @DocletReplaceReturn("SoundId | null")
     public String getFallSound() {
         return soundId(base.value().fallSound());
     }
@@ -130,6 +138,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      *
      * @return the tag ids
      ^/
+    @DocletReplaceReturn("JavaList<BlockSoundSetTag>")
     public List<String> getTags() {
         return base.tags().map(tag -> tag.location().toString()).toList();
     }
@@ -140,6 +149,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      *
      * @return the present sound event ids
      ^/
+    @DocletReplaceReturn("JavaList<SoundId>")
     public List<String> getSoundEventIds() {
         List<String> ids = new ArrayList<>(5);
         for (Optional<Holder<SoundEvent>> sound : List.of(
@@ -163,6 +173,7 @@ public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>>
      * @param tag the tag id, optionally prefixed with {@code #} or missing its namespace
      * @return whether the set is in the tag
      ^/
+    @DocletReplaceParams("tag: TagArgument<BlockSoundSetTag>")
     public boolean hasTag(String tag) {
         String id = tag.startsWith("#") ? tag.substring(1) : tag;
         return base.is(TagKey.create(Registries.BLOCK_SOUND_SET, RegistryHelper.parseIdentifier(id)));

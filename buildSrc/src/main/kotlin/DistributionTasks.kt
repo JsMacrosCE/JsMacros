@@ -100,6 +100,7 @@ fun Project.registerDistributionTasks(
             from(docsDirectory.map { it.dir("targets/$minecraft") }) {
                 into(minecraft)
                 include("web/**", "typescript/**", "python/**")
+                exclude("typescript/headers/McIdsAndEnums.local.d.ts")
             }
         }
         from(docsDirectory.map { it.dir("vitepress/.vitepress/dist") }) {
@@ -183,6 +184,8 @@ fun verifyDevkit(archive: File, minecraftVersions: List<String>, releaseVersion:
         minecraftVersions.forEach { minecraft ->
             requireEntry("$minecraft/web/index.html")
             requireEntry("$minecraft/typescript/tsconfig.json")
+            requireEntry("$minecraft/typescript/GenerateTypeHints.js")
+            requireEntry("$minecraft/typescript/headers/McIdsAndEnums.d.ts")
             requireEntry("$minecraft/typescript/headers/Graal.d.ts")
             requireEntry("$minecraft/typescript/headers/JsMacros-$releaseVersion.d.ts")
             requireEntry("$minecraft/python/README.md")

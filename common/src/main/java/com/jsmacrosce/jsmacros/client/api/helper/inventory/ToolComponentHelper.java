@@ -1,6 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.helper.inventory;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import net.minecraft.core.Holder;
@@ -89,6 +90,7 @@ public final class ToolComponentHelper extends BaseHelper<Tool> {
          *
          * @return the block IDs
          */
+        @DocletReplaceReturn("JavaList<BlockId>")
         public List<String> getBlockIds() {
             var blocks = base.blocks();
             return blocks.isBound() ? blocks.stream().map(Holder::getRegisteredName).toList() : List.of();
@@ -96,6 +98,7 @@ public final class ToolComponentHelper extends BaseHelper<Tool> {
 
         /** @return the block tag's ID without the leading {@code "#"}, or {@code null} for a list of blocks */
         @Nullable
+        @DocletReplaceReturn("BlockTag | null")
         public String getBlockTagId() {
             return base.blocks().unwrapKey().map(tag -> tag.location().toString()).orElse(null);
         }

@@ -1,6 +1,5 @@
 package com.jsmacrosce.jsmacros.core.library.impl;
 
-import com.google.common.io.Files;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import com.jsmacrosce.jsmacros.core.language.BaseScriptContext;
@@ -11,8 +10,10 @@ import com.jsmacrosce.jsmacros.core.library.impl.classes.FileHandler;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileVisitOption;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.stream.Stream;
 
@@ -180,7 +181,27 @@ public class FFS extends PerExecLibrary {
      * @since 1.1.8
      */
     public void move(String from, String to) throws IOException {
-        Files.move(ctx.getContainedFolder().toPath().resolve(from).toFile(), ctx.getContainedFolder().toPath().resolve(to).toFile());
+        move(from, to, false);
+    }
+
+    /**
+     * Moves the path {@code from} to {@code to}, optionally replacing an existing destination.
+     * Both paths are resolved against the script's folder, and absolute paths are used as written.
+     *
+     * @param from    source path, resolved against the script's folder
+     * @param to      destination path, resolved against the script's folder
+     * @param replace whether to replace an existing destination
+     * @throws IOException if the move fails
+     * @since 2.4.0
+     */
+    public void move(String from, String to, boolean replace) throws IOException {
+        Path source = ctx.getContainedFolder().toPath().resolve(from);
+        Path destination = ctx.getContainedFolder().toPath().resolve(to);
+        if (replace) {
+            Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
+        } else {
+            Files.move(source, destination);
+        }
     }
 
     /**
@@ -193,7 +214,27 @@ public class FFS extends PerExecLibrary {
      * @since 1.1.8
      */
     public void copy(String from, String to) throws IOException {
-        Files.copy(ctx.getContainedFolder().toPath().resolve(from).toFile(), ctx.getContainedFolder().toPath().resolve(to).toFile());
+        copy(from, to, false);
+    }
+
+    /**
+     * Copies the path {@code from} to {@code to}, optionally replacing an existing destination.
+     * Both paths are resolved against the script's folder, and absolute paths are used as written.
+     *
+     * @param from    source path, resolved against the script's folder
+     * @param to      destination path, resolved against the script's folder
+     * @param replace whether to replace an existing destination
+     * @throws IOException if the copy fails
+     * @since 2.4.0
+     */
+    public void copy(String from, String to, boolean replace) throws IOException {
+        Path source = ctx.getContainedFolder().toPath().resolve(from);
+        Path destination = ctx.getContainedFolder().toPath().resolve(to);
+        if (replace) {
+            Files.copy(source, destination, StandardCopyOption.REPLACE_EXISTING);
+        } else {
+            Files.copy(source, destination);
+        }
     }
 
     /**

@@ -42,6 +42,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.BlockSoundSetHelper;
 *///? }
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -492,6 +493,7 @@ public class RegistryHelper {
      * @throws NullPointerException if there is no connection to read the registry from
      * @since 2.4.0
      */
+    @DocletReplaceReturn("JavaList<JukeboxSongId>")
     public List<String> getJukeboxSongIds() {
         return mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
     }
@@ -505,6 +507,7 @@ public class RegistryHelper {
      * @throws NullPointerException if there is no connection to read the registry from
      * @since 2.4.0
      */
+    @DocletReplaceParams("id: CanOmitNamespace<JukeboxSongId>")
     public JukeboxSongHelper getJukeboxSong(String id) {
         return new JukeboxSongHelper(mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).get(parseIdentifier(id)).orElseThrow());
     }
@@ -719,6 +722,7 @@ public class RegistryHelper {
      * @return the registered behavior-list ids
      * @throws IllegalStateException if there is no connection to read the registry from
      ^/
+    @DocletReplaceReturn("JavaList<DispenseBehaviorId>")
     public List<String> getDispenseBehaviorIds() {
         return getWrapperLookup().lookupOrThrow(Registries.DISPENSE_BEHAVIOR).listElementIds()
                 .map(key -> key.identifier().toString())
@@ -735,6 +739,7 @@ public class RegistryHelper {
      * @throws IllegalStateException if there is no connection to read the registry from
      ^/
     @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<DispenseBehaviorId>")
     public DispenseBehaviorListHelper getDispenseBehavior(String id) {
         return getWrapperLookup().lookupOrThrow(Registries.DISPENSE_BEHAVIOR)
                 .get(ResourceKey.create(Registries.DISPENSE_BEHAVIOR, parseIdentifier(id)))
@@ -749,6 +754,7 @@ public class RegistryHelper {
      * @return the registered block sound set ids
      * @throws IllegalStateException if there is no connection to read the registry from
      ^/
+    @DocletReplaceReturn("JavaList<BlockSoundSetId>")
     public List<String> getBlockSoundSetIds() {
         return getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET).listElementIds()
                 .map(key -> key.identifier().toString())
@@ -764,6 +770,7 @@ public class RegistryHelper {
      * @throws IllegalStateException if there is no connection to read the registry from
      ^/
     @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<BlockSoundSetId>")
     public BlockSoundSetHelper getBlockSoundSet(String id) {
         return getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET)
                 .get(ResourceKey.create(Registries.BLOCK_SOUND_SET, parseIdentifier(id)))
@@ -799,6 +806,7 @@ public class RegistryHelper {
      * @throws IllegalStateException if there is no connection to read the registry from
      * @since 2.4.0
      ^/
+    @DocletReplaceReturn("JavaList<BlockTransformerId>")
     public List<String> getBlockTransformerIds() {
         return getWrapperLookup().lookupOrThrow(Registries.BLOCK_TRANSFORMER).listElementIds()
                 .map(key -> key.identifier().toString())
@@ -815,6 +823,7 @@ public class RegistryHelper {
      * @throws IllegalStateException if there is no connection to read the registry from
      ^/
     @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<BlockTransformerId>")
     public BlockTransformerHelper getBlockTransformer(String id) {
         return getWrapperLookup().lookupOrThrow(Registries.BLOCK_TRANSFORMER)
                 .get(ResourceKey.create(Registries.BLOCK_TRANSFORMER, parseIdentifier(id)))

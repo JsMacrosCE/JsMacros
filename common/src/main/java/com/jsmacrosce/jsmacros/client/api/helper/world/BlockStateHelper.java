@@ -65,7 +65,7 @@ public class BlockStateHelper extends StateHelper<BlockState> {
      * @return {@code true} if this state's block is in the tag
      * @since 2.1.0
      */
-    @DocletReplaceParams("tag: CanOmitNamespace<BlockTag>")
+    @DocletReplaceParams("tag: TagArgument<BlockTag>")
     public boolean hasTag(String tag) {
         String id = tag.startsWith("#") ? tag.substring(1) : tag;
         return base.is(TagKey.create(Registries.BLOCK, RegistryHelper.parseIdentifier(id)));

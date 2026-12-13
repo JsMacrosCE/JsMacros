@@ -172,7 +172,7 @@ public class BlockHelper extends BaseHelper<Block> {
      * @return {@code true} if this block is in the tag
      * @since 2.1.0
      */
-    @DocletReplaceParams("tag: CanOmitNamespace<BlockTag>")
+    @DocletReplaceParams("tag: TagArgument<BlockTag>")
     public boolean hasTag(String tag) {
         String id = tag.startsWith("#") ? tag.substring(1) : tag;
         return base.builtInRegistryHolder().is(TagKey.create(Registries.BLOCK, RegistryHelper.parseIdentifier(id)));

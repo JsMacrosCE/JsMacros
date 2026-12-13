@@ -3,6 +3,7 @@ package com.jsmacrosce.jsmacros.client.api.helper.inventory;
 //? if >=26.4 {
 /*import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
+import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.dispenser.DispenseBehavior;
@@ -46,6 +47,7 @@ public final class DispenseBehaviorListHelper extends BaseHelper<Holder<List<Dis
      * @return the registry id, or {@code null} when the list is inline
      ^/
     @Nullable
+    @DocletReplaceReturn("DispenseBehaviorId | null")
     public String getId() {
         return base.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
     }
