@@ -13,10 +13,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletReplaceParams;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.doclet.DocletReplaceTypeParams;
@@ -30,6 +32,14 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.BlockHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.FluidStateHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
+
+//? if >=26.3 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.inventory.BlockTransformerHelper;
+*///?}
+//? if >=26.4 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.inventory.DispenseBehaviorListHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.world.BlockSoundSetHelper;
+*///? }
 
 import java.util.List;
 import java.util.Objects;
@@ -699,6 +709,119 @@ public class RegistryHelper {
     public List<String> getPotionTypeIds() {
         return BuiltInRegistries.POTION.keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
     }
+
+    //? if >=26.4 {
+/*
+    /^*
+     * Lists named dispense behavior lists from the connected server's registry, sorted. The list
+     * reflects data-pack additions, and a connection is required.
+     *
+     * @return the registered behavior-list ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    public List<String> getDispenseBehaviorIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.DISPENSE_BEHAVIOR).listElementIds()
+                .map(key -> key.identifier().toString())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /^*
+     * Gets a named dispense behavior list by id. The helper keeps the configured step order, and
+     * unknown ids return {@code null}.
+     *
+     * @param id the dispense behavior list id; the {@code minecraft:} namespace can be omitted
+     * @return the behavior list, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @Nullable
+    public DispenseBehaviorListHelper getDispenseBehavior(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.DISPENSE_BEHAVIOR)
+                .get(ResourceKey.create(Registries.DISPENSE_BEHAVIOR, parseIdentifier(id)))
+                .map(DispenseBehaviorListHelper::new)
+                .orElse(null);
+    }
+
+    /^*
+     * Lists block sound sets from the connected server's registry, sorted. The list reflects
+     * data-pack additions, and a connection is required.
+     *
+     * @return the registered block sound set ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    public List<String> getBlockSoundSetIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET).listElementIds()
+                .map(key -> key.identifier().toString())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /^*
+     * Gets a block sound set by id. Unknown ids return {@code null}.
+     *
+     * @param id the block sound set id; the {@code minecraft:} namespace can be omitted
+     * @return the sound set, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @Nullable
+    public BlockSoundSetHelper getBlockSoundSet(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET)
+                .get(ResourceKey.create(Registries.BLOCK_SOUND_SET, parseIdentifier(id)))
+                .map(BlockSoundSetHelper::new)
+                .orElse(null);
+    }
+
+    /^*
+     * Gets the sound set named by a block state's {@code getSounds()} value. States without a
+     * named set return {@code null}.
+     *
+     * @param state the block state to read
+     * @return the sound set, or {@code null} if the state has no named set or the set is unknown
+     * @throws IllegalStateException if the state names a sound set but there is no connection
+     * @since 2.4.0
+     ^/
+    @Nullable
+    public BlockSoundSetHelper getBlockSoundSet(BlockStateHelper state) {
+        return state.getRaw().getSounds()
+                .flatMap(key -> getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET).get(key))
+                .map(BlockSoundSetHelper::new)
+                .orElse(null);
+    }
+    *///?}
+
+    //? if >=26.3 {
+/*
+    /^*
+     * Lists block transformer ids from the connected server's registry, sorted. Includes ids added
+     * by data packs, and a connection is required.
+     *
+     * @return the registered block transformer ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    public List<String> getBlockTransformerIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_TRANSFORMER).listElementIds()
+                .map(key -> key.identifier().toString())
+                .sorted()
+                .toList();
+    }
+
+    /^*
+     * Gets a block transformer by id. Unknown ids return {@code null}; this describes the
+     * configuration without transforming a block.
+     *
+     * @param id the block transformer id; the {@code minecraft:} namespace can be omitted
+     * @return the transformer, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @Nullable
+    public BlockTransformerHelper getBlockTransformer(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_TRANSFORMER)
+                .get(ResourceKey.create(Registries.BLOCK_TRANSFORMER, parseIdentifier(id)))
+                .map(BlockTransformerHelper::new)
+                .orElse(null);
+    }
+    *///?}
 
     /**
      * Parses an identifier string without looking it up in a registry. A missing namespace is
