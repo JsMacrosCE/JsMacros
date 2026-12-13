@@ -255,6 +255,7 @@ public class ClientProfile extends BaseProfile {
         runner.eventRegistry.addEvent(EventRiding.class);
         runner.eventRegistry.addEvent(EventResourcePackLoaded.class);
         runner.eventRegistry.addEvent(EventSendMessage.class);
+        runner.eventRegistry.addEvent(EventServerTransfer.class);
         runner.eventRegistry.addEvent(EventSignEdit.class);
         runner.eventRegistry.addEvent(EventSlotUpdate.class);
         runner.eventRegistry.addEvent(EventSound.class);
