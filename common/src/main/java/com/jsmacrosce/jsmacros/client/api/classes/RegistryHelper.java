@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletReplaceParams;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.doclet.DocletReplaceTypeParams;
+import com.jsmacrosce.jsmacros.client.api.helper.DamageTypeHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.StatusEffectHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.CreativeItemStackHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.EnchantmentHelper;
@@ -32,6 +33,10 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.BlockHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.FluidStateHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
+
+//? if >=26.2 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.mob.SulfurCubeArchetypeHelper;
+*///? }
 
 //? if >=26.3 {
 /*import com.jsmacrosce.jsmacros.client.api.helper.inventory.BlockTransformerHelper;
@@ -445,6 +450,57 @@ public class RegistryHelper {
     }
 
     /**
+     * Gets the default state of the built-in fluid named by {@code id} with the supplied
+     * properties applied. An unknown id resolves to the empty fluid, and applying a property to
+     * that state throws because it has none.
+     *
+     * @param id the fluid's id
+     * @param properties fluid property names and value spellings, as accepted by
+     *                   {@link FluidStateHelper#with(String, String)}
+     * @return a {@link FluidStateHelper} for the default fluid state with the properties set
+     * @throws IllegalArgumentException if a property is absent or a value is invalid
+     * @since 2.4.0
+     */
+    @DocletReplaceParams("id: CanOmitNamespace<FluidId>, properties: JavaMap<string, string>")
+    public FluidStateHelper getFluidState(String id, Map<String, String> properties) {
+        return getFluidState(id).with(properties);
+    }
+
+    /**
+     * Lists damage type ids from the connected server's registry, sorted. Types are data-driven
+     * and reflect the server's data packs. A connection is required.
+     *
+     * @return the registered damage type ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<DamageTypeId>")
+    public List<String> getDamageTypeIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.DAMAGE_TYPE).listElements()
+                .map(holder -> holder.getRegisteredName())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Gets a damage type from the connected server's registry by id. Useful for reading its tags;
+     * health-change events do not carry the damage source. Unknown ids return {@code null}.
+     *
+     * @param id the damage type id; the {@code minecraft:} namespace can be omitted
+     * @return a helper for the damage type, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<DamageTypeId>")
+    public DamageTypeHelper getDamageType(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.DAMAGE_TYPE)
+                .get(ResourceKey.create(Registries.DAMAGE_TYPE, parseIdentifier(id)))
+                .map(DamageTypeHelper::new)
+                .orElse(null);
+    }
+
+    /**
      * Returns ids from the built-in world-generation feature registry, independent of the
      * connected server's data packs.
      *
@@ -525,6 +581,50 @@ public class RegistryHelper {
                 .collect(Collectors.toList());
     }
 
+    //? if >=26.2 {
+    /*/^*
+     * Lists sulfur-cube archetype ids from the connected server's registry. Archetypes are
+     * data-driven, and data packs can add or replace them. A connection is required.
+     *
+     * @return the registered archetype ids
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    @DocletReplaceReturn("JavaList<SulfurCubeArchetypeId>")
+    public List<String> getSulfurCubeArchetypeIds() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE).keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
+    }
+
+    /^*
+     * Gets a sulfur-cube archetype from the connected server's registry by id. A connection is
+     * required.
+     *
+     * @param id the archetype's id, with or without its namespace
+     * @return a helper for the archetype
+     * @throws java.util.NoSuchElementException if the id is not in the connected server's registry
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    @DocletReplaceParams("id: CanOmitNamespace<SulfurCubeArchetypeId>")
+    public SulfurCubeArchetypeHelper getSulfurCubeArchetype(String id) {
+        return new SulfurCubeArchetypeHelper(mc.getConnection().registryAccess().lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE).get(parseIdentifier(id)).orElseThrow());
+    }
+
+    /^*
+     * Gets every sulfur-cube archetype in the connected server's registry. A connection is
+     * required.
+     *
+     * @return the registered archetypes
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    public List<SulfurCubeArchetypeHelper> getSulfurCubeArchetypes() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE).listElements()
+                .map(SulfurCubeArchetypeHelper::new)
+                .collect(Collectors.toList());
+    }
+    *///? }
+
     /**
      * Returns identifiers for particle types in the local built-in registry, not individual
      * particle instances or their parameters.
@@ -535,6 +635,19 @@ public class RegistryHelper {
     @DocletReplaceReturn("JavaList<ParticleTypeId>")
     public List<String> getParticleTypeIds() {
         return BuiltInRegistries.PARTICLE_TYPE.keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
+    }
+
+    /**
+     * Lists sound event ids registered in the client, such as
+     * {@code minecraft:entity.frostbite.throw} on 26.4. These are sound events, not the audio files
+     * a resource pack provides.
+     *
+     * @return the registered sound event ids
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<SoundId>")
+    public List<String> getSoundEventIds() {
+        return BuiltInRegistries.SOUND_EVENT.keySet().stream().map(ResourceLocation::toString).toList();
     }
 
     /**

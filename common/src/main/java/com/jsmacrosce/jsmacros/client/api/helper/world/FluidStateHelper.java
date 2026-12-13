@@ -3,10 +3,18 @@ package com.jsmacrosce.jsmacros.client.api.helper.world;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletReplaceParams;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
+import com.jsmacrosce.jsmacros.client.api.classes.RegistryHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import com.jsmacrosce.jsmacros.api.math.Pos3D;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * A fluid state describes a fluid type and its state properties. {@link BlockStateHelper#getFluidState()}
@@ -59,13 +67,37 @@ public class FluidStateHelper extends StateHelper<FluidState> {
     }
 
     /**
-     * Returns whether this state is a source state.
+     * Checks whether the fluid is a source, such as the water in a block that can fill a bucket.
      *
-     * @return {@code true} if this fluid is still, {@code false} otherwise.
+     * @return {@code true} if this state is a source state; {@code false} otherwise
+     * @since 2.4.0
+     */
+    public boolean isSource() {
+        return base.isSource();
+    }
+
+    /**
+     * Alias for {@link #isSource()}.
+     *
+     * @return {@code true} if this fluid is still; {@code false} otherwise
      * @since 1.8.4
      */
     public boolean isStill() {
-        return base.isSource();
+        return isSource();
+    }
+
+    /**
+     * Checks whether the fluid is marked as falling, such as water flowing down a wall.
+     *
+     * @return {@code true} if this fluid state is falling; {@code false} otherwise
+     * @since 2.4.0
+     */
+    public boolean isFalling() {
+        //? if >=26.4 {
+        /*return base.isFalling();
+        *///? } else {
+        return base.getOptionalValue(FlowingFluid.FALLING).orElse(false);
+        //? }
     }
 
     /**
@@ -90,16 +122,48 @@ public class FluidStateHelper extends StateHelper<FluidState> {
     }
 
     /**
-     * Returns the fluid amount on the game's scale. Source states return {@code 8}; flowing states
-     * return their {@code level} property, in the range one through eight. Unlike flowing states,
-     * source states have no {@code level} property in {@link StateHelper#toMap()}. This amount is
-     * distinct from {@link #getHeight()}, which is defined by the fluid type.
+     * Gets the fluid amount on the game's scale. Source states return {@code 8}; flowing states
+     * return their {@code level} property, in the range one through eight. The empty state returns
+     * {@code 0}. On 26.4 and later, source and flowing fluids share one state definition, so
+     * {@link StateHelper#toMap()} also contains {@code level=8} for a source state. Earlier
+     * targets keep them as separate fluid types, and source states have no {@code level} property
+     * there. This is distinct from {@link #getHeight()}, which the fluid type defines.
      *
-     * @return the fluid amount on the game's scale.
+     * @return the fluid amount on the game's scale
      * @since 1.8.4
      */
     public int getLevel() {
         return base.getAmount();
+    }
+
+    /**
+     * Gets the full ids of the fluid tags assigned to this fluid type. Tags are data-driven and
+     * belong to the type rather than to a position.
+     *
+     * @return the tag ids, or an empty list when it has none
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<FluidTag>")
+    public List<String> getTags() {
+        //? if >=26.1 {
+        /*return base.tags().map(tag -> tag.location().toString()).collect(Collectors.toList());
+        *///? } else {
+        return base.getTags().map(tag -> tag.location().toString()).collect(Collectors.toList());
+        //? }
+    }
+
+    /**
+     * Checks whether this fluid type belongs to the fluid tag. Membership is data-driven and can
+     * differ between data packs. Unknown tags and tags from other registries return {@code false}.
+     *
+     * @param tag the fluid tag id, optionally prefixed with {@code #} or missing its namespace
+     * @return {@code true} if this fluid type is in the tag; {@code false} otherwise
+     * @since 2.4.0
+     */
+    @DocletReplaceParams("tag: TagArgument<FluidTag>")
+    public boolean hasTag(String tag) {
+        String id = tag.startsWith("#") ? tag.substring(1) : tag;
+        return base.is(TagKey.create(Registries.FLUID, RegistryHelper.parseIdentifier(id)));
     }
 
     /**
@@ -160,8 +224,37 @@ public class FluidStateHelper extends StateHelper<FluidState> {
         return base.getExplosionResistance();
     }
 
+    /**
+     * Returns a new fluid-state helper with the named property set. The original helper and world
+     * are unchanged.
+     *
+     * @param property property name, as shown by {@link #toMap()}.
+     * @param value value spelling, as shown by {@link #toMap()}.
+     * @return a new fluid-state helper with that property set.
+     * @throws IllegalArgumentException if the property is absent or the value is invalid
+     * @since 2.4.0
+     */
     @Override
-    protected StateHelper<FluidState> create(FluidState base) {
+    public <T extends Comparable<?>> FluidStateHelper with(String property, String value) {
+        return (FluidStateHelper) super.with(property, value);
+    }
+
+    /**
+     * Returns a new fluid-state helper with each named property set. Entries are applied in the
+     * map's iteration order; the original helper and world are unchanged.
+     *
+     * @param properties property names and value spellings, as shown by {@link #toMap()}.
+     * @return a new fluid-state helper with those properties set.
+     * @throws IllegalArgumentException if a property is absent or a value is invalid
+     * @since 2.4.0
+     */
+    @Override
+    public FluidStateHelper with(Map<String, String> properties) {
+        return (FluidStateHelper) super.with(properties);
+    }
+
+    @Override
+    protected FluidStateHelper create(FluidState base) {
         return new FluidStateHelper(base);
     }
 
