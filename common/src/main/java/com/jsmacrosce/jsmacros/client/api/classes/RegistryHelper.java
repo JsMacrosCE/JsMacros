@@ -24,6 +24,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.StatusEffectHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.CreativeItemStackHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.EnchantmentHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.inventory.JukeboxSongHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
@@ -471,6 +472,44 @@ public class RegistryHelper {
     @DocletReplaceReturn("JavaList<PaintingId>")
     public List<String> getPaintingIds() {
         return mc.getConnection().registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
+    }
+
+    /**
+     * Gets ids from the connected server's jukebox-song registry. The ids are data-driven, so
+     * clients can have songs that are not in the local built-in list. A connection is required.
+     *
+     * @return the registered jukebox-song ids
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    public List<String> getJukeboxSongIds() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
+    }
+
+    /**
+     * Gets a song from the connected server's registry by id. A connection is required.
+     *
+     * @param id the song's id, with or without its namespace
+     * @return a helper for the song
+     * @throws java.util.NoSuchElementException if the id is not in the connected server's registry
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    public JukeboxSongHelper getJukeboxSong(String id) {
+        return new JukeboxSongHelper(mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).get(parseIdentifier(id)).orElseThrow());
+    }
+
+    /**
+     * Gets every jukebox song in the connected server's registry. A connection is required.
+     *
+     * @return the registered jukebox songs
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    public List<JukeboxSongHelper> getJukeboxSongs() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).listElements()
+                .map(JukeboxSongHelper::new)
+                .collect(Collectors.toList());
     }
 
     /**

@@ -6,6 +6,7 @@ import com.mojang.serialization.DynamicOps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -17,6 +18,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.BundleContents;
 //? if >=26.3 {
@@ -207,6 +209,44 @@ public final class ItemStackComponentsHelper {
     public PotionContentsHelper getPotionContents() {
         PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
         return contents == null ? null : new PotionContentsHelper(contents);
+    }
+
+    /**
+     * Gets the song a music disc can play in a jukebox. The component is present on music discs
+     * and other items a jukebox accepts; it is not the song currently playing at any block.
+     * Before Minecraft 26.1, a song stored only as a registry key needs a connection to resolve.
+     *
+     * @return the playable song, or {@code null} if the component is absent or a keyed song
+     *         cannot be resolved without a connection
+     * @since 2.4.0
+     */
+    @Nullable
+    public JukeboxSongHelper getJukeboxPlayable() {
+        JukeboxPlayable playable = stack.get(DataComponents.JUKEBOX_PLAYABLE);
+        if (playable == null) {
+            return null;
+        }
+        //? if >=26.1 {
+        /*return new JukeboxSongHelper(playable.song());
+        *///?} else {
+        var song = playable.song();
+        var direct = song.contents().left();
+        if (direct.isPresent()) {
+            return new JukeboxSongHelper(direct.get());
+        }
+        var key = song.contents().right().orElse(null);
+        if (key == null) {
+            return null;
+        }
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (connection == null) {
+            return null;
+        }
+        return connection.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG)
+                .get(key)
+                .map(JukeboxSongHelper::new)
+                .orElse(null);
+        //?}
     }
 
     /**

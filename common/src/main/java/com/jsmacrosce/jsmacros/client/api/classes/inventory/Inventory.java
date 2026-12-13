@@ -162,6 +162,11 @@ public class Inventory<T extends Screen> {
             } else if (s instanceof HorseInventoryScreen) {
                 return new HorseInventory((HorseInventoryScreen) s);
             }
+            //? if >=26.4 {
+            /*else if (s instanceof JukeboxScreen jukeboxScreen) {
+                return new JukeboxInventory(jukeboxScreen);
+            }
+            *///?}
             //? if >=1.21.11 {
             /*else if (s instanceof NautilusInventoryScreen) {
                 return new NautilusInventory((NautilusInventoryScreen) s);
@@ -893,6 +898,8 @@ public class Inventory<T extends Screen> {
     *///?}
 
     /**
+     * Gets the screen name used to identify this inventory type.
+     *
      * @return the screen name used to identify this inventory type
      * @since 1.1.3
      */
@@ -946,11 +953,18 @@ public class Inventory<T extends Screen> {
                 'Creative Inventory': CreativeInventory;
                 'Crafter': CrafterInventory;
                 'Lectern': LecternInventory;
+                'Jukebox': ContainerInventory;
             }
             """
     )
     public boolean is(String ...types) {
-        return Arrays.asList(types).contains(getType());
+        List<String> names = Arrays.asList(types);
+        //? if >=26.4 {
+        /*if (this.inventory instanceof JukeboxScreen && names.contains("Jukebox")) {
+            return true;
+        }
+        *///?}
+        return names.contains(getType());
     }
 
     /**

@@ -33,6 +33,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
@@ -248,6 +249,38 @@ public class FWorld extends BaseLibrary {
     @Nullable
     public BlockDataHelper getBlock(Pos3D pos) {
         return getBlock((int) Math.floor(pos.x), (int) Math.floor(pos.y), (int) Math.floor(pos.z));
+    }
+
+    /**
+     * Gets a jukebox helper when the block at these coordinates is a jukebox. Unlike
+     * {@link #getBlock(int, int, int)}, this returns {@code null} for every other block.
+     *
+     * @param x the x block coordinate
+     * @param y the y block coordinate
+     * @param z the z block coordinate
+     * @return the jukebox helper, or {@code null} if there is no loaded world or the block is not a jukebox
+     * @since 2.4.0
+     */
+    @Nullable
+    public JukeboxBlockHelper getJukeboxBlock(int x, int y, int z) {
+        ClientLevel world = mc.level;
+        if (world == null) return null;
+        BlockPos bp = new BlockPos(x, y, z);
+        BlockState state = world.getBlockState(bp);
+        if (!(state.getBlock() instanceof JukeboxBlock)) return null;
+        return new JukeboxBlockHelper(state, world.getBlockEntity(bp), bp, world);
+    }
+
+    /**
+     * Gets a jukebox helper for the block containing {@code pos}, flooring each coordinate.
+     *
+     * @param pos the point in the world, whose coordinates are rounded down to a block
+     * @return the jukebox helper, or {@code null} if there is no loaded world or the block is not a jukebox
+     * @since 2.4.0
+     */
+    @Nullable
+    public JukeboxBlockHelper getJukeboxBlock(Pos3D pos) {
+        return getJukeboxBlock((int) Math.floor(pos.x), (int) Math.floor(pos.y), (int) Math.floor(pos.z));
     }
 
     /**

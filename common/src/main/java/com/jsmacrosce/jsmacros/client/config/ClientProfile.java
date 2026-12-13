@@ -239,6 +239,7 @@ public class ClientProfile extends BaseProfile {
         runner.eventRegistry.addEvent(EventRecvPacket.class);
         runner.eventRegistry.addEvent(EventSendPacket.class);
         runner.eventRegistry.addEvent(EventJoinServer.class);
+        runner.eventRegistry.addEvent(EventJukeboxPlayback.class);
         runner.eventRegistry.addEvent(EventKey.class);
         runner.eventRegistry.addEvent(EventLaunchGame.class);
         runner.eventRegistry.addEvent(EventMouseScroll.class);
