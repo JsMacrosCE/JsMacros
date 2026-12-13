@@ -3,21 +3,25 @@ package com.jsmacrosce.jsmacros.client.api.helper;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.AngleArgument;
+import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.arguments.coordinates.Vec2Argument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +30,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
+import com.jsmacrosce.jsmacros.api.math.Pos2D;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.api.classes.FakeServerCommandSource;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.EnchantmentHelper;
@@ -41,7 +47,8 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 //? if >=26.4 {
-/*import net.minecraft.world.scores.TeamColor;
+/*import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.world.scores.TeamColor;
 *///?}
 
 /**
@@ -135,9 +142,10 @@ public class CommandContextHelper extends BaseEvent {
      * {@link com.jsmacrosce.jsmacros.client.api.helper.FormattingHelper}, an angle becomes a plain
      * number, an enchantment becomes an
      * {@link com.jsmacrosce.jsmacros.client.api.helper.inventory.EnchantmentHelper}, a particle
-     * and a status effect each become their identifier string, a position becomes a
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.BlockPosHelper}, and an entity
-     * selector becomes a plain list of
+     * and a single status effect each become their identifier string, a status-effect tag becomes a
+     * {@link StatusEffectTagHelper}, a block or column position becomes a
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.BlockPosHelper}, a two-dimensional
+     * decimal position becomes a {@link Pos2D}, and an entity selector becomes a plain list of
      * {@link com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper}. An item
      * predicate and a block predicate become a Java predicate, which takes the thing being tested
      * and answers whether it is accepted, with an item stack for the first and a block position for
@@ -192,8 +200,18 @@ public class CommandContextHelper extends BaseEvent {
         } else if (arg instanceof BlockPredicateArgument.Result) {
             BlockPredicateArgument.Result blockPredicate = (BlockPredicateArgument.Result) arg;
             arg = (Predicate<BlockPosHelper>) block -> blockPredicate.test(new BlockInWorld(Minecraft.getInstance().level, block.getRaw(), false));
-        } else if (arg instanceof Coordinates) {
-            arg = new BlockPosHelper(((Coordinates) arg).getBlockPos(argumentSource()));
+        } else if (arg instanceof Coordinates coordinates) {
+            arg = convertCoordinates(base, name, coordinates, argumentSource());
+        } else if (arg instanceof ResourceOrTagArgument.Result<?> result) {
+            var effectResult = result.<MobEffect>cast(Registries.MOB_EFFECT).orElse(null);
+            if (effectResult != null) {
+                var unwrapped = effectResult.unwrap();
+                if (unwrapped.left().isPresent()) {
+                    arg = BuiltInRegistries.MOB_EFFECT.getKey(unwrapped.left().get().value()).toString();
+                } else if (unwrapped.right().isPresent()) {
+                    arg = new StatusEffectTagHelper(unwrapped.right().get());
+                }
+            }
         } else if (arg instanceof Holder<?>) {
             if (((Holder<?>) arg).value() instanceof Enchantment) {
                 arg = new EnchantmentHelper((Holder<Enchantment>) arg);
@@ -206,6 +224,37 @@ public class CommandContextHelper extends BaseEvent {
             arg = BuiltInRegistries.MOB_EFFECT.getKey(((MobEffect) arg)).toString();
         }
         return arg;
+    }
+
+    /**
+     * Converts parsed command coordinates for {@link #getArg(String)}, returning a
+     * {@link Pos2D} for a two-coordinate argument and a {@link BlockPosHelper} otherwise.
+     */
+    @DocletIgnore
+    public static Object convertCoordinates(CommandContext<?> context, String name, Coordinates coordinates, CommandSourceStack source) {
+        if (isVec2Argument(context, name)) {
+            var position = coordinates.getPosition(source);
+            return new Pos2D(position.x, position.z);
+        }
+        return new BlockPosHelper(coordinates.getBlockPos(source));
+    }
+
+    private static boolean isVec2Argument(CommandContext<?> context, String name) {
+        var nodes = context.getNodes();
+        for (int i = nodes.size() - 1; i >= 0; i--) {
+            var node = nodes.get(i).getNode();
+            if (!(node instanceof ArgumentCommandNode<?, ?> argumentNode) || !argumentNode.getName().equals(name)) {
+                continue;
+            }
+            var type = argumentNode.getType();
+            //? if >=26.4 {
+            /*if (type instanceof SerializableArgument.BrigadierWrapper<?> wrapper) {
+                return wrapper.argument() instanceof Vec2Argument;
+            }
+            *///?}
+            return type instanceof Vec2Argument;
+        }
+        return false;
     }
 
     private CommandSourceStack argumentSource() {

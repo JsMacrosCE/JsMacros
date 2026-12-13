@@ -1,22 +1,35 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
+import com.jsmacrosce.jsmacros.api.math.Pos2D;
 import com.jsmacrosce.jsmacros.client.api.classes.inventory.ClientCommandRegistry.Registration;
 import com.jsmacrosce.jsmacros.client.api.classes.inventory.LocalCommandBuilder.Definition;
+import com.jsmacrosce.jsmacros.client.api.helper.CommandContextHelper;
 import com.jsmacrosce.jsmacros.client.util.CommandCompat;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.suggestion.Suggestion;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.arguments.coordinates.Vec2Argument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+//? if >=1.21.11 {
+/*import net.minecraft.server.permissions.PermissionSet;
+*///?}
 
 //? if >=26.4 {
 /*import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.SharedConstants;
-import net.minecraft.commands.CommandSource;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.commands.arguments.ValidationWrapper;
@@ -26,14 +39,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.SignableCommand;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 *///?}
 
 public final class ClientCommandsTest {
@@ -74,6 +83,8 @@ public final class ClientCommandsTest {
         var reconnect = new CommandDispatcher<Integer>();
         registry.install(reconnect, null, null);
         check(reconnect.getRoot().getChild("probe") == null, "removed command stays removed after reconnect");
+        checkVec2Argument();
+        checkPatternArguments();
         checkCollisions(original, command);
         checkSuspendedRemoval(original);
         checkForcedReplacement(command);
@@ -81,6 +92,71 @@ public final class ClientCommandsTest {
         /*checkServerSigning(original);
         *///?}
         System.out.println("ClientCommands: branching, typed completion, registration, replacement, removal and restore checks passed");
+    }
+
+    private static void checkVec2Argument() throws Exception {
+        var dispatcher = new CommandDispatcher<CommandSourceStack>();
+        var captured = new AtomicReference<Object>();
+        dispatcher.register(LiteralArgumentBuilder.<CommandSourceStack>literal("vec")
+                .then(RequiredArgumentBuilder.<CommandSourceStack, Coordinates>argument("pos", Vec2Argument.vec2())
+                        .executes(context -> {
+                            captured.set(CommandContextHelper.convertCoordinates(context, "pos",
+                                    context.getArgument("pos", Coordinates.class), context.getSource()));
+                            return 1;
+                        })));
+        var source = commandSource();
+        check(dispatcher.execute("vec 10 20", source) == 1, "vec2 argument executes");
+        checkPosition(captured.get(), 10.5, 20.5, "integer vec2 values are centered");
+        check(dispatcher.execute("vec 10.25 20.75", source) == 1, "decimal vec2 argument executes");
+        checkPosition(captured.get(), 10.25, 20.75, "decimal vec2 values are not rounded to a block position");
+        //? if >=26.4 {
+        /*check(dispatcher.execute("vec ^ ^", source) == 1, "26.4 vec2 accepts local coordinates");
+        *///?}
+    }
+
+    private static void checkPatternArguments() throws Exception {
+        var registry = new ClientCommandRegistry<CommandSourceStack>(() -> null,
+                CommandCompat::nativeArgument, callback -> callback::suggest);
+        var builder = new LocalCommandBuilder("patternProbe", registry);
+        builder.patternArg("word", "(ab)c", "");
+        builder.regexArgType("groups", "(ab)c", "");
+        var built = builder.definition();
+        var captured = new AtomicReference<Object[]>();
+        var word = built.children().get(0);
+        var groups = word.children().get(0);
+        var executableGroups = new Definition(groups.name(), groups.type(), groups.children(), context -> {
+            captured.set(new Object[]{context.getArgument("word", String.class),
+                    context.getArgument("groups", String[].class)});
+            return 1;
+        }, groups.suggestions());
+        var executableWord = new Definition(word.name(), word.type(), List.of(executableGroups),
+                word.execute(), word.suggestions());
+        var definition = new Definition(built.name(), built.type(), List.of(executableWord),
+                built.execute(), built.suggestions());
+        var dispatcher = new CommandDispatcher<CommandSourceStack>();
+        registry.put(new Registration(definition, new Object(), false), null, null, null);
+        registry.install(dispatcher, null, null);
+        check(dispatcher.execute("patternProbe abc abc", commandSource()) == 1, "pattern argument executes");
+        check("abc".equals(captured.get()[0]), "patternArg returns the matched text");
+        check(Arrays.equals((String[]) captured.get()[1], new String[]{"abc", "ab"}),
+                "regexArgType still returns the original capture groups");
+    }
+
+    private static void checkPosition(Object value, double x, double z, String message) {
+        check(value instanceof Pos2D position && position.x == x && position.y == z, message);
+    }
+
+    private static CommandSourceStack commandSource() {
+        //? if >=26.3 {
+        /*return new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null,
+                PermissionSet.NO_PERMISSIONS, Component.literal("test"), null);
+        *///?} else if >=1.21.11 {
+        /*return new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null,
+                PermissionSet.NO_PERMISSIONS, "test", Component.literal("test"), null, null);
+        *///?} else {
+        return new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null,
+                0, "test", Component.literal("test"), null, null);
+        //?}
     }
 
     private static void checkCollisions(Registration original, Registration replacement) throws Exception {
