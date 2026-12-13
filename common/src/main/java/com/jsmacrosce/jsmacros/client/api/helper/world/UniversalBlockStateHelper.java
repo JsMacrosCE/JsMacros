@@ -3,6 +3,9 @@ package com.jsmacrosce.jsmacros.client.api.helper.world;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=26.4 {
+/*import net.minecraft.world.level.block.CrackingIceBlock;
+*///?}
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -889,7 +892,10 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
             BlockStateProperties.AGE_5,
             BlockStateProperties.AGE_7,
             BlockStateProperties.AGE_15,
-            BlockStateProperties.AGE_25
+            BlockStateProperties.AGE_25,
+            //? if >=26.4 {
+            /*CrackingIceBlock.AGE
+            *///?}
     };
 
     /**

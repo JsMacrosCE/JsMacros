@@ -76,6 +76,24 @@ public abstract class StateHelper<U extends StateHolder<?, ?>> extends BaseHelpe
         return with(prop.get(), value);
     }
 
+    /**
+     * Returns a new helper with each named property set; the original helper and world are
+     * unchanged. Entries are applied in the map's iteration order, so the first absent property
+     * or invalid value throws {@link IllegalArgumentException}.
+     *
+     * @param properties property names and value spellings, as shown by {@link #toMap()}.
+     * @return a new helper of the same kind holding the state with those properties set.
+     * @throws IllegalArgumentException if a property is absent or a value is invalid
+     * @since 2.4.0
+     */
+    public StateHelper<U> with(Map<String, String> properties) {
+        StateHelper<U> state = this;
+        for (Map.Entry<String, String> entry : properties.entrySet()) {
+            state = state.with(entry.getKey(), entry.getValue());
+        }
+        return state;
+    }
+
     private <T extends Comparable<T>> StateHelper<U> with(Property<T> property, String value) {
         Optional<T> arg = property.getValue(value);
         if (arg.isEmpty()) {
