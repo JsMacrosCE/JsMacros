@@ -14,13 +14,12 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /^*
- * Reads one step in a dispenser's ordered behavior list. The type id names the implementation;
- * the parameters are that type's codec-encoded fields, so a step still exposes its configuration
- * when there is no typed getter.
+ * Reads one action a dispenser can perform when it dispenses an item, such as shooting a
+ * projectile. The available settings depend on the action type.
  * <pre>
  * const steps = Player.getPlayer()?.getMainHand().getComponents().getDispenseBehavior()?.getSteps();
  * if (steps != null) {
- *   for (const step of steps) Chat.log(`${step.getTypeId()}: ${step.getParameters()}`);
+ *   for (const step of steps) Chat.log(`${step.getTypeId()}: ${step.getParametersNbt()}`);
  * }
  * </pre>
  *
@@ -44,16 +43,15 @@ public final class DispenseBehaviorHelper extends BaseHelper<DispenseBehavior> {
     }
 
     /^*
-     * Encodes the step's configured fields with its behavior codec; the type id is separate.
-     * Encoding needs the current connection and holders from another connection may not encode.
-     * The returned compound is a detached copy.
+     * Gets a detached NBT copy of the action's settings, without its type ID. A step saved from
+     * another server may refer to entries that cannot be resolved on the current connection.
      *
      * @return the encoded parameters, or {@code null} if they cannot be encoded
      * @throws IllegalStateException if there is no connection to supply registry operations
      ^/
     @Nullable
     @SuppressWarnings("unchecked")
-    public NBTElementHelper<?> getParameters() {
+    public NBTElementHelper<?> getParametersNbt() {
         MapCodec<DispenseBehavior> codec = (MapCodec<DispenseBehavior>) base.codec();
         return codec.codec().encodeStart(RegistryHelper.getNbtOps(), base)
                 .result().map(Tag::copy).map(NBTElementHelper::wrap).orElse(null);

@@ -533,12 +533,11 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
     }
 
     /**
-     * Adds a two-coordinate decimal position argument, returned to scripts as a
-     * {@link com.jsmacrosce.jsmacros.api.math.Pos2D} whose x and y hold world x and z. Values are
-     * not rounded to a block position. Absolute integers are centered like vanilla {@code vec2()}:
-     * {@code 10 20} becomes {@code (10.5, 20.5)}, so add a decimal point for an exact corner.
-     * Relative ({@code ~}) values resolve against the command source. Local ({@code ^}) values are
-     * accepted on Minecraft 26.4 and later; earlier targets reject them.
+     * Adds a decimal horizontal position argument. {@code ctx.getArg(name)} returns a
+     * {@link com.jsmacrosce.jsmacros.api.math.Pos2D} whose {@code x} and {@code y} hold world X and Z.
+     * Bare absolute integers are centered: {@code 10 20} gives {@code 10.5, 20.5}, while
+     * {@code 10.0 20.0} preserves the exact coordinates. Relative {@code ~} coordinates follow
+     * the command source; local {@code ^} coordinates are supported on 26.4 and later.
      * @param name the name the argument is read back under
      * @return self for chaining.
      * @since 2.4.0

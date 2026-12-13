@@ -13,9 +13,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /^*
- * Reads one block-transform entry. Use {@link #getData()} for the complete codec form, including
- * the resulting block-state provider, or the typed getters below for common fields. The entry is
- * descriptive only; it is not executed.
+ * Reads a rule for changing a block, such as waxing copper. Use {@link #getConfigNbt()} for
+ * the full rule, including how Minecraft chooses the replacement block state.
+ * <pre>
+ * const transformer = Player.getPlayer()?.getMainHand().getComponents().getBlockTransformer();
+ * if (transformer != null) {
+ *   for (const rule of transformer.getTransforms()) Chat.log(rule.getConfigNbt());
+ * }
+ * </pre>
  *
  * @since 2.4.0
  ^/
@@ -26,15 +31,14 @@ public final class BlockTransformHelper extends BaseHelper<BlockTransformer.Bloc
     }
 
     /^*
-     * Encodes this entry with its codec. Encoding uses the current connection's registry
-     * operations, so a connection is required and retained holders from another connection may not
-     * encode. The returned compound is a detached copy; changing it does not change this entry.
+     * Gets a detached NBT copy of the rule in Minecraft's data pack format. A rule saved from
+     * another server may refer to entries that cannot be resolved on the current connection.
      *
      * @return the encoded entry, or {@code null} if it cannot be encoded
      * @throws IllegalStateException if there is no connection to supply registry operations
      ^/
     @Nullable
-    public NBTElementHelper<?> getData() {
+    public NBTElementHelper<?> getConfigNbt() {
         return BlockTransformer.BlockTransformData.CODEC.encodeStart(RegistryHelper.getNbtOps(), base)
                 .result().map(Tag::copy).map(NBTElementHelper::wrap).orElse(null);
     }
@@ -68,9 +72,9 @@ public final class BlockTransformHelper extends BaseHelper<BlockTransformer.Bloc
     /^*
      * Gets the particle effect name.
      *
-     * @return the serialized particle name, such as {@code "wax_on"} or {@code "none"}
+     * @return the effect name, such as {@code "wax_on"} or {@code "none"}
      ^/
-    public String getParticle() {
+    public String getParticleEffect() {
         return base.particle().getSerializedName();
     }
 
@@ -103,25 +107,25 @@ public final class BlockTransformHelper extends BaseHelper<BlockTransformer.Bloc
     }
 
     /^*
-     * Checks whether neighboring blocks receive an update after the transform.
+     * Checks whether the replacement state uses neighboring block shapes when it is placed.
      *
-     * @return whether neighbor updates are requested
+     * @return whether the replacement state adjusts to its neighbors
      ^/
-    public boolean isUpdateFromNeighbors() {
+    public boolean updatesShapeFromNeighbors() {
         return base.updateFromNeighbors();
     }
 
     /^*
-     * Checks whether using the item consumes the transform.
+     * Checks whether applying the rule uses up one item from a stackable item stack.
      *
-     * @return whether the item is consumed on use
+     * @return whether the rule consumes one stackable item on use
      ^/
-    public boolean isConsumeOnUse() {
+    public boolean consumesStackableItemOnUse() {
         return base.consumeOnUse();
     }
 
     /^*
-     * Gets how much damage the item takes for each use.
+     * Gets the durability cost of applying this rule with a non-stackable item.
      *
      * @return the damage per use
      ^/

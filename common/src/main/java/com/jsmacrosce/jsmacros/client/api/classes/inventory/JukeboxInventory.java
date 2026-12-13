@@ -18,8 +18,8 @@ import java.util.OptionalInt;
  * <pre>
  * const inv = Player.openInventory();
  * if (inv instanceof Inventories.Jukebox) {
- *   const slot = inv.getPlayingNextSlot();
- *   const disc = inv.getPlayingNextItem();
+ *   const slot = inv.getNextDiscSlotIndex();
+ *   const disc = inv.getNextDiscStack();
  *   if (slot !== null && disc !== null) {
  *     Chat.log(`next disc is ${disc.getItemId()} in slot ${slot}`);
  *   }
@@ -48,7 +48,7 @@ public class JukeboxInventory extends ContainerInventory<JukeboxScreen> {
      * @return the next disc's container slot index, or {@code null} if none is known
      ^/
     @Nullable
-    public Integer getPlayingNextSlot() {
+    public Integer getNextDiscSlotIndex() {
         if (!(handler instanceof JukeboxMenu menu)) {
             return null;
         }
@@ -57,14 +57,14 @@ public class JukeboxInventory extends ContainerInventory<JukeboxScreen> {
     }
 
     /^*
-     * Gets a copy of the item in {@link #getPlayingNextSlot()}. The copy reflects the screen's
+     * Gets a copy of the item in {@link #getNextDiscSlotIndex()}. The copy reflects the screen's
      * last synchronized contents and may be stale or empty after it closes.
      *
      * @return the next disc, or {@code null} if no next slot is known
      ^/
     @Nullable
-    public ItemStackHelper getPlayingNextItem() {
-        Integer slot = getPlayingNextSlot();
+    public ItemStackHelper getNextDiscStack() {
+        Integer slot = getNextDiscSlotIndex();
         if (slot == null) {
             return null;
         }
@@ -77,8 +77,8 @@ public class JukeboxInventory extends ContainerInventory<JukeboxScreen> {
      * @param slot zero-based slot index in the menu's container section
      * @return {@code true} if this is the next disc's slot
      ^/
-    public boolean isPlayingNextSlot(int slot) {
-        Integer next = getPlayingNextSlot();
+    public boolean isNextDiscSlot(int slot) {
+        Integer next = getNextDiscSlotIndex();
         return next != null && next == slot;
     }
 

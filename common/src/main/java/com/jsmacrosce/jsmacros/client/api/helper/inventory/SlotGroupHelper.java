@@ -93,7 +93,7 @@ public class SlotGroupHelper extends BaseHelper<SlotGroup> {
      *
      * @return the focused menu slot index, or {@code -1} when none of its slots is focused
      ^/
-    public int getFocusedSlot() {
+    public int getFocusedSlotIndex() {
         for (SlotWidget widget : base.children()) {
             if (widget.isFocused()) {
                 return menu.slots.indexOf(widget.slot());

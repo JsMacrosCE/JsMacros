@@ -895,8 +895,7 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
     /**
      * Returns the value of the first present property in the helper's configured order: {@code AGE_1},
      * {@code AGE_2}, {@code AGE_3}, {@code AGE_4}, {@code AGE_5}, {@code AGE_7}, {@code AGE_15},
-     * {@code AGE_25}, then the brittle ice age on Minecraft 26.4 and later. No scaling is applied
-     * between properties.
+     * {@code AGE_25}, then {@code CrackingIceBlock.AGE} on Minecraft 26.4 and later.
      *
      * @return the value of the first present age property.
      * @throws IllegalStateException if the state has none of the age properties.
@@ -915,7 +914,7 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
 
     /**
      * Returns the maximum possible value of the first present age property, using the same property
-     * order as {@link #getAge()}, including the brittle ice age on Minecraft 26.4 and later.
+     * order as {@link #getAge()}.
      *
      * @return the maximum possible value of the first present age property.
      * @throws IllegalStateException if the state has none of the age properties.

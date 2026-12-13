@@ -369,7 +369,7 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Gets how many ticks it has spent frozen, such as from powder snow.
+     * Gets the current freezing buildup in ticks, such as from standing in powder snow.
      *
      * @return the current frozen ticks
      * @since 2.4.0
@@ -379,12 +379,12 @@ public class EntityHelper<T extends Entity> extends BaseHelper<T> {
     }
 
     /**
-     * Gets the frozen fraction.
+     * Gets how close the entity is to being fully frozen.
      *
-     * @return the frozen fraction, from {@code 0} (unfrozen) to {@code 1} (fully frozen)
+     * @return a fraction from {@code 0} (unfrozen) to {@code 1} (fully frozen)
      * @since 2.4.0
      */
-    public float getPercentFrozen() {
+    public float getFreezeProgress() {
         return base.getPercentFrozen();
     }
 

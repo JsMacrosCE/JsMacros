@@ -81,16 +81,16 @@ public class CowEntityHelper extends AnimalEntityHelper<Cow> {
     }
 
     /**
-     * Gets sound overrides, keyed by role. Keys are {@code "ambient"}, {@code "hurt"},
-     * {@code "death"} and {@code "step"}; values are sound event ids. On 26.1-26.3 every role is
-     * present; from 26.4 roles the variant leaves empty are omitted, so the map can be empty.
+     * Gets the variant's sound event IDs. Keys are {@code "ambient"}, {@code "hurt"},
+     * {@code "death"} and {@code "step"}. Since Minecraft 26.4, the variant can leave individual
+     * sounds unspecified. Their keys are omitted.
      *
      * @return the configured sounds, or {@code null} when no sound variant is present or on
      *         targets before 26.1
      * @since 2.4.0
      */
     @Nullable
-    public Map<String, String> getSounds() {
+    public Map<String, String> getVariantSoundIds() {
         //? if >=26.1 {
         /*var variant = base.get(DataComponents.COW_SOUND_VARIANT);
         if (variant == null) return null;

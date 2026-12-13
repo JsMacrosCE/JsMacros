@@ -86,7 +86,7 @@ public class JukeboxBlockHelper extends BaseHelper<BlockState> {
 
     //? if >=26.4 {
     /*/^*
-     * Gets the block state's playlist-mode flag.
+     * Checks whether the jukebox's block state says it is in playlist mode.
      *
      * @return {@code true} if playlist mode is set
      ^/
@@ -95,12 +95,11 @@ public class JukeboxBlockHelper extends BaseHelper<BlockState> {
     }
 
     /^*
-     * Reports whether the block above satisfies Minecraft's playlist rule: it must be in
-     * {@code #minecraft:jukebox_containers} and have a container block entity, and a double chest
-     * is rejected. Data packs can add blocks to the tag. Returns {@code false} after a dimension
-     * change because the captured level is no longer current.
+     * Checks whether the block above can act as a playlist container. Minecraft accepts single
+     * chests and other containers in {@code #minecraft:jukebox_containers}; double chests
+     * cannot serve as playlists.
      *
-     * @return {@code true} if a valid playlist container is above the jukebox in the captured level
+     * @return whether there is a valid playlist container, or {@code false} after leaving its level
      ^/
     public boolean hasPlaylistContainer() {
         ClientLevel currentLevel = Minecraft.getInstance().level;

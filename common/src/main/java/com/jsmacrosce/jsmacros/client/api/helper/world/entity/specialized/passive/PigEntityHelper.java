@@ -106,17 +106,16 @@ public class PigEntityHelper extends AnimalEntityHelper<Pig> {
     }
 
     /**
-     * Gets sound overrides for the current age, keyed by role. Keys are {@code "ambient"},
-     * {@code "hurt"}, {@code "death"}, {@code "step"} and {@code "eat"}; values are sound event
-     * ids. On 26.1-26.3 every role is present; from 26.4 roles the variant leaves empty are
-     * omitted, so the map can be empty.
+     * Gets the variant's sound event IDs for a piglet or adult pig. Keys are {@code "ambient"},
+     * {@code "hurt"}, {@code "death"}, {@code "step"} and {@code "eat"}. Since Minecraft 26.4,
+     * the variant can leave individual sounds unspecified. Their keys are omitted.
      *
      * @return the configured sounds, or {@code null} when no sound variant is present or on
      *         targets before 26.1
      * @since 2.4.0
      */
     @Nullable
-    public Map<String, String> getSounds() {
+    public Map<String, String> getVariantSoundIds() {
         //? if >=26.1 {
         /*var variant = base.get(DataComponents.PIG_SOUND_VARIANT);
         if (variant == null) return null;

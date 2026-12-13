@@ -8,12 +8,9 @@ import com.jsmacrosce.jsmacros.core.event.Event;
 import java.util.Map;
 
 /**
- * Fires after the client accepts a transfer request from the current server and begins
- * connecting to the new server. This event arrives after the connection has disconnected
- * and while the new connection is starting.
- * <p>
- * On Minecraft 26.4 and later, it includes the query properties sent with the target address.
- * 
+ * Fires after Minecraft accepts a server transfer and starts connecting to the destination.
+ * The previous world may already be closed, and the new login may still be in progress.
+ *
  * <pre>
  * JsMacros.on("ServerTransfer", JavaWrapper.methodToJava(function (event) {
  *   Chat.log(`transferring to ${event.host}:${event.port}`);
@@ -37,24 +34,23 @@ public class EventServerTransfer extends BaseEvent {
     public final int port;
 
     /**
-     * A read-only snapshot of the query properties sent with the transfer, empty when the server
-     * sent none.
+     * The destination address's query properties. The map is read-only and empty before
+     * Minecraft 26.4 or when the server sent none.
      */
-    public final Map<String, String> properties;
+    public final Map<String, String> queryProperties;
 
     /**
-     * Stores the transfer target and a copy of its query properties. This does not start or
-     * dispatch a transfer.
+     * Creates a notification for the transfer destination.
      *
      * @param host the target host name or address
      * @param port the target port
-     * @param properties the query properties sent with the transfer; may be {@code null}
+     * @param queryProperties the query properties sent with the transfer; may be {@code null}
      */
-    public EventServerTransfer(String host, int port, Map<String, String> properties) {
+    public EventServerTransfer(String host, int port, Map<String, String> queryProperties) {
         super(JsMacrosClient.clientCore);
         this.host = host;
         this.port = port;
-        this.properties = properties == null ? Map.of() : Map.copyOf(properties);
+        this.queryProperties = queryProperties == null ? Map.of() : Map.copyOf(queryProperties);
     }
 
     /**

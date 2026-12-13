@@ -56,14 +56,12 @@ public class EventDropSlot extends BaseEvent {
      */
     public final boolean all;
     /**
-     * The client's most recent input type when the drop is dispatched: {@code "mouse"},
-     * {@code "keyboard"}, or {@code "none"} when the input type is unknown. It reflects the last
-     * real input, which need not be the input that triggered the drop; scripts and other callers
-     * can invoke a drop directly.
+     * The client's latest input type: {@code "mouse"}, {@code "keyboard"}, or {@code "none"}.
+     * A scripted drop can still report the last input from the player.
      *
      * @since 2.4.0
      */
-    public final String inputType;
+    public final String lastInputType;
 
     /**
      * Stores the source screen and drop-slot values on the event after initializing its base event.
@@ -83,7 +81,7 @@ public class EventDropSlot extends BaseEvent {
         this.slot = slot;
         this.all = all;
         InputType type = Minecraft.getInstance().getLastInputType();
-        this.inputType = type.isMouse() ? "mouse" : type.isKeyboard() ? "keyboard" : "none";
+        this.lastInputType = type.isMouse() ? "mouse" : type.isKeyboard() ? "keyboard" : "none";
     }
 
     /**

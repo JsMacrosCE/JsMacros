@@ -8,12 +8,11 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.List;
 
 /**
- * Reads the tooltip display component: whether the tooltip is hidden, which component IDs are
- * hidden, and on 26.4 and later whether the tooltip splits lines. An absent component means
- * Minecraft's defaults, so this helper is only returned when the component is present.
+ * Reads which parts of an item tooltip Minecraft shows. On 26.4 and later, it also reads
+ * whether the tooltip can wrap lines.
  * <pre>
  * const display = Player.getPlayer()?.getMainHand().getComponents().getTooltipDisplay();
- * if (display != null) Chat.log(`${display.getHiddenIds().size()} hidden components`);
+ * if (display != null) Chat.log(`${display.getHiddenComponentIds().size()} hidden components`);
  * </pre>
  *
  * @since 2.4.0
@@ -26,11 +25,11 @@ public final class TooltipDisplayHelper extends BaseHelper<TooltipDisplay> {
 
     //? if >=26.4 {
     /*/^*
-     * Gets whether the tooltip splits lines.
+     * Checks whether Minecraft can wrap long tooltip lines.
      *
      * @return {@code true} when split lines is enabled
      ^/
-    public boolean isSplitLines() {
+    public boolean isLineWrappingEnabled() {
         return base.splitLines();
     }
     *///?}
@@ -40,14 +39,16 @@ public final class TooltipDisplayHelper extends BaseHelper<TooltipDisplay> {
      *
      * @return whether the tooltip is hidden
      */
-    public boolean isHideTooltip() {
+    public boolean isTooltipHidden() {
         return base.hideTooltip();
     }
 
     /**
-     * Lists the component ids hidden from the tooltip, in stored order.
+     * Lists item components whose details are hidden from the tooltip.
+     *
+     * @return the hidden component IDs in stored order
      */
-    public List<String> getHiddenIds() {
+    public List<String> getHiddenComponentIds() {
         return base.hiddenComponents().stream()
                 .map(BuiltInRegistries.DATA_COMPONENT_TYPE::getKey)
                 .filter(id -> id != null)

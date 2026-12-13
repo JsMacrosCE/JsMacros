@@ -668,7 +668,7 @@ public class Inventory<T extends Screen> {
      * @return the focused menu slot index, or {@code -1} when no visible slot owns focus
      * @since 2.4.0
      ^/
-    public int getFocusedSlot() {
+    public int getFocusedSlotIndex() {
         T screen = inventory;
         AbstractContainerMenu menu = handler;
         if (screen == null || menu == null || GuiCompat.screen(mc) != screen) {
@@ -693,14 +693,12 @@ public class Inventory<T extends Screen> {
      * @since 2.4.0
      ^/
     public boolean isSlotFocused(int slot) {
-        return slot >= 0 && getFocusedSlot() == slot;
+        return slot >= 0 && getFocusedSlotIndex() == slot;
     }
 
     /^*
-     * Requests keyboard focus on a visible, active slot widget using the screen's native focus path.
-     * The change is scheduled on the client thread and is applied after this call returns, not
-     * necessarily before the next client tick. The screen must still be open when the request runs;
-     * otherwise it does nothing.
+     * Queues keyboard focus on a visible, active slot. The inventory must still be open when
+     * the request runs.
      *
      * @param slot index in the menu's full slot list
      * @return self for chaining
@@ -746,62 +744,54 @@ public class Inventory<T extends Screen> {
     }
 
     /^*
-     * Requests an ordinary pickup click on the focused slot. The request is queued; its handler
-     * re-reads the focus and screen on the client thread, so a stale, hidden or closed focus does
-     * nothing. This invokes the screen's own slot-click handler, so {@code ClickSlot} is raised and
-     * screen-specific handling, including creative-inventory clicks, is preserved.
+     * Queues a left-click on the slot that has keyboard focus when the request runs. It uses
+     * the open screen's normal click behavior, including {@code ClickSlot}.
      *
      * @return self for chaining
      * @since 2.4.0
      ^/
-    public Inventory<T> clickFocused() {
-        clickFocusedSlot(ContainerInput.PICKUP, 0);
+    public Inventory<T> clickFocusedSlot() {
+        queueFocusedSlotAction(ContainerInput.PICKUP, 0);
         return this;
     }
 
     /^*
-     * Requests a one-item drop from the focused slot. The request is queued; its handler re-reads
-     * the focus and screen on the client thread, so a stale, hidden or closed focus does nothing.
-     * This invokes the screen's own slot-click handler, so {@code DropSlot} is raised and
-     * screen-specific handling is preserved.
+     * Queues a one-item drop from the slot that has keyboard focus when the request runs.
+     * It uses the screen's normal drop behavior, including {@code DropSlot}.
      *
      * @return self for chaining
      * @since 2.4.0
      ^/
-    public Inventory<T> dropFocused() {
-        clickFocusedSlot(ContainerInput.THROW, 0);
-        return this;
+    public Inventory<T> dropFocusedSlot() {
+        return dropFocusedSlot(false);
     }
 
     /^*
-     * Requests a drop from the focused slot, dropping the whole stack when {@code stack} is
-     * {@code true} and one item when it is {@code false}. It shares the queuing, focus validation
-     * and screen-specific slot-click handling of {@link #dropFocused()}.
+     * Queues a drop from the focused slot, as in {@link #dropFocusedSlot()}, with the option
+     * to drop the whole stack.
      *
      * @param stack {@code true} to drop the whole stack; {@code false} to drop one item
      * @return self for chaining
      * @since 2.4.0
      ^/
-    public Inventory<T> dropFocused(boolean stack) {
-        clickFocusedSlot(ContainerInput.THROW, stack ? 1 : 0);
+    public Inventory<T> dropFocusedSlot(boolean stack) {
+        queueFocusedSlotAction(ContainerInput.THROW, stack ? 1 : 0);
         return this;
     }
 
     /^*
-     * Requests a quick-move of the focused slot. The request is queued; its handler re-reads the
-     * focus and screen on the client thread, so a stale, hidden or closed focus does nothing. This
-     * invokes the screen's own slot-click handler, so {@code ClickSlot} is raised and screen-specific
-     * handling is preserved.
+     * Queues a shift-click move on the slot that has keyboard focus when the request runs.
+     * It uses the screen's normal click behavior, including {@code ClickSlot}.
      *
      * @return self for chaining
      * @since 2.4.0
      ^/
-    public Inventory<T> quickFocused() {
-        clickFocusedSlot(ContainerInput.QUICK_MOVE, 0);
+    public Inventory<T> quickMoveFocusedSlot() {
+        queueFocusedSlotAction(ContainerInput.QUICK_MOVE, 0);
         return this;
     }
 
-    private void clickFocusedSlot(ContainerInput input, int button) {
+    private void queueFocusedSlotAction(ContainerInput input, int button) {
         mc.schedule(() -> {
             T screen = inventory;
             AbstractContainerMenu menu = handler;

@@ -215,16 +215,14 @@ public final class ItemStackComponentsHelper {
     }
 
     /**
-     * Gets the song a music disc can play in a jukebox. The component is present on music discs
-     * and other items a jukebox accepts; it is not the song currently playing at any block.
+     * Gets the song configured to play when this stack is put in a jukebox.
      * Before Minecraft 26.1, a song stored only as a registry key needs a connection to resolve.
      *
-     * @return the playable song, or {@code null} if the component is absent or a keyed song
-     *         cannot be resolved without a connection
+     * @return the song, or {@code null} if none is configured or the song ID cannot be resolved
      * @since 2.4.0
      */
     @Nullable
-    public JukeboxSongHelper getJukeboxPlayable() {
+    public JukeboxSongHelper getJukeboxSong() {
         JukeboxPlayable playable = stack.get(DataComponents.JUKEBOX_PLAYABLE);
         if (playable == null) {
             return null;

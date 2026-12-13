@@ -333,7 +333,7 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
      * @return the selected tab index, or {@code -1} when this screen has no open recipe book
      * @since 2.4.0
      ^/
-    public int getSelectedRecipeBookTab() {
+    public int getSelectedRecipeBookTabIndex() {
         if (!isRecipeBookScreenOpen()) {
             return -1;
         }
@@ -351,15 +351,12 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
     }
 
     /^*
-     * Selects a recipe-book tab by its zero-based position. This uses the native tab manager so
-     * the selected tab's recipe collections are refreshed, and also moves focus to the tab button
-     * when the tab bar currently owns focus. Starting a selection does not emit a focus-only change.
-     * <p>
-     * On the client thread the return value reports whether the tab actually became selected. From
-     * another thread the selection is queued and {@code true} reports that the request was accepted.
+     * Selects a tab and refreshes its recipes. If the tab bar has keyboard focus, focus moves to
+     * the selected tab.
      *
      * @param index zero-based tab position from {@link #getRecipeBookTabs()}
-     * @return {@code true} when the tab was selected, or when a valid request was accepted
+     * @return whether the tab was selected on the client thread or the request was queued on
+     *         another thread
      * @since 2.4.0
      ^/
     public boolean selectRecipeBookTab(int index) {
@@ -484,34 +481,32 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
      * @return {@code true} when the open book's craftable-only filter is on
      * @since 2.4.0
      */
-    public boolean isRecipeBookFiltering() {
+    public boolean isRecipeBookCraftableOnly() {
         return isRecipeBookScreenOpen()
                 && ((IRecipeBookWidget) getRecipeBookWidget()).jsmacros_isRecipeBookFiltering();
     }
 
     /**
-     * Requests the recipe book's craftable-only filter. This mirrors the native filter button:
-     * it updates the stored book setting and the filter button's displayed value, sends the new
-     * setting to the server, and rebuilds the visible collections. The change is scheduled on the
-     * client thread and applied after this call returns.
+     * Queues a change to the recipe book's craftable-only setting. The open book refreshes
+     * its results just as it does when the player changes the filter.
      *
-     * @param filtering whether to show only craftable recipes
-     * @return this inventory for chaining
+     * @param craftableOnly whether to show only recipes with ingredients available
+     * @return self for chaining
      * @since 2.4.0
      */
-    public RecipeInventory<T> setRecipeBookFiltering(boolean filtering) {
+    public RecipeInventory<T> setRecipeBookCraftableOnly(boolean craftableOnly) {
         mc.schedule(() -> {
             if (!isRecipeBookVisible()) {
                 return;
             }
             IRecipeBookWidget access = (IRecipeBookWidget) getRecipeBookWidget();
-            if (access.jsmacros_isRecipeBookFiltering() == filtering) {
+            if (access.jsmacros_isRecipeBookFiltering() == craftableOnly) {
                 return;
             }
             clearStaleRecipeFocus();
-            access.jsmacros_setRecipeBookFiltering(filtering);
+            access.jsmacros_setRecipeBookFiltering(craftableOnly);
             access.jsmacros_sendRecipeBookSettings();
-            access.jsmacros_updateRecipeCollections(false, filtering);
+            access.jsmacros_updateRecipeCollections(false, craftableOnly);
         });
         return this;
     }
@@ -523,7 +518,7 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
      * @return the current page index, or {@code -1} when the screen has no open recipe-book page
      * @since 2.4.0
      */
-    public int getRecipeBookPage() {
+    public int getRecipeBookPageIndex() {
         IRecipeBookResults page = recipeBookResults();
         return page == null ? -1 : page.jsmacros_getCurrentPage();
     }
@@ -580,7 +575,7 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
             return List.of();
         }
         RecipeBookComponent<?> widget = getRecipeBookWidget();
-        int selectedTab = getSelectedRecipeBookTab();
+        int selectedTab = getSelectedRecipeBookTabIndex();
         if (widget == null || selectedTab < 0 || selectedTab >= widget.tabInfos.size()) {
             return List.of();
         }
@@ -624,17 +619,14 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
 
     //? if >=26.4 {
     /*/^*
-     * Focuses the recipe-book button at a zero-based position on the current page. This is grid
-     * selection, not selection from the tab's full collection list. The full screen → recipe book
-     * → page → button focus path is established so that focused-entry reads agree with the focus.
-     * On the client thread the return value reports whether the button received focus; from
-     * another thread the request is queued and {@code true} reports that it was accepted.
+     * Moves keyboard focus to a recipe button on the current page.
      *
-     * @param index zero-based position in {@link #getRecipeBookPageCollections()}
-     * @return {@code true} when the button received focus, or when a valid request was accepted
+     * @param index zero-based position among visible, enabled recipe buttons, in grid order
+     * @return whether the button received focus on the client thread or the request was queued
+     *         on another thread
      * @since 2.4.0
      ^/
-    public boolean focusRecipeBookPageEntry(int index) {
+    public boolean focusRecipeBookPageButton(int index) {
         return runRecipeBookAction(() -> {
             if (!isRecipeBookVisible() || mc.player == null || mc.player.isSpectator()) {
                 return false;
@@ -735,7 +727,7 @@ public abstract class RecipeInventory<T extends AbstractRecipeBookScreen<? exten
                 return false;
             }
             RecipeBookComponent<?> widget = getRecipeBookWidget();
-            int selectedTab = getSelectedRecipeBookTab();
+            int selectedTab = getSelectedRecipeBookTabIndex();
             if (widget == null || selectedTab < 0 || selectedTab >= widget.tabInfos.size()) {
                 return false;
             }

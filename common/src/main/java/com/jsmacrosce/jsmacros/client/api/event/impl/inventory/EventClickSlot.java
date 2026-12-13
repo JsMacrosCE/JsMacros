@@ -81,14 +81,12 @@ public class EventClickSlot extends BaseEvent {
      */
     public final int slot;
     /**
-     * The client's most recent input type when the click is dispatched: {@code "mouse"},
-     * {@code "keyboard"}, or {@code "none"} when the input type is unknown. It reflects the last
-     * real input, which need not be the input that triggered the click; scripts and other callers
-     * can invoke slot handling directly.
+     * The client's latest input type: {@code "mouse"}, {@code "keyboard"}, or {@code "none"}.
+     * A scripted click can still report the last input from the player.
      *
      * @since 2.4.0
      */
-    public final String inputType;
+    public final String lastInputType;
 
     /**
      * Stores the screen reference and click values unchanged, records the client's current input
@@ -106,7 +104,7 @@ public class EventClickSlot extends BaseEvent {
         this.button = button;
         this.slot = slot;
         InputType type = Minecraft.getInstance().getLastInputType();
-        this.inputType = type.isMouse() ? "mouse" : type.isKeyboard() ? "keyboard" : "none";
+        this.lastInputType = type.isMouse() ? "mouse" : type.isKeyboard() ? "keyboard" : "none";
     }
 
     /**

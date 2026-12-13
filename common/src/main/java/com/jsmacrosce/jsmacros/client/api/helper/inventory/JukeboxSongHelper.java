@@ -2,6 +2,7 @@ package com.jsmacrosce.jsmacros.client.api.helper.inventory;
 
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
+import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.client.api.helper.TextHelper;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import net.minecraft.core.Holder;
@@ -10,12 +11,12 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Describes a jukebox song: its registry id, title, sound event, length and comparator output.
- * Obtain one from a music disc's {@link ItemStackComponentsHelper#getJukeboxPlayable()} or from
+ * Obtain one from a music disc's {@link ItemStackComponentsHelper#getJukeboxSong()} or from
  * {@link com.jsmacrosce.jsmacros.client.api.classes.RegistryHelper#getJukeboxSong(String)}.
  * <pre>
  * const player = Player.getPlayer();
  * if (player !== null) {
- *   const song = player.getMainHand().getComponents().getJukeboxPlayable();
+ *   const song = player.getMainHand().getComponents().getJukeboxSong();
  *   if (song !== null) {
  *     Chat.log(`${song.getId()} lasts ${song.getLengthSeconds()} seconds`);
  *   }
@@ -48,7 +49,7 @@ public final class JukeboxSongHelper extends BaseHelper<Holder<JukeboxSong>> {
     }
 
     /**
-     * Gets the display title, a translatable component supplied by the data pack.
+     * Gets the title shown when the record starts playing.
      *
      * @return the song title
      */
@@ -81,9 +82,8 @@ public final class JukeboxSongHelper extends BaseHelper<Holder<JukeboxSong>> {
     }
 
     /**
-     * Gets the audio length rounded up to whole ticks. This is not the delay until the jukebox
-     * stops: Minecraft adds 20 ticks of end padding before sending the stop notification. Use the
-     * {@code STOP} event from {@code JukeboxPlayback} for the actual stop.
+     * Gets the configured song length rounded up to whole ticks. A jukebox ordinarily stops
+     * 20 ticks after this length has elapsed; listen for {@code JukeboxPlayback} to detect the stop.
      *
      * @return the audio length in ticks
      */

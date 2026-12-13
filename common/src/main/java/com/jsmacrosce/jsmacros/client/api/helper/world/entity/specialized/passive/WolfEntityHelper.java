@@ -121,10 +121,10 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
     }
 
     /**
-     * Gets sound overrides for the current age, keyed by role. Keys are {@code "ambient"},
+     * Gets the variant's sound event IDs for a pup or adult wolf. Keys are {@code "ambient"},
      * {@code "death"}, {@code "growl"}, {@code "hurt"}, {@code "pant"}, {@code "whine"} and
-     * {@code "step"}; values are sound event ids. On 26.1-26.3 every role is present; from 26.4
-     * roles the variant leaves empty are omitted, so the map can be empty.
+     * {@code "step"}. Since Minecraft 26.4, the variant can leave individual sounds unspecified.
+     * Their keys are omitted.
      * <p>
      * Before 26.1 this returns {@code null} even when {@link #getSoundVariant()} reports an ID.
      *
@@ -133,7 +133,7 @@ public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
      * @since 2.4.0
      */
     @Nullable
-    public Map<String, String> getSounds() {
+    public Map<String, String> getVariantSoundIds() {
         //? if >=26.1 {
         /*var variant = base.get(DataComponents.WOLF_SOUND_VARIANT);
         if (variant == null) return null;

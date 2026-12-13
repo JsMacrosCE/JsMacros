@@ -52,7 +52,7 @@ import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
  * <pre>
  * const social = Client.getSocial();
  * Client.runOnMainThread(JavaWrapper.methodToJava(function () {
- *   for (const player of social.getOnlinePlayers()) {
+ *   for (const player of social.getOtherOnlinePlayers()) {
  *     Chat.log(`${player.name}${player.muted ? " (muted)" : ""}`);
  *   }
  * }));
@@ -66,17 +66,17 @@ public final class SocialHelper {
 
     //? if >=26.2 {
     /*/^*
-     * Stable identity returned by {@link #getOpenScreen()} while the Friends List is open.
+     * ID for the Friends List in {@link #getOpenScreenId()}.
      ^/
     public static final String SCREEN_FRIENDS_LIST = "friends_list";
     *///?}
     /**
-     * Stable identity returned by {@link #getOpenScreen()} while the Other Players screen is open.
+     * ID for Other Players in {@link #getOpenScreenId()}.
      */
     public static final String SCREEN_OTHER_PLAYERS = "other_players";
     //? if >=26.4 {
     /*/^*
-     * Stable identity returned by {@link #getOpenScreen()} while player options are open.
+     * ID for Player Options in {@link #getOpenScreenId()}.
      ^/
     public static final String SCREEN_PLAYER_OPTIONS = "player_options";
     *///?}
@@ -85,20 +85,19 @@ public final class SocialHelper {
 
     //? if >=26.2 {
     /*/^*
-     * Reports whether Minecraft reports the friends feature as available for this account. This is
-     * the account's friends user flag combined with not being in offline developer mode; it is not
-     * the user's friend-list toggle. Use {@link #isFriendListEnabled()} for that state.
+     * Checks whether Minecraft makes the friends feature available. On 26.3 and later this also
+     * checks that the client is not in offline developer mode. To read the player's own setting,
+     * use {@link #isFriendListEnabled()}.
      *
      * @return {@code true} when the account reports friends as available
      ^/
-    public boolean isFriendsEnabled() {
+    public boolean isFriendsFeatureAvailable() {
         requireClientThread();
         return mc.friendsEnabled();
     }
 
     /^*
-     * Reports whether the friend list is currently enabled. This can differ from
-     * {@link #isFriendsEnabled()} after the user turns the list off.
+     * Checks whether the player has enabled their Friends List.
      *
      * @return {@code true} when the friend list is enabled
      ^/
@@ -112,7 +111,7 @@ public final class SocialHelper {
      *
      * @return {@code true} when friend requests are allowed
      ^/
-    public boolean isAllowFriendRequests() {
+    public boolean isAcceptingFriendRequests() {
         requireClientThread();
         return mc.getPlayerSocialManager().isAllowFriendRequests();
     }
@@ -181,14 +180,11 @@ public final class SocialHelper {
     *///?}
 
     /**
-     * Returns players in the current connection's player list, excluding the local player. The
-     * native Other Players screen is only available on a multiplayer server, so this returns an
-     * empty list in a single-player world that is not published to LAN. Each entry reports
-     * presence {@code "online"}.
+     * Lists other players on the current server, including a world opened to LAN.
      *
      * @return online player snapshots, or an empty list when not on a multiplayer server
      */
-    public List<PlayerSnapshot> getOnlinePlayers() {
+    public List<PlayerSnapshot> getOtherOnlinePlayers() {
         requireClientThread();
         ClientPacketListener connection = mc.getConnection();
         if (connection == null || !isMultiplayerServer()) {
@@ -254,15 +250,13 @@ public final class SocialHelper {
     *///?}
 
     /**
-     * Returns online players that the account's block list currently marks as blocked. This
-     * matches the native Other Players Blocked page: muted players and offline players are not
-     * included. While the block list refresh is still pending, this returns an empty list instead
-     * of waiting for it; call it again after the refresh to see blocked players.
+     * Lists other players on the current server who are on the account's block list. While the
+     * block list refreshes, the result is empty.
      *
      * @return blocked online player snapshots, or an empty list when the list is unavailable
      * @since 2.4.0
      */
-    public List<PlayerSnapshot> getBlockedPlayers() {
+    public List<PlayerSnapshot> getBlockedOnlinePlayers() {
         requireClientThread();
         ClientPacketListener connection = mc.getConnection();
         if (connection == null || !isMultiplayerServer()) {
@@ -300,12 +294,12 @@ public final class SocialHelper {
     *///?}
 
     /**
-     * Returns a stable identity for the social screen that is open.
+     * Gets the ID of the open social screen.
      *
      * @return {@code "other_players"}, {@code "friends_list"} on 26.2 and later,
      *         {@code "player_options"} on 26.4 and later, or {@code null} for other screens
      */
-    public @Nullable String getOpenScreen() {
+    public @Nullable String getOpenScreenId() {
         requireClientThread();
         Screen screen = GuiCompat.screen(mc);
         //? if >=26.2 {
@@ -329,9 +323,9 @@ public final class SocialHelper {
      * {@code "all"}, {@code "muted"}, or {@code "blocked"}; the Friends List reports
      * {@code "friends"} or {@code "requests"}.
      *
-     * @return the selected tab identity, or {@code null} when no social screen is open
+     * @return the selected tab ID, or {@code null} when there is no selected tab
      */
-    public @Nullable String getOpenTab() {
+    public @Nullable String getSelectedTabId() {
         requireClientThread();
         Screen screen = GuiCompat.screen(mc);
         if (screen instanceof SocialInteractionsScreen interactions) {
@@ -349,8 +343,8 @@ public final class SocialHelper {
      * Returns the text currently in the open social screen's search field. The Friends List uses
      * the active tab's filter on 26.4 and later, which the game stores in lower case.
      *
-     * @return the search text, an empty string when the screen has no active search field, or
-     *         {@code null} when no social screen is open
+     * @return the search text (possibly empty) on Other Players or the Friends List,
+     *         or {@code null} on other screens
      */
     public @Nullable String getSearchText() {
         requireClientThread();
@@ -373,7 +367,7 @@ public final class SocialHelper {
      *
      * @return the sort order, or {@code null} when the open screen has none
      ^/
-    public @Nullable String getSort() {
+    public @Nullable String getSortOrder() {
         requireClientThread();
         Screen screen = GuiCompat.screen(mc);
         if (screen instanceof SocialInteractionsScreen interactions) {
@@ -388,13 +382,13 @@ public final class SocialHelper {
 
     //? if >=26.2 {
     /*/^*
-     * Opens or closes the Friends List using the same action as the native key. The game checks
-     * whether the screen can open and can show a confirmation when the friend list is disabled.
+     * Opens or closes the Friends List, like pressing Minecraft's Friends List key. If the
+     * player has disabled the list, Minecraft can ask for confirmation before opening it.
      *
      * @return {@code true} when the native action succeeds on the client thread or when a request
      *         was queued from a script thread; the screen may open after confirmation
      ^/
-    public boolean openFriendsList() {
+    public boolean toggleFriendsList() {
         MixinMinecraftSocial social = (MixinMinecraftSocial) mc;
         if (mc.isSameThread()) {
             return social.jsmacros_toggleFriendsScreen();
@@ -497,11 +491,11 @@ public final class SocialHelper {
     }
 
     /**
-     * Returns the UUIDs of players muted by the client, sorted for stable output.
+     * Lists the players muted by this client, including players who have left the server.
      *
-     * @return the muted players' UUID strings
+     * @return the muted players' UUID strings, sorted
      */
-    public List<String> getMutedPlayers() {
+    public List<String> getMutedPlayerIds() {
         requireClientThread();
         List<String> result = new ArrayList<>();
         for (UUID id : mc.getPlayerSocialManager().getHiddenPlayers()) {
