@@ -12,8 +12,8 @@ test('page paths match the URLs VitePress writes', () => {
   assert.equal(pagePath('guide/index.md'), '/guide/')
   assert.equal(pagePath('guide/concepts/events.md'), '/guide/concepts/events')
   assert.equal(
-    pagePath('2.0.0/1.21.8/classes/com/jsmacrosce/Pair.md'),
-    '/2.0.0/1.21.8/classes/com/jsmacrosce/Pair'
+    pagePath('1.21.8/classes/com/jsmacrosce/Pair.md'),
+    '/1.21.8/classes/com/jsmacrosce/Pair'
   )
 })
 
@@ -25,21 +25,21 @@ test('a canonical is absolute and drops the source extension', () => {
 })
 
 test('only generated snapshots are reference pages', () => {
-  const prefixes = ['/2.0.0/1.21.8', '/2.0.0/26.3']
-  assert.equal(isReferencePage('2.0.0/1.21.8/index.md', prefixes), true)
-  assert.equal(isReferencePage('2.0.0/1.21.8/classes/com/jsmacrosce/Pair.md', prefixes), true)
+  const prefixes = ['/1.21.8', '/26.3']
+  assert.equal(isReferencePage('1.21.8/index.md', prefixes), true)
+  assert.equal(isReferencePage('1.21.8/classes/com/jsmacrosce/Pair.md', prefixes), true)
   assert.equal(isReferencePage('guide/index.md', prefixes), false)
   assert.equal(isReferencePage('index.md', prefixes), false)
   // A longer version must not be attributed to the shorter prefix's snapshot.
-  assert.equal(isReferencePage('2.0.0/1.21.80/index.md', prefixes), false)
+  assert.equal(isReferencePage('1.21.80/index.md', prefixes), false)
 })
 
 test('a page twin uses the page route, with index.md for a directory', () => {
   assert.equal(
-    markdownTwinUrl('2.0.0/1.21.8/classes/com/jsmacrosce/Pair.md'),
-    `${SITE_URL}/2.0.0/1.21.8/classes/com/jsmacrosce/Pair.md`
+    markdownTwinUrl('1.21.8/classes/com/jsmacrosce/Pair.md'),
+    `${SITE_URL}/1.21.8/classes/com/jsmacrosce/Pair.md`
   )
-  assert.equal(markdownTwinUrl('2.0.0/1.21.8/index.md'), `${SITE_URL}/2.0.0/1.21.8/index.md`)
+  assert.equal(markdownTwinUrl('1.21.8/index.md'), `${SITE_URL}/1.21.8/index.md`)
 })
 
 test('the social image lives on the deployed origin', () => {
@@ -61,9 +61,9 @@ test('the declared social image size matches the shipped file', () => {
 })
 
 test('only site pages carry the card', () => {
-  const prefixes = ['/2.0.0/1.21.8']
+  const prefixes = ['/1.21.8']
   assert.equal(showsSocialCard('index.md', prefixes), true)
   assert.equal(showsSocialCard('guide/concepts/events.md', prefixes), true)
-  assert.equal(showsSocialCard('2.0.0/1.21.8/index.md', prefixes), false)
-  assert.equal(showsSocialCard('2.0.0/1.21.8/classes/com/jsmacrosce/Pair.md', prefixes), false)
+  assert.equal(showsSocialCard('1.21.8/index.md', prefixes), false)
+  assert.equal(showsSocialCard('1.21.8/classes/com/jsmacrosce/Pair.md', prefixes), false)
 })

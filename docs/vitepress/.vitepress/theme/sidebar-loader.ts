@@ -3,7 +3,7 @@ import { createNavigationLoader } from './api-navigation'
 
 // Import asset URLs, not the trees themselves. Only the active snapshot is fetched,
 // and a failed fetch can be retried without a cached failed JavaScript import.
-const snapshots = import.meta.glob<string>('../../content/*/*/sidebar-data.json', {
+const snapshots = import.meta.glob<string>('../../content/*/sidebar-data.json', {
   query: '?url', import: 'default', eager: true
 })
 

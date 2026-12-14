@@ -34,7 +34,6 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
     }
     val docsRoot = layout.buildDirectory.dir("docs").get().asFile
     val modVersion = version.toString()
-    val docsVersion = docsDirectoryName(modVersion)
     val docletJar = rootProject.file("buildSrc/build/libs/buildSrc.jar")
     // The Maven API project reuses common sources, which are already supplied per target below.
     val extensionProjects = rootProject.project(":extension").allprojects.filter {
@@ -74,9 +73,8 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                 "Web" -> "web"
                 else -> "vitepress"
             }
-            // Only the VitePress snapshot changes its published route. Legacy
-            // web, TypeScript and Python artifacts keep the real mod version.
-            val docletVersion = if (kind == "Vitepress") docsVersion else modVersion
+            // Every format receives the real mod version. VitePress shows it as
+            // metadata; its routes are keyed only by Minecraft target.
             // Resolve compile configurations from their owning project. Gradle 9 rejects
             // a root task resolving a sibling's configuration without its project lock.
             val generate = common.tasks.register<Javadoc>("generate${kind}Doc") {
@@ -90,10 +88,10 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                 javadocTool.set(tools.javadocToolFor(java.toolchain))
                 destinationDir = File(targetRoot, output)
                 inputs.property("minecraftVersion", minecraft)
-                inputs.property("modVersion", docletVersion)
+                inputs.property("modVersion", modVersion)
                 options.doclet = "com.jsmacrosce.doclet.core.$doclet.Main"
                 options.docletpath = (listOf(docletJar) + docletLibraries.files).toMutableList()
-                (options as CoreJavadocOptions).addStringOption("v", docletVersion)
+                (options as CoreJavadocOptions).addStringOption("v", modVersion)
                 if (kind == "Web" || kind == "Vitepress") {
                     (options as CoreJavadocOptions).addStringOption("mcv", minecraft)
                     (options as StandardJavadocDocletOptions).links(
@@ -248,7 +246,7 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
             from(File(docsRoot, "targets/$minecraft/vitepress/content")) { into("content") }
             // The same pages as plain markdown, published at the page route plus `.md`.
             // VitePress copies `content/public` verbatim, so the twin of
-            // `/dev/26.3/classes/Foo` is served at `/dev/26.3/classes/Foo.md`.
+            // `/26.3/classes/Foo` is served at `/26.3/classes/Foo.md`.
             from(File(docsRoot, "targets/$minecraft/vitepress/markdown")) { into("content/public") }
         }
         into(File(docsRoot, "vitepress"))

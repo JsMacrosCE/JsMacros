@@ -1,30 +1,29 @@
 import { normalizeApiRoute } from './api-navigation.ts'
 
 type TargetItem = { text: string; link: string }
-type TargetGroup = { items: TargetItem[] }
 
 /** Page paths omit the site's base, so selection works for subdirectory deployments too. */
-export function selectedVersion(relativePath: string, groups: TargetGroup[], fallback: string): string {
+export function selectedVersion(relativePath: string, items: TargetItem[], fallback: string): string {
   const route = `/${relativePath}`
-  return groups.flatMap(group => group.items).find(item => route.startsWith(item.link))?.text ?? fallback
+  return items.find(item => route.startsWith(item.link))?.text ?? fallback
 }
 
 /**
  * The link to the same page on another target, or that target's overview.
  *
  * Every target publishes the same class, event and library pages under its own
- * prefix, so switching versions only has to replace that prefix. A page can be
- * absent when a target predates a type, so the caller supplies `exists` and the
- * target overview is used instead of a dead link.
+ * Minecraft version prefix, so switching targets only has to replace that
+ * prefix. A page can be absent when a target predates a type, so the caller
+ * supplies `exists` and the target overview is used instead of a dead link.
  */
 export function versionLink(
   relativePath: string,
-  groups: TargetGroup[],
+  items: TargetItem[],
   targetLink: string,
   exists: (route: string) => boolean = () => true
 ): string {
   const route = normalizeApiRoute(relativePath)
-  const current = currentPrefix(route, groups)
+  const current = currentPrefix(route, items)
   if (!current) return targetLink
 
   const target = targetLink.replace(/\/$/, '')
@@ -34,9 +33,8 @@ export function versionLink(
 }
 
 /** Longest match, so 1.21.8 never claims a page under 1.21.80. */
-function currentPrefix(route: string, groups: TargetGroup[]): string | undefined {
-  return groups
-    .flatMap(group => group.items)
+function currentPrefix(route: string, items: TargetItem[]): string | undefined {
+  return items
     .map(item => item.link.replace(/\/$/, ''))
     .filter(prefix => route === prefix || route.startsWith(`${prefix}/`))
     .sort((a, b) => b.length - a.length)[0]

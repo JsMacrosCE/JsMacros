@@ -12,14 +12,11 @@ import { createSearchScopeFilter } from './theme/search-scope';
 const contentDir = path.resolve(__dirname, '../content')
 const snapshots = loadApiSnapshots(contentDir)
 const latest = snapshots.at(-1)
-const versions = [...new Set(snapshots.map(snapshot => snapshot.version))].reverse()
-const targetSelector = versions.map(version => ({
-  text: `JsMacrosCE ${version}`,
-  items: snapshots.filter(snapshot => snapshot.version === version).reverse().map(snapshot => ({
-    text: snapshot.minecraftVersion,
-    link: `${snapshot.prefix}/`
-  }))
-}))
+// Newest target first; each item already names its Minecraft version.
+const targetSelector = snapshots.map(snapshot => ({
+  text: snapshot.minecraftVersion,
+  link: `${snapshot.prefix}/`
+})).reverse()
 const searchScope = createSearchScopeFilter(
   snapshots.map(snapshot => snapshot.prefix),
   '/guide/',
@@ -119,13 +116,15 @@ export default defineConfig<ApiThemeConfig>({
     return tags
   },
   themeConfig: {
+    // The nav title names the release the documentation was generated from.
+    siteTitle: latest ? `${SITE_NAME} ${latest.version}` : SITE_NAME,
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide/' },
       ...(latest ? [{ component: 'ApiReferenceLink' }] : []),
       ...(latest ? [{
         component: 'MinecraftVersionSelector',
-        props: { items: targetSelector, fallbackVersion: latest.minecraftVersion }
+        props: { items: targetSelector, fallbackTarget: latest.minecraftVersion }
       }] : [])
     ],
     // Only the small target manifest belongs in global site data. The browser
@@ -142,8 +141,8 @@ export default defineConfig<ApiThemeConfig>({
       options: {
         detailedView: true,
         miniSearch: {
-          // A search answers for the snapshot the reader is on, so results
-          // from other Minecraft versions and other mod versions are dropped.
+          // A search answers for the target the reader is on, so results
+          // from other Minecraft versions are dropped.
           searchOptions: { filter: searchScope }
         }
       }

@@ -65,11 +65,7 @@ signature.
 
 ## Searching
 
-Local search is scoped to the reference you are reading. Results from another
-Minecraft target or another JsMacros version are hidden, so a search cannot send
-you to a method that does not exist on your target.
-
-On a Guide page, search is scoped to the Guide. To search the API, open the
+Local search is scoped to where you are reading. On a Guide page, search is scoped to the Guide. To search the API, open the
 reference first.
 
 ## A good lookup order

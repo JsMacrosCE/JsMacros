@@ -26,29 +26,34 @@ sources and their external libraries are included, but extension dependencies on
 the active common project's binary JAR are not. Documentation generation does not
 switch `stonecutter.active` or rewrite the shared source state.
 
-The mod version and Minecraft version are independent:
+The VitePress site is keyed by Minecraft version, not release version:
 
 ```text
 build/docs/targets/1.21.8/
   python/JsMacrosAC/
   typescript/headers/
-  web/2.4.0/
-  vitepress/content/2.4.0/1.21.8/
-  vitepress/markdown/2.4.0/1.21.8/
+  web/2.4.0/                 # legacy HTML keeps its release path
+  vitepress/content/1.21.8/
+  vitepress/markdown/1.21.8/
 
 build/docs/targets/26.1.2/
   ...
 
-build/docs/vitepress/content/2.4.0/
+build/docs/vitepress/content/
   1.21.8/
   26.1.2/
 ```
 
-The combined site has a version selector labeled with the current reference's
-Minecraft version (just the version number). It discovers only generated targets,
-not an assumed list of pages. Outside an API reference, the selector shows the
-latest generated Minecraft version. A snapshot overview states its Minecraft
-target in the page; every page of a reference states it in the selector.
+Legacy HTML and the packaged TypeScript/Python trees keep the release version
+where their format expects it. The rendered site publishes one snapshot per
+Minecraft target, so `/26.3/classes/Foo` survives a mod release. The nav title
+and the overview show the mod version the site was generated from.
+
+The combined site has a Minecraft version selector. It discovers only generated
+targets, not an assumed list of pages. Outside an API reference, the selector
+shows the latest generated Minecraft version. A snapshot overview states its
+Minecraft target and the mod version it was generated from; every page of a
+reference states its target in the selector.
 
 One doclet run writes two trees from the same model. `vitepress/content` is the
 VitePress source: frontmatter, linked signature tokens and HTML overload panels.
@@ -57,7 +62,7 @@ same pages and prose, with fenced signatures, Markdown links ending in `.md`, an
 no HTML, frontmatter, pills or VitePress containers. Member headings keep their
 `{#qualified_name}` anchors so prose links to a specific overload stay precise.
 `copyVitepressDoc` publishes the plain tree from `content/public`, so the twin of
-`/dev/26.3/classes/Foo` is served at `/dev/26.3/classes/Foo.md`. Reference pages
+`/26.3/classes/Foo` is served at `/26.3/classes/Foo.md`. Reference pages
 advertise it with
 `rel="alternate" type="text/markdown"`; the guide has no generated twin yet and
 must not advertise one. `srcExclude` keeps `public/**` from also becoming routed
@@ -81,8 +86,7 @@ its own static sidebar and is not part of a snapshot.
 A search answers for the page's scope. On a snapshot page it keeps only results
 from that snapshot; on a guide page it keeps only guide results; the home page
 searches the guide and the latest reference. The index still holds every
-snapshot, so results from other Minecraft versions and other mod versions are
-dropped.
+snapshot, so results from other Minecraft versions are dropped.
 
 The API sidebar is browser-only; the guide sidebar is static and server-rendered
 with the normal theme. API prose, signatures, examples and index-page links are
@@ -345,7 +349,7 @@ Two outputs are HTML and both are read by crawlers and link-preview clients:
   falls back to the site description, which reads the same on every page and makes
   a poor snippet.
 
-Snapshot pages (`/<version>/<minecraft>/…`) carry no `og:image` at all. The same
+Snapshot pages (`/<minecraft>/…`) carry no `og:image` at all. The same
 logo on thousands of near-identical links only makes each embed taller, while the
 title and description already say which type the link opens; home and guide pages
 keep the card. `showsSocialCard` holds that rule.
@@ -395,7 +399,7 @@ npm run test:browser
 ```
 
 The suite checks no-JS content, delayed loading/layout stability, direct and SPA
-navigation, history, version switching, caching, failed/malformed requests, retry,
+navigation, history, target switching, caching, failed/malformed requests, retry,
 stale responses and mobile controls, including hydration/console errors. Optional
 environment variables: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` selects an existing
 Chromium executable; `DOCS_SCREENSHOT_DIR` saves desktop/mobile screenshots;

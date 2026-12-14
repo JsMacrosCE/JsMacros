@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { createNavigationLoader, createSnapshotNavigation, normalizeApiRoute, snapshotForRoute } from './api-navigation.ts'
 import type { SidebarData } from '../api-snapshots.ts'
 
-const summary = { version: '2.0.0', minecraftVersion: '26.3', prefix: '/2.0.0/26.3' }
+const summary = { version: '2.4.0', minecraftVersion: '26.3', prefix: '/26.3' }
 const client = summary.prefix + '/libraries/example/Client'
 const result = client + '.Result'
 const value = result + '.Value'
@@ -38,12 +38,12 @@ function group(items: any[], text: string): any {
   return found
 }
 
-test('snapshot selection uses exact version boundaries and base-free page paths', () => {
-  const snapshots = [summary, { version: '2.0.0', minecraftVersion: '26.30', prefix: '/2.0.0/26.30' }]
-  assert.equal(snapshotForRoute('2.0.0/26.3/index.md', snapshots), summary)
-  assert.equal(snapshotForRoute('2.0.0/26.3/classes/example/EntityHelper.md', snapshots), summary)
-  assert.equal(snapshotForRoute('/2.0.0/26.30/', snapshots), snapshots[1])
-  assert.equal(snapshotForRoute('2.0.0/26.31/classes/Other.md', snapshots), undefined)
+test('snapshot selection uses exact Minecraft target boundaries and base-free page paths', () => {
+  const snapshots = [summary, { version: '2.4.0', minecraftVersion: '26.30', prefix: '/26.30' }]
+  assert.equal(snapshotForRoute('26.3/index.md', snapshots), summary)
+  assert.equal(snapshotForRoute('26.3/classes/example/EntityHelper.md', snapshots), summary)
+  assert.equal(snapshotForRoute('/26.30/', snapshots), snapshots[1])
+  assert.equal(snapshotForRoute('26.31/classes/Other.md', snapshots), undefined)
   assert.equal(snapshotForRoute('index.md', snapshots), undefined)
 })
 
@@ -101,7 +101,7 @@ test('empty groups keep their header but have no children', () => {
 test('routes outside the snapshot have no sidebar and metadata mismatches are rejected', () => {
   const data = fixture()
   const before = structuredClone(data)
-  assert.deepEqual(createSnapshotNavigation(data, summary).sidebar('/2.0.0/1.21.5/classes/example/EntityHelper'), [])
+  assert.deepEqual(createSnapshotNavigation(data, summary).sidebar('/1.21.5/classes/example/EntityHelper'), [])
   assert.throws(() => createSnapshotNavigation({ ...data, minecraftVersion: '1.21.5' }, summary), /metadata does not match/)
   assert.throws(() => createSnapshotNavigation({ ...data, classes: null } as unknown as SidebarData, summary), /Invalid classes/)
   assert.throws(() => createSnapshotNavigation({ ...data, types: null } as unknown as SidebarData, summary), /Invalid types/)

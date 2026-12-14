@@ -62,16 +62,16 @@ public class Main implements Doclet {
         var model = builder.build(environment);
 
         File outDir = OutputDirectory.outputDir.toPath().resolve("content")
-            .resolve(Version.version).resolve(McVersion.mcVersion).toFile();
+            .resolve(McVersion.mcVersion).toFile();
         if (!outDir.exists() && !outDir.mkdirs()) {
-            reporter.print(Diagnostic.Kind.ERROR, "Failed to create version dir\n");
+            reporter.print(Diagnostic.Kind.ERROR, "Failed to create Minecraft target dir\n");
             return false;
         }
 
         // The same model produces both trees in one javadoc run. VitePress source
         // keeps links, tokens and frontmatter; the plain tree is what agents fetch.
         File plainDir = OutputDirectory.outputDir.toPath().resolve("markdown")
-            .resolve(Version.version).resolve(McVersion.mcVersion).toFile();
+            .resolve(McVersion.mcVersion).toFile();
         if (!plainDir.exists() && !plainDir.mkdirs()) {
             reporter.print(Diagnostic.Kind.ERROR, "Failed to create plain markdown dir\n");
             return false;

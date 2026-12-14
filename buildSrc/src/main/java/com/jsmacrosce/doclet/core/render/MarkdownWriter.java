@@ -121,7 +121,7 @@ public class MarkdownWriter {
     public void write(DocletModel model, File outDir, String version, String mcVersion) throws IOException {
         this.version = version;
         this.minecraftVersion = mcVersion;
-        this.routePrefix = version + "/" + mcVersion;
+        this.routePrefix = mcVersion;
         this.scriptNamespaces = model.scriptNamespaces();
         indexClasses(model);
         Map<String, List<ClassDoc>> classCategories = groupByCategory(model, ClassGroup.Class);
@@ -438,19 +438,19 @@ public class MarkdownWriter {
         return hasAlias(clz) ? clz.alias() : clz.name();
     }
 
-    private List<SidebarCategory> mapToSidebarCategories(Map<String, List<ClassDoc>> categories, String version) {
+    private List<SidebarCategory> mapToSidebarCategories(Map<String, List<ClassDoc>> categories, String routePrefix) {
         List<SidebarCategory> sections = new ArrayList<>();
         for (Map.Entry<String, List<ClassDoc>> entry : categories.entrySet()) {
-            List<SidebarEntry> items = buildSidebarEntries(entry.getValue(), version);
+            List<SidebarEntry> items = buildSidebarEntries(entry.getValue(), routePrefix);
             sections.add(new SidebarCategory(entry.getKey(), items));
         }
         return sections;
     }
 
-    private List<SidebarEntry> buildSidebarEntries(List<ClassDoc> classes, String version) {
+    private List<SidebarEntry> buildSidebarEntries(List<ClassDoc> classes, String routePrefix) {
         List<SidebarEntry> entries = new ArrayList<>();
         for (SidebarEntryBuilder root : buildEntryTree(classes)) {
-            entries.add(toSidebarEntry(root, null, version));
+            entries.add(toSidebarEntry(root, null, routePrefix));
         }
         return entries;
     }
@@ -498,15 +498,15 @@ public class MarkdownWriter {
         }
     }
 
-    private SidebarEntry toSidebarEntry(SidebarEntryBuilder builder, ClassDoc parent, String version) {
-        String link = "/" + version + "/" + classPath(builder.classDoc());
+    private SidebarEntry toSidebarEntry(SidebarEntryBuilder builder, ClassDoc parent, String routePrefix) {
+        String link = "/" + routePrefix + "/" + classPath(builder.classDoc());
         if (builder.children().isEmpty()) {
             return new SidebarItem(displayLabel(builder.classDoc(), parent), link);
         }
 
         List<SidebarEntry> childEntries = new ArrayList<>();
         for (SidebarEntryBuilder child : builder.children()) {
-            childEntries.add(toSidebarEntry(child, builder.classDoc(), version));
+            childEntries.add(toSidebarEntry(child, builder.classDoc(), routePrefix));
         }
         return new SidebarNode(displayLabel(builder.classDoc(), parent), link, childEntries);
     }

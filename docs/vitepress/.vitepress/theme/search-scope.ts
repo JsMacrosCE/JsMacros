@@ -15,8 +15,8 @@ export function scopePrefix(pathname: string, prefixes: string[]): string {
 
 /**
  * Keeps a search result when it belongs to the snapshot of the current page.
- * Results from other Minecraft versions and other mod versions are dropped,
- * so a search answers for the target the reader is actually looking at.
+ * Results from other Minecraft versions are dropped, so a search answers for
+ * the target the reader is actually looking at.
  *
  * VitePress keeps theme functions in the site data as source text and
  * recreates them with `Function`, so the filter cannot close over the prefix

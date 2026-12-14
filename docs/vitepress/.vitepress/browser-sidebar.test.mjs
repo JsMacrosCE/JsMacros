@@ -22,11 +22,11 @@ before(async () => {
   const assets = await readdir(path.join(site, 'assets'))
   snapshots = await Promise.all(assets.filter(name => /^sidebar-data\..+\.json$/.test(name)).map(async name => {
     const data = JSON.parse(await readFile(path.join(site, 'assets', name), 'utf8'))
-    return { ...data, prefix: `/${data.version}/${data.minecraftVersion}`, asset: name,
+    return { ...data, prefix: `/${data.minecraftVersion}`, asset: name,
       client: entries(data.libraries).find(item => (item.text ?? item.name) === 'Client').link }
   }))
   snapshots.sort((a, b) => a.prefix.localeCompare(b.prefix, 'en', { numeric: true }))
-  assert.ok(snapshots.length >= 2, 'Build at least two snapshots to exercise version switching')
+  assert.ok(snapshots.length >= 2, 'Build at least two snapshots to exercise target switching')
   older = snapshots[0]
   latest = snapshots.at(-1)
   if (process.env.DOCS_TEST_URL) {
@@ -164,7 +164,7 @@ test('direct member, nested-type, overview and group loads highlight the correct
   }
 })
 
-test('SPA navigation, history and version switching reuse successful snapshot requests', async t => {
+test('SPA navigation, history and target switching reuse successful snapshot requests', async t => {
   const page = await pageFor(t)
   const requests = []
   page.on('request', request => { if (navigationRequest.test(request.url())) requests.push(request.url()) })
