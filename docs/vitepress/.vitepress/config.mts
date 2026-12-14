@@ -140,6 +140,7 @@ export default defineConfig<ApiThemeConfig>({
     search: {
       provider: 'local',
       options: {
+        detailedView: true,
         miniSearch: {
           // A search answers for the snapshot the reader is on, so results
           // from other Minecraft versions and other mod versions are dropped.
