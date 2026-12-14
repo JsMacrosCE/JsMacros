@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.config.ClientConfigV2;
 import com.jsmacrosce.jsmacros.client.config.Sorting;
-import com.jsmacrosce.jsmacros.client.gui.screens.ServiceScreen;
+import com.jsmacrosce.jsmacros.client.gui.screens.MacroScreen;
 import com.jsmacrosce.jsmacros.core.service.ServiceTrigger;
 import com.jsmacrosce.wagyourgui.containers.MultiElementContainer;
 import com.jsmacrosce.wagyourgui.elements.Button;
@@ -16,9 +16,9 @@ import com.jsmacrosce.wagyourgui.overlays.TextPrompt;
 import java.nio.file.Path;
 
 @DocletIgnore
-public class ServiceListTopbar extends MultiElementContainer<ServiceScreen> {
+public class ServiceListTopbar extends MultiElementContainer<MacroScreen> {
 
-    public ServiceListTopbar(ServiceScreen parent, int x, int y, int width, int height, Font textRenderer) {
+    public ServiceListTopbar(MacroScreen parent, int x, int y, int width, int height, Font textRenderer) {
         super(x, y, width, height, textRenderer, parent);
         init();
     }

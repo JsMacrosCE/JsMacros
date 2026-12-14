@@ -2,7 +2,7 @@ package com.jsmacrosce.jsmacros.client.tick;
 
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.jsmacrosce.doclet.DocletIgnore;
-import com.jsmacrosce.jsmacros.client.gui.screens.KeyMacrosScreen;
+import com.jsmacrosce.jsmacros.client.gui.screens.MacroScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
 import net.minecraft.core.component.DataComponentMap;
@@ -92,7 +92,7 @@ public class TickBasedEvents {
     public static void onTick(Minecraft mc) {
         if (JsMacrosClient.keyBinding.consumeClick() && GuiCompat.screen(mc) == null) {
             if (JsMacrosClient.prevScreen == null) {
-                JsMacrosClient.prevScreen = new KeyMacrosScreen(null);
+                JsMacrosClient.prevScreen = new MacroScreen(null);
             }
             GuiCompat.setScreen(mc, JsMacrosClient.prevScreen);
         }

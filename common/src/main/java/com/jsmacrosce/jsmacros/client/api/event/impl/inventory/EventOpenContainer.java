@@ -11,7 +11,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
 
 /**
  * Fires after a container screen is set. Cancelling restores the previously displayed screen, or
- * a {@code KeyMacrosScreen(null)} fallback if there was none. In creative mode it is skipped for
+ * the key macro menu as a fallback if there was none. In creative mode it is skipped for
  * container screens other than the creative inventory. Unlike
  * {@link com.jsmacrosce.jsmacros.client.api.event.impl.player.EventOpenScreen}, it only fires for
  * container screens and fires after that event.

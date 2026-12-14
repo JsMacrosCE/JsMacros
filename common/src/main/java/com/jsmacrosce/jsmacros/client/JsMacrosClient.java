@@ -15,7 +15,6 @@ import com.jsmacrosce.jsmacros.client.api.helper.PacketByteBufferHelper;
 import com.jsmacrosce.jsmacros.client.config.ClientConfigV2;
 import com.jsmacrosce.jsmacros.client.config.ClientProfile;
 import com.jsmacrosce.jsmacros.client.event.EventRegistry;
-import com.jsmacrosce.jsmacros.client.gui.screens.KeyMacrosScreen;
 import com.jsmacrosce.jsmacros.client.movement.MovementQueue;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.wagyourgui.BaseScreen;
