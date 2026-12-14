@@ -78,9 +78,7 @@ narration text even if the narrator is off.
 Use `screen.focusWidget(widget)` to queue focus on a visible, active widget
 that belongs directly to the screen. `screen.clearWidgetFocus()` queues a
 clear. Read the focus later rather than expecting these calls to update it
-immediately. For inventory slots and controls nested in a recipe book, use
-the [inventory focus methods](/guide/game/inventories#read-and-act-on-keyboard-focus)
-on 26.4 and later.
+immediately.
 
 ## Closing
 
