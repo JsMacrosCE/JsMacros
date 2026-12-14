@@ -102,7 +102,7 @@ public class BrewingStandInventory extends Inventory<BrewingStandScreen> {
     }
 
     /**
-     * @return the current fuel-use count.
+     * @return the remaining fuel units; each brew consumes one, up to {@link #getMaxFuelUses()}
      * @since 1.8.4
      */
     public int getFuelCount() {
@@ -110,7 +110,8 @@ public class BrewingStandInventory extends Inventory<BrewingStandScreen> {
     }
 
     /**
-     * @return the maximum fuel-use count; on Minecraft 26.3 and later, the menu's synchronized total
+     * @return the maximum fuel units the stand can hold; on 26.3 and later, the menu's synchronized
+     *         maximum
      * @since 1.8.4
      */
     public int getMaxFuelUses() {
@@ -164,8 +165,8 @@ public class BrewingStandInventory extends Inventory<BrewingStandScreen> {
     }
 
     /**
-     * @param potion     the potion
-     * @param ingredient the ingredient
+     * @param potion     the potion stack to mix into
+     * @param ingredient the ingredient to mix in
      * @return the result of mixing the ingredient into the potion stack, or the original potion
      * stack if no mix applies.
      * @since 1.8.4

@@ -698,19 +698,12 @@ public class FChat extends BaseLibrary {
     }
 
     /**
-     * removes matching legacy color and style codes from a string.
+     * Removes legacy {@code §} formatting codes from a plain string. It removes one code
+     * character at a time, so a hex sequence such as {@code §x§1§2§3§4§5§6} becomes
+     * {@code §x123456}. For styled text, {@link TextHelper#getStringStripFormatting()} walks the
+     * text instead of matching a pattern. A {@code null} string raises.
      * <p>
-     * This works on a plain string and is the cheap way to get readable text out of something
-     * that is full of codes. For a {@code TextHelper},
-     * {@link TextHelper#getStringStripFormatting() getStringStripFormatting()} does the same
-     * thing and walks the actual styled text rather than a pattern.<br>
-     * The pattern removes {@code §} followed by one legacy formatting character. It does not
-     * parse a full hex-color sequence such as {@code §x§1§2§3§4§5§6}; that input becomes
-     * {@code §x123456}, because {@code x} is not matched while each following section-sign
-     * and digit pair is. A
-     * {@code null} is not handled and raises.<br>
-     * The ampersands below are written as the escape {@code \x26} so this documentation
-     * renders them literally.
+     * The example escapes its ampersands so they survive these docs.
      * <pre>
      * // write to a log file without the codes in it
      * const plain = Chat.stripFormatting(Chat.ampersandToSectionSymbol("\x26c red \x26r and normal"));
@@ -718,7 +711,7 @@ public class FChat extends BaseLibrary {
      * </pre>
      *
      * @param string the string to strip, which must not be {@code null}
-     * @return the string with matching formatting codes removed
+     * @return the string with formatting codes removed
      * @since 1.6.5
      */
     public String stripFormatting(String string) {

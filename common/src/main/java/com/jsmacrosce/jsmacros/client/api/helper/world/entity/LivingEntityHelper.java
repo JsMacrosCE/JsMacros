@@ -55,7 +55,7 @@ import java.util.function.Function;
 @DocletCategory("Entity Helpers")
 public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> {
 
-    /** Wraps the supplied living entity, retaining the same entity reference.
+    /** Wraps a living entity for scripting.
      * @param e the living entity to wrap
      */
     public LivingEntityHelper(T e) {
@@ -202,9 +202,9 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * the entity's maximum health, which sets the upper bound for {@link #getHealth()}.
+     * Gets the maximum health, which bounds {@link #getHealth()}.
      *
-     * @return entity's max health
+     * @return the maximum health
      * @since 1.6.5
      */
     public float getMaxHealth() {
@@ -212,9 +212,9 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * the entity's absorption amount, which absorbs damage before health.
+     * Gets the absorption amount, which absorbs damage before health.
      *
-     * @return the entity's absorption amount.
+     * @return the absorption amount
      * @since 1.8.4
      */
     public float getAbsorptionHealth() {
@@ -222,9 +222,9 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * the entity's armor value as used by the game's damage calculation.
+     * Gets the armor value used by the game's damage calculation.
      *
-     * @return the entity's armor value.
+     * @return the armor value
      * @since 1.8.4
      */
     public int getArmor() {
@@ -232,9 +232,9 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * the entity's armor-toughness attribute value.
+     * Gets the armor-toughness attribute value.
      *
-     * @return the entity's armor toughness.
+     * @return the armor toughness
      * @since 2.1.0
      */
     public double getArmorToughness() {
@@ -257,13 +257,8 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * the tags on this kind of entity rather than on this one entity, which is what the
-     * game's own entity type registry carries. A tag is a group the entity type is in,
-     * such as the one the game uses to find the undead, so two entities of the same type
-     * give the same list whatever has happened to them.
-     * <p>
-     * The entries are tag ids as strings with the namespace on the front. This is the
-     * list {@link #isUndead()} is answered from, rather than a check run here.
+     * Gets the tags on this entity's type, not on this entity. Every entity of the type gives the
+     * same list, which is also what {@link #isUndead()} checks.
      *
      * @return the tags on this entity's type
      * @since 1.9.1
@@ -374,10 +369,10 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * whether the entity is alive and not a spectator. Unlike {@link #canTakeDamage()},
-     * this does not also check invulnerability.
+     * Checks whether the entity is alive and not a spectator, without also checking
+     * invulnerability like {@link #canTakeDamage()}.
      *
-     * @return if the entity is part of the game (is alive and not spectator)
+     * @return whether the entity is part of the game
      * @since 1.8.4
      */
     public boolean isPartOfGame() {
@@ -385,9 +380,9 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * whether the entity is in spectator mode.
+     * Checks whether the entity is in spectator mode.
      *
-     * @return if the entity is in spectator
+     * @return whether the entity is a spectator
      * @since 1.8.4
      */
     public boolean isSpectator() {
@@ -429,9 +424,9 @@ public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> 
     }
 
     /**
-     * Returns the entity's baby state as reported by Minecraft.
+     * Checks whether the entity is a baby.
      *
-     * @return {@code true} if the entity is a baby, {@code false} otherwise.
+     * @return whether the entity is a baby
      * @since 1.8.4
      */
     public boolean isBaby() {

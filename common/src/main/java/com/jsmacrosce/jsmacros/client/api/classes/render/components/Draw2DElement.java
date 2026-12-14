@@ -178,7 +178,7 @@ public class Draw2DElement implements RenderElement, Alignable<Draw2DElement> {
     * Sets a fixed width, replacing any supplier that tracks another overlay. Zero is
     * allowed; negative values throw {@link IllegalArgumentException}.
     *
-    * @param width the width
+    * @param width width in element coordinate units
     * @return self for chaining.
     * @throws IllegalArgumentException if the width is negative
     * @since 1.8.4
@@ -206,7 +206,7 @@ public class Draw2DElement implements RenderElement, Alignable<Draw2DElement> {
     * Sets a fixed height, replacing any supplier that tracks another overlay.
     * Zero is allowed; negative values throw {@link IllegalArgumentException}.
     *
-    * @param height the height
+    * @param height height in element coordinate units
     * @return self for chaining.
     * @throws IllegalArgumentException if the height is negative
     * @since 1.8.4
@@ -234,8 +234,8 @@ public class Draw2DElement implements RenderElement, Alignable<Draw2DElement> {
     * {@link IllegalArgumentException}. Width is set before height, so a negative
     * height leaves the width changed.
     *
-    * @param width  the width
-    * @param height the height
+    * @param width  width in element coordinate units
+    * @param height height in element coordinate units
     * @return self for chaining.
     * @throws IllegalArgumentException if the width or the height is negative
     * @since 1.8.4
@@ -249,7 +249,7 @@ public class Draw2DElement implements RenderElement, Alignable<Draw2DElement> {
     * narrowed to {@code float}; zero and negative values throw
     * {@link IllegalArgumentException}.
     *
-    * @param scale the scale
+    * @param scale multiplier applied to the element and its nested overlay
     * @return self for chaining.
     * @throws IllegalArgumentException if the scale is zero or negative
     * @since 1.8.4
@@ -276,7 +276,7 @@ public class Draw2DElement implements RenderElement, Alignable<Draw2DElement> {
     * Sets the rotation in degrees; the value is narrowed to {@code float} and
     * normalized to {@code [-180, 180)}.
     *
-    * @param rotation the rotation
+    * @param rotation rotation in degrees, normalized to {@code [-180, 180)}
     * @return self for chaining.
     * @since 1.8.4
     */

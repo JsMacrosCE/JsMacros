@@ -136,16 +136,11 @@ public class InteractionManagerHelper extends BaseHelper<MultiPlayerGameMode> {
     }
 
     /**
-     * Overrides the crosshair hit result with the block at these coordinates and the named face.
-     * <p>
-     * This is an override, not a read: it tells the game that the calls acting on "whatever the
-     * player is looking at" should act on this block instead. It stays in place until
-     * {@link #clearTargetOverride()} puts it back, so a script that sets one and does not clear
-     * it has changed the game for everything that runs after it.
-     * <br>
-     * The override remains until cleared or removed by configured target checks. The other overloads
-     * accept a {@link BlockPosHelper}, a 3D face data value, or an entity.
-      * <pre>
+     * Overrides the crosshair hit result with this block and face. Calls that act on what the
+     * player is looking at use this block until {@link #clearTargetOverride()} or a configured
+     * target check clears it. Other overloads accept a {@link BlockPosHelper}, a 3D face data
+     * value, or an entity.
+     * <pre>
      * const interactions = Player.interactions();
      * if (interactions === null) { throw new Error("not in a world"); }
      *
@@ -153,12 +148,13 @@ public class InteractionManagerHelper extends BaseHelper<MultiPlayerGameMode> {
      * interactions.setTarget(10, 64, -10, "up");
      * interactions.interactBlock(10, 64, -10, "up", false);
      * interactions.clearTargetOverride();
-      * </pre>
-      * @param x block x coordinate
-      * @param y block y coordinate
-      * @param z block z coordinate
-      * @param direction block face name: {@code up}, {@code down}, {@code north}, {@code south}, {@code east}, or {@code west}
-      * @return self for chaining
+     * </pre>
+     *
+     * @param x block x coordinate
+     * @param y block y coordinate
+     * @param z block z coordinate
+     * @param direction block face name: {@code up}, {@code down}, {@code north}, {@code south}, {@code east}, or {@code west}
+     * @return self for chaining
      * @since 1.9.0
      */
     @DocletReplaceParams("x: int, y: int, z: int, direction: Direction")

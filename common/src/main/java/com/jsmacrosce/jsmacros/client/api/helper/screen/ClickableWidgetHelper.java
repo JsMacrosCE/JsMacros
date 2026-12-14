@@ -28,20 +28,12 @@ import java.util.concurrent.Semaphore;
 import java.util.stream.Collectors;
 
 /**
- * Wraps a game widget so scripts can inspect and control it; other widget helpers
- * extend this base. Use the {@code Widgets} types, such as {@code Widgets.Button} and
- * {@code Widgets.Slider}, to identify a specific widget helper.
+ * Wraps a game widget so scripts can inspect and control it; other widget helpers extend this
+ * base. Use the {@code Widgets} types, such as {@code Widgets.Button} and {@code Widgets.Slider},
+ * to identify a specific helper.
  * <p>
- * Each helper refers to its wrapped widget, so changes through a helper affect that
- * widget. Screens may return new helpers for the same widget on separate queries.
- * <p>
- * Tooltips and {@code zIndex} are held by the helper for JsMacros' rendering; the wrapped
- * widget state comes from the game.
- * <p>
- * A script builds its own widgets with a builder rather than by hand: {@code
- * IScreen.buttonBuilder()} and its siblings hand back a builder whose {@code build()}
- * puts the widget on the screen and gives the helper to go on with. Because opening a
- * screen clears earlier elements, build widgets inside {@code IScreen.setOnInit}.
+ * Build widgets with the builders on {@code IScreen}, such as {@code buttonBuilder()}. Opening a
+ * screen clears earlier elements, so build them inside {@code IScreen.setOnInit}.
  * <pre>
  * // a button on a screen of the script's own
  * const screen = Hud.createScreen("a screen", true);
@@ -51,25 +43,18 @@ import java.util.stream.Collectors;
  *      .size(100, 20)
  *      .message("press me")
  *      .action(JavaWrapper.methodToJava(function (btn) {
- *        // the callback is given the button, so it can change the button
  *        btn.setLabel("pressed");
  *        btn.setActive(false);
  *      }))
  *      .build();
- *
- *   // and the same button widget, wrapped as the screen hands it over
- *   for (const widget of self.getButtonWidgets()) {
- *     if (!(widget instanceof Widgets.Button)) continue;
- *     Chat.log(`button ${widget.getLabel()} at ${widget.getX()}, ${widget.getY()}`);
- *   }
  * }));
  * Hud.openScreen(screen);
  * </pre>
  *
  * @author Wagyourtail
  * @since 1.0.5
-  * @param <B> the concrete helper type, used for fluent method returns
-  * @param <T> the wrapped Minecraft widget type
+ * @param <B> the concrete helper type, used for fluent method returns
+ * @param <T> the wrapped Minecraft widget type
  */
 @DocletCategory("Screen and UI Elements")
 @SuppressWarnings("unused")

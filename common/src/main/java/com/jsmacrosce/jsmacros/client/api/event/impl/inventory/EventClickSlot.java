@@ -12,22 +12,17 @@ import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.Event;
 
 /**
- * Fires when the local player clicks a slot in an open container screen, which includes the
- * player's own inventory and the creative inventory. It is raised for every click the screen
- * handles, whether the click ends up moving items or not, and the fields describe the click
- * rather than its result.<br>
- * Cancelling stops the click. The event is raised before the click is handed to the game mode,
- * and cancelling makes the mixin abort before that call happens, so the click packet is never
- * sent and no slot changes. This is also why
- * {@link EventDropSlot} is not raised for a cancelled click: the drop event is only reached once
- * the click itself has been allowed through.
- * <br>
- * For drops on their own, see {@link EventDropSlot}. For a single slot changing because the
- * server sent an update, see {@link EventSlotUpdate}.
+ * Fires when the local player clicks a slot in an open container screen, including the player
+ * inventory and the creative inventory. It covers every click the screen handles, and its fields
+ * describe the click rather than its result.
  * <p>
- * In the creative inventory this event is raised at the start of the creative screen's own
- * slot-click handler, before that screen decides whether to clone an item, drop it, or ignore the
- * click. The event can therefore describe a click that the creative screen later discards.
+ * Cancelling stops the click before the game mode sees it, so no packet is sent and no slot
+ * changes; {@link EventDropSlot} is not raised for a cancelled click. In the creative inventory
+ * the event fires before the screen decides whether to clone, drop, or ignore the click, so it can
+ * describe a click that is later discarded.
+ * <p>
+ * For drops on their own, see {@link EventDropSlot}; for server-driven slot changes, see
+ * {@link EventSlotUpdate}.
  * <pre>
  * JsMacros.on("ClickSlot", true, JavaWrapper.methodToJava(function (event) {
  *   if (event.mode === 1) {

@@ -182,35 +182,20 @@ public class SliderWidgetHelper extends ClickableWidgetHelper<SliderWidgetHelper
         }
 
         /**
-         * Sets the starting position as a zero-based step number, clamped to the range
-         * from zero through {@code steps - 1}.
-         * <p>
-         * The clamp reads the step count as it stands at the moment of the call, so a
-         * chain that sets the value before the steps is clamping against the default of
-         * two and a value of five becomes one. Setting the steps first is what makes
-         * this land where it looks like it should.
-         * <p>
-         * The widget value is a normalized fraction, so the step number is divided by
-         * {@code steps - 1} (for example, step five of ten corresponds to {@code 5/9}).
-         * <p>
+         * Sets the starting step, clamped to zero through {@code steps - 1}. The clamp uses the
+         * step count at call time, so set {@link #steps(int)} first. The widget stores a fraction,
+         * so step five of ten is {@code 5/9}.
          * <pre>
          * const screen = Hud.createScreen("a screen", true);
          * screen.setOnInit(JavaWrapper.methodToJava(function (self) {
-         *   const slider = self.sliderBuilder()
-         *      .pos(10, 20)
-         *      .size(100, 20)
-         *      .message("volume")
-         *      .steps(10)
-         *      .initially(5)
-         *      .build();
-         *   // step five of ten is five ninths along, not halfway
+         *   const slider = self.sliderBuilder().steps(10).initially(5).build();
          *   Chat.log(`built at ${slider.getValue()}`);
          * }));
          * Hud.openScreen(screen);
          * </pre>
          *
-         * @param value the initial value of the slider. Must be between 0 and steps - 1
-         * @return self for chaining.
+         * @param value the starting step, from zero through {@code steps - 1}
+         * @return self for chaining
          * @since 1.8.4
          */
         public SliderBuilder initially(int value) {

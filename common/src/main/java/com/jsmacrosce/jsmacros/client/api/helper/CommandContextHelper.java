@@ -130,44 +130,33 @@ public class CommandContextHelper extends BaseEvent {
     }
 
     /**
-     * Returns a named argument, converting recognized Brigadier argument values to JsMacros
-     * helpers or script-friendly values. The conversions are:
-     * a block argument becomes a
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper}, an identifier
-     * becomes its {@code namespace:path} string, an item becomes an
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper} of one item, an
-     * NBT argument becomes the matching
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.NBTElementHelper}, text becomes a
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.TextHelper}, a color becomes a
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.FormattingHelper}, an angle becomes a plain
-     * number, an enchantment becomes an
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.inventory.EnchantmentHelper}, a particle
-     * and a single status effect each become their identifier string, a status-effect tag becomes a
-     * {@link StatusEffectTagHelper}, a block or column position becomes a
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.BlockPosHelper}, a two-dimensional
-     * decimal position becomes a {@link Pos2D}, and an entity selector becomes a plain list of
-     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper}. An item
-     * predicate and a block predicate become a Java predicate, which takes the thing being tested
-     * and answers whether it is accepted, with an item stack for the first and a block position for
-     * the second. Anything not on that list comes back as the raw brigadier value.<br>
-     * Item arguments produce a stack of one. Entity selectors use {@code findEntities}, so the
-     * result may be empty or contain multiple entities; unlike {@code findSingleEntity}, this does
-     * not fail for zero or multiple matches. Selector permission checks can still throw
-     * {@link CommandSyntaxException}. Angles, coordinates, and selectors use a fake command source
-     * when the context source is a client suggestion provider. That source needs a current client
-     * player. A command execution source is used directly when available. A client source has no
-     * server or server level, so selectors that need either can still fail.
-     * Selector permission failures throw {@link CommandSyntaxException}; on Minecraft 26.1.2,
-     * item-stack conversion can also throw it for an oversized or malformed stack. Other
-     * unconverted argument types are returned as their raw Brigadier values.
-     * A name absent from this context throws {@link IllegalArgumentException} before conversion.
+     * Gets a named argument, converted to a script-friendly value: blocks become
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper}, identifiers their
+     * {@code namespace:path} string, items a one-item
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper}, NBT the
+     * matching {@link com.jsmacrosce.jsmacros.client.api.helper.NBTElementHelper}, text a
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.TextHelper}, colors and team colors a
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.FormattingHelper}, angles a number,
+     * enchantments an
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.inventory.EnchantmentHelper}, particles and
+     * single status effects their identifier, status-effect tags a
+     * {@link StatusEffectTagHelper}, block and column positions a
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.BlockPosHelper}, two-dimensional
+     * decimal positions a {@link Pos2D}, entity selectors a list of
+     * {@link com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper}, and item and
+     * block predicates a Java predicate over an item stack or block position. Other arguments
+     * keep their raw Brigadier value.
+     * <p>
+     * Selectors use {@code findEntities}, so zero or multiple matches are allowed. Angles,
+     * coordinates, and selectors need a client player when the context comes from a client
+     * suggestion provider. A client source has no server, so selectors that need one fail.
      *
-     * @param name the name the argument was declared with on the command
-     * @return the argument's value, wrapped as described above
-     * @throws IllegalArgumentException if no argument of that name exists in this context
+     * @param name the argument's declared name
+     * @return the converted value
+     * @throws IllegalArgumentException if no argument has that name
      * @throws IllegalStateException if an argument needs a command source and none is available
-     * @throws CommandSyntaxException if selector permission checks fail or, on Minecraft 26.1.2,
-     *         item-stack size or component validation fails
+     * @throws CommandSyntaxException if a selector permission check fails or, on Minecraft 26.1.2,
+     *         an item stack is too large or malformed
      * @since 1.4.2
      */
     public Object getArg(String name) throws CommandSyntaxException {

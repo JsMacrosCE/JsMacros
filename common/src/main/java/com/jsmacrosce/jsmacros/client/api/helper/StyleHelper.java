@@ -288,47 +288,28 @@ public class StyleHelper extends BaseHelper<Style> {
     }
 
     /**
-     * the value shown by this run's hover event, or {@code null} when there is no recognized event.
-     * <p>
-     * The type of the answer depends on what {@link #getHoverAction()} said, and there are
-     * three shapes: a {@code show_text} hover gives a {@link TextHelper} for the text shown;
-     * a {@code show_item} hover gives an {@link ItemStackHelper} for the item shown; and a
-     * {@code show_entity} hover gives a <i>list</i> of {@link TextHelper}, one per line of the
-     * entity tooltip. A run with no hover gives {@code null}, as does any hover action the game
-     * does not recognise.
-     * <p>
-     * The result has different shapes, so use {@link #getHoverAction()} to distinguish them.
-     * For {@code show_item}, it is an {@link ItemStackHelper} wrapping the item value.
-     * <p>
+     * Gets the value shown by this run's hover event. The shape follows
+     * {@link #getHoverAction()}: {@code show_text} gives a {@link TextHelper}, {@code show_item}
+     * an {@link ItemStackHelper}, and {@code show_entity} a list of {@link TextHelper}, one per
+     * tooltip line.
      * <pre>
      * const text = Chat.createTextHelperFromString("hover me");
      * text.visit(JavaWrapper.methodToJava(function (style, run) {
      *   const action = style.getHoverAction();
-     *   if (action === null) {
-     *     return;
-     *   }
      *   const value = style.getHoverValue();
-     *   if (value === null) {
-     *     return;
-     *   }
-     *   if (action === "show_text") {
-     *     // a single text helper
+     *   if (action === "show_text" && value !== null) {
      *     Chat.log(`hover text: ${value.getString()}`);
-     *   } else if (action === "show_entity") {
-     *     // a list of text helpers, one per tooltip line
+     *   } else if (action === "show_entity" && value !== null) {
      *     for (const line of value) {
      *       Chat.log(`tooltip: ${line.getString()}`);
      *     }
-     *   } else {
-     *     // a single item helper
+     *   } else if (action === "show_item" && value !== null) {
      *     Chat.log(`hover item: ${value.getItemId()}`);
      *   }
      * }));
      * </pre>
      *
-     * @return a {@link TextHelper} for a {@code show_text} hover, an {@link ItemStackHelper} for
-     * a {@code show_item} hover, a list of {@link TextHelper} for a {@code show_entity} hover,
-     * or {@code null} if there is no recognized hover action
+     * @return the value in the shape above, or {@code null} if there is no recognized hover
      * @since 1.6.5
      */
     @Nullable

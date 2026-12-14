@@ -516,13 +516,10 @@ public class WorldScanner {
     }
 
     /**
-     * Returns the nearest matching block within {@code reach} of {@code pos}; obstructions are not
-     * considered. Reach is measured to unit block boxes, and with {@code strict} true the block's
-     * shape must also be within reach. Candidates are ranked by distance from {@code pos} shifted
-     * by {@code (-0.5, -0.5, -0.5)} to their block positions.
+     * Returns the nearest matching block within {@code reach} of {@code pos}, ignoring
+     * obstructions. Reach is measured to unit block boxes; with {@code strict}, the block's shape
+     * must also be within reach.
      * <pre class="language-typescript">
-     * // the full form, from a fixed point with a reach of the script's own
-     * // choosing and the shape check turned off
      * const scanner = World.getWorldScanner(
      *   JavaWrapper.methodToJava(function (block: BlockHelper) {
      *     return block.getId() === "minecraft:chest";
@@ -685,16 +682,10 @@ public class WorldScanner {
     }
 
     /**
-     * Gets the amount of all blocks matching the criteria inside the chunk.
-     * <p>
-     * Keys are Minecraft block/state strings: {@code ignoreState} uses the block string, while
-     * false uses the state string including its properties.
-     * <p>
-     * Counts cover the chunk's full height. Chunks not available to the client are skipped.
+     * Counts matching blocks across the chunk's full height. Keys are block strings when
+     * {@code ignoreState} is true, otherwise state strings with properties. Chunks the client does
+     * not have are skipped.
      * <pre class="language-typescript">
-     * // a count of the ores in one chunk. The centre here is a chunk
-     * // coordinate, not a block one, so 0 is the chunk at the origin rather
-     * // than the block at 0, 0
      * const scanner = World.getWorldScanner(
      *   JavaWrapper.methodToJava(function (block: BlockHelper) {
      *     return block.getId().endsWith("_ore");
@@ -711,24 +702,19 @@ public class WorldScanner {
      *
      * @param chunkX      the x coordinate of the chunk to scan
      * @param chunkZ      the z coordinate of the chunk to scan
-     * @param ignoreState whether multiple states should be combined to a single block
-     * @return a map of all blocks inside the specified chunk and their respective count.
+     * @param ignoreState whether to combine states into one entry per block
+     * @return the matching block keys and their counts
      */
     public Map<String, Integer> getBlocksInChunk(int chunkX, int chunkZ, boolean ignoreState) {
         return getBlocksInChunks(chunkX, chunkZ, 0, ignoreState);
     }
 
     /**
-     * Gets the amount of all blocks matching the criteria inside a square of chunks around the
-     * given centre chunk.
-     * <p>
-     * Scans the square from {@code centerX - chunkRange} through {@code centerX + chunkRange} and
-     * likewise for Z. Keys follow {@link #getBlocksInChunk(int, int, boolean)}; counts from all
-     * available chunks are added together, and unavailable chunks are skipped.
+     * Counts matching blocks in the square of chunks from {@code centerX - chunkRange} through
+     * {@code centerX + chunkRange}, and likewise for Z. Keys follow
+     * {@link #getBlocksInChunk(int, int, boolean)}; available chunks are summed and unavailable
+     * ones skipped.
      * <pre class="language-typescript">
-     * // a count of the ores in the nine chunks around a chunk. The key
-     * // comes from the block itself and has nothing to do with how the
-     * // filter was built, so the filter's form is not what is shown here
      * const scanner = World.getWorldScanner(
      *   JavaWrapper.methodToJava(function (block: BlockHelper) {
      *     return block.getId().endsWith("_ore");
@@ -744,8 +730,8 @@ public class WorldScanner {
      * @param centerX     the x coordinate of the center chunk to scan around
      * @param centerZ     the z coordinate of the center chunk to scan around
      * @param chunkRange  non-negative radius in chunks; zero scans only the center chunk
-     * @param ignoreState whether multiple states should be combined to a single block
-     * @return a map of all blocks inside the specified chunks and their respective count.
+     * @param ignoreState whether to combine states into one entry per block
+     * @return the matching block keys and their counts
      * @throws IllegalArgumentException if {@code chunkRange} is negative
      */
     public Map<String, Integer> getBlocksInChunks(int centerX, int centerZ, int chunkRange, boolean ignoreState) {

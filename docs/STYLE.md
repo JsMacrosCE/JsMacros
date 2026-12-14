@@ -99,9 +99,11 @@ distinctions, or important caveats merely to shorten a comment.
 Every additional detail must earn its place by improving the caller's
 understanding, not merely by being technically correct.
 
-State facts directly and allow the reader to draw straightforward conclusions.
-Do not enumerate the obvious implications of a documented fact unless an
-implication is particularly important or easily missed.
+Describe the underlying behavior, rule, or condition rather than enumerating
+its consequences. Prefer a single precise statement that conveys the relevant
+facts naturally. Trust the reader to draw straightforward conclusions, but
+retain consequences that are important, easily missed, or not apparent from
+the description.
 
 Treat the description and block tags as a single documentation unit.
 Place parameter-specific details in @param and return-specific details
