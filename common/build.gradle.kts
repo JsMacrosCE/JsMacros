@@ -12,8 +12,25 @@ plugins {
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
 
+// NeoForge ModDev skips recompilation on CI by default. That is fine for a
+// compile-only build, but the documentation tasks read the decompiled sources
+// and client resources that only the recompiled artifacts contain. Keep the
+// faster path for ordinary CI builds and request the full artifacts whenever
+// this invocation also produces docs or a distributable.
+val buildsDocumentation = gradle.startParameter.taskNames.any { request ->
+    val taskName = request.substringAfterLast(':')
+    taskName.contains("Doc", ignoreCase = true) ||
+        taskName.startsWith("generateMinecraft") ||
+        taskName in setOf("packageDevkit", "createDist", "publishMods", "verifyDistribution")
+}
+
 neoForge {
-    commonMod.propOrNull("neo_form_version")?.let { neoFormVersion = it }
+    commonMod.propOrNull("neo_form_version")?.let { version ->
+        enable {
+            neoFormVersion = version
+            isDisableRecompilation = System.getenv("CI") == "true" && !buildsDocumentation
+        }
+    }
 
     accessTransformers.from(
         layout.buildDirectory.file("generated/access-transformer/accesstransformer.cfg")
@@ -103,7 +120,11 @@ tasks.named("createMinecraftArtifacts") {
 }
 
 val minecraftArtifacts = tasks.named<CreateMinecraftArtifacts>("createMinecraftArtifacts")
-val minecraftResourcesJar = minecraftArtifacts.flatMap { it.resourcesArtifact.orElse(it.gameJarWithSourcesArtifact) }
+val minecraftResourcesJar = minecraftArtifacts.flatMap {
+    it.resourcesArtifact
+        .orElse(it.gameJarWithSourcesArtifact)
+        .orElse(it.gameJarArtifact)
+}
 val minecraftSourcesJar = minecraftArtifacts.flatMap { it.gameSourcesArtifact.orElse(it.gameJarWithSourcesArtifact) }
 val fetchMinecraftLanguageMetadata by tasks.registering(MinecraftLanguageMetadata::class) {
     group = "documentation"
