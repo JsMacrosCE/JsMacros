@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": [],
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["**/*.js", "headers/*.d.ts"],
+  "exclude": ["node_modules", "build", "GenerateTypeHints.js"]
+}

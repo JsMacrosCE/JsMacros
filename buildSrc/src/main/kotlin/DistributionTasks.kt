@@ -182,6 +182,7 @@ fun verifyDevkit(archive: File, minecraftVersions: List<String>, releaseVersion:
         }
         minecraftVersions.forEach { minecraft ->
             requireEntry("$minecraft/web/index.html")
+            requireEntry("$minecraft/typescript/jsconfig.json")
             requireEntry("$minecraft/typescript/tsconfig.json")
             requireEntry("$minecraft/typescript/GenerateTypeHints.js")
             requireEntry("$minecraft/typescript/headers/McIdsAndEnums.d.ts")

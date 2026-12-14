@@ -139,6 +139,7 @@ private fun writeFixture(root: File, repository: File, release: String) {
     for (mc in versions) {
         val base = "build/docs/targets/$mc"
         write("$base/web/index.html", "<html>$mc legacy reference</html>")
+        write("$base/typescript/jsconfig.json", "{\"include\":[\"headers/*.d.ts\"]}")
         write("$base/typescript/tsconfig.json", "{\"include\":[\"headers/*.d.ts\"]}")
         write("$base/typescript/GenerateTypeHints.js", "// Type hint exporter\n")
         write("$base/typescript/headers/Graal.d.ts", "// Graal support headers\n")

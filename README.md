@@ -22,14 +22,14 @@ website: <https://jsmacrosce.com>
 
 For JavaScript or TypeScript autocomplete, install
 [`@jsmacrosce/types`](https://www.npmjs.com/package/@jsmacrosce/types)
-at the version matching your mod.
+at the version matching your mod. The [editor guide](https://jsmacrosce.com/guide/editor-setup)
+shows how to select your Minecraft version, use the offline devkit, or set up Python.
 
 ## Extensions
 
 Extensions add scripting languages or give scripts new libraries to call.
-The [extension guide](https://jsmacrosce.com/guide/advanced/extensions) shows
-how to install an extension and build your own from the
-[Example Extension](https://github.com/JsMacrosCE/JsMacrosCE-Example-Extension).
+See [Languages and extensions](https://jsmacrosce.com/guide/languages) for setup
+or [Building extensions](https://jsmacrosce.com/guide/advanced/extensions) to create your own.
 
 ## Nightly Builds
 

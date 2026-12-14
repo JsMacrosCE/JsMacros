@@ -27,8 +27,9 @@ features:
 ## Start here
 
 1. [Install JsMacrosCE and write your first script](/guide/getting-started)
-2. [Understand how a script runs](/guide/concepts/how-scripts-run)
-3. [Learn callbacks and events](/guide/concepts/callbacks)
+2. [Set up editor autocomplete](/guide/editor-setup)
+3. [Understand how a script runs](/guide/concepts/how-scripts-run)
+4. [Learn callbacks and events](/guide/concepts/callbacks)
 
 ## Two parts, two jobs
 

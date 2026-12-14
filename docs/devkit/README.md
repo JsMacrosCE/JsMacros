@@ -12,6 +12,21 @@ For a JavaScript or TypeScript project with a package manager, install
 at the matching mod version and [select the Minecraft version](https://jsmacrosce.com/guide/editor-setup#npm)
 in your project config. Skip the copied headers when using the package.
 
+### Offline setup
+
+Open your instance's `config/jsMacros/Macros/` folder in your editor. From the
+folder for your Minecraft version, copy only what you need.
+
+- **JavaScript** — Copy `typescript/headers/` and `typescript/jsconfig.json`
+  into `Macros/`. Open a `.js` file and type `Chat.` to see suggestions.
+- **Python** — Copy `python/JsMacrosAC/` into `Macros/` and follow
+  `python/README.md` for the guarded import and runtime setup.
+- **TypeScript** — Use `typescript/headers/` with your project's `tsconfig.json`.
+  The included TypeScript example compiles files in `scripts/` into `build/`.
+
+If you already have a project config, add the headers to its `include` list
+instead of replacing it. See [Editor setup](https://jsmacrosce.com/guide/editor-setup)
+for separate projects and bundling imports.
 
 ## Modpack completions
 

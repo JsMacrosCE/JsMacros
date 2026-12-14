@@ -107,8 +107,8 @@ Generate references and compare every export and namespace example across format
 python3 buildSrc/src/test/python/test_script_type_artifacts.py 1.21.8 26.1.2
 ```
 
-Type-check `docs/typescript/tests/script-types.ts` together with one generated
-target's `typescript/headers/*.d.ts`, using TypeScript 5.3 or newer for interface
-`Symbol.hasInstance` narrowing. Use `--strict --noEmit --target ES2022 --lib ES2022`
-and the shipped `--skipLibCheck` setting. The negative `@ts-expect-error` assertions
-ensure invalid names, writes, and subtype return types are still rejected.
+[Test the packed declarations](README.md#test-the-npm-package) for the same
+Minecraft targets. For script examples that use `Symbol.hasInstance` narrowing,
+use TypeScript 5.3 or newer and select one `@jsmacrosce/types/<Minecraft>`
+entry in `compilerOptions.types`. Keep `--strict --noEmit --target ES2022
+--lib ES2022 --skipLibCheck` when checking the examples.

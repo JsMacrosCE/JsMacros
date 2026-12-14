@@ -1,8 +1,8 @@
 ---
-description: "Install a JsMacrosCE extension, or build your own script library or language from the example project."
+description: "Build your own script library or language from the example project."
 outline: deep
 ---
-# Extensions
+# Building extensions
 
 JavaScript is built into the mod. An extension can teach JsMacrosCE to run
 another kind of script, or give scripts a new global library to call. You can
@@ -11,14 +11,8 @@ API.
 
 ## Install an extension
 
-Put the extension JAR in `config/jsMacros/Extensions/` in your Minecraft instance
-and restart the client. The folder name uses a capital `E`. The JsMacrosCE mod
-goes in `mods/`; extensions go in `Extensions/`. Keep your scripts in
-`config/jsMacros/Macros/`.
-
-For Python, download `jsmacrosce-ext-graalpy-<release>.jar` from the
-[GitHub release](https://github.com/JsMacrosCE/JsMacros/releases) that matches
-your installed JsMacrosCE version.
+See [Install an extension](/guide/languages#install-an-extension) for the JAR
+location and [Python](/guide/languages#python) for GraalPy setup.
 
 ## Build the example
 

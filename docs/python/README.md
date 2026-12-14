@@ -1,53 +1,24 @@
-# JsMacrosAC
+# Python autocomplete
 
-The sole purpose of this package is to let your IDE know what functions the
-various [JsMacros](https://modrinth.com/mod/jsmacrosce) classes have.\
-Please note that this package does **not** add functionality and will crash your scripts if it is not imported
-correctly.
-
-# How to import
-
-Each import should be imported with leading `if __name__ == "":` otherwise the script will break.
-**Import all classes:**
+Copy the entire `JsMacrosAC` folder beside your scripts and open the parent
+folder in your editor. Use the copy for your Minecraft version. With Pyright
+or Pylance, add this to each script that uses JsMacrosCE globals.
 
 ```python
-if __name__ == "": from JsMacrosAC import *
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from JsMacrosAC import Chat, Player
+
+Chat.log("Hello from Python")
 ```
 
-**Import all classes from a specific module:**
+Hover over `Chat.log` to check that the editor shows its signatures. You can
+also use `from JsMacrosAC import *` inside the guard. Keep the import guarded
+so the editor sees the declarations and GraalPy uses the live game objects.
+For a specific trigger, you can annotate `event` inside the same guard with
+the corresponding event class.
 
-```python
-if __name__ == "": from JsMacrosAC.<moduleName> import *
-```
-
-**Import one class:**
-
-```python
-if __name__ == "": from JsMacrosAC import <ClassName>
-```
-
-**Import in an event file**
-
-```python
-if __name__ == "": 
-    from JsMacrosAC import EventAirChange
-    event = EventAirChange() #No need of arguments
-```
-
-# Modules
-
-There are some modules in JsMacrosAC that can be imported as well, so you don't have to import all the files.\
-These Modules are:
-> - libraries (Contains all libraries and constants like Chat or GlobalVars)
-> - helpers (Contains all helper classes)
-> - events (Contains all event classes)
-> - mixins (Contains all mixin classes)
-> - rest (Contains all other classes)
-
-#Libraries
-The Chat, JavaWrapper, Player, Request, Hud, Time, KeyBind, JsMacros, FS, Reflection, Client, World and GlobalVars
-libraries can be accessed by either importing all classes or importing the library module mentioned above.
-
-#Things to note
-Since Python does not support function overloading, only one function will be displayed in some IDEs. See the function
-description or class to learn more about the different ways to use this function.
+To run the script, install the matching
+[GraalPy extension](https://jsmacrosce.com/guide/languages#python).
+The autocomplete package supplies no runtime.

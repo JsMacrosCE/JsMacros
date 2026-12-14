@@ -11,28 +11,32 @@ export function createGuideSidebar(apiPrefix?: string): DefaultTheme.SidebarItem
   ]
   if (apiPrefix) reference.push({ text: 'Open the API reference', link: `${apiPrefix}/` })
 
+  reference.push({ text: "What's new", link: '/guide/changelog/' })
+
   return [
     {
-      text: 'Guide',
+      text: 'Getting started',
       items: [
         { text: 'Overview', link: '/guide/' },
         { text: 'Install and first script', link: '/guide/getting-started' },
-        { text: "What's new", link: '/guide/changelog/' }
+        { text: 'Editor setup', link: '/guide/editor-setup' },
+        { text: 'Languages and extensions', link: '/guide/languages' }
       ]
     },
     {
       text: 'Concepts',
       items: [
         { text: 'How a script runs', link: '/guide/concepts/how-scripts-run' },
-        { text: 'Profiles', link: '/guide/concepts/profiles' },
-        { text: 'Threading and the main thread', link: '/guide/concepts/threading' },
         { text: 'Callbacks', link: '/guide/concepts/callbacks' },
         { text: 'Events', link: '/guide/concepts/events' },
-        { text: 'Sharing state', link: '/guide/concepts/shared-state' }
+        { text: 'Threading and the main thread', link: '/guide/concepts/threading' },
+        { text: 'Sharing state', link: '/guide/concepts/shared-state' },
+        { text: 'Profiles', link: '/guide/concepts/profiles' }
       ]
     },
     {
       text: 'Working with the game',
+      collapsed: true,
       items: [
         { text: 'Player and world', link: '/guide/game/player-and-world' },
         { text: 'Item components', link: '/guide/game/item-components' },
@@ -43,6 +47,7 @@ export function createGuideSidebar(apiPrefix?: string): DefaultTheme.SidebarItem
     },
     {
       text: 'On screen',
+      collapsed: true,
       items: [
         { text: 'HUD and Draw2D', link: '/guide/ui/hud-and-draw2d' },
         { text: 'Custom screens', link: '/guide/ui/screens' }
@@ -50,11 +55,12 @@ export function createGuideSidebar(apiPrefix?: string): DefaultTheme.SidebarItem
     },
     {
       text: 'Advanced',
+      collapsed: true,
       items: [
         { text: 'Finding blocks with WorldScanner', link: '/guide/advanced/world-scanner' },
         { text: 'Script type namespaces', link: '/guide/advanced/script-types' },
         { text: 'Raw Minecraft access and reflection', link: '/guide/advanced/raw-minecraft' },
-        { text: 'Extensions', link: '/guide/advanced/extensions' }
+        { text: 'Building extensions', link: '/guide/advanced/extensions' }
       ]
     },
     {
