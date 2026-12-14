@@ -168,6 +168,12 @@ jobs:
             -PdistDirectory=build/ci-devkit \
             :packageDevkit
 
+      - name: Test the npm package against both Minecraft targets
+        run: |
+          python3 docs/npm/pack.py build/ci-devkit/jsmacrosce-devkit-*.zip
+          npm install --prefix build/types-test --ignore-scripts --no-audit --no-fund typescript@5.9.3
+          PATH="$PWD/build/types-test/node_modules/.bin:$PATH" node docs/npm/test-package.mjs build/npm/*.tgz
+
       - name: Test the site
         run: npm --prefix build/docs/vitepress run test
 

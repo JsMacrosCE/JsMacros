@@ -18,6 +18,12 @@ website: <https://jsmacrosce.com>
 * [Modrinth](https://modrinth.com/mod/jsmacrosce)
 * [GitHub releases](https://github.com/JsMacrosCE/JsMacros/releases)
 
+## Editor setup
+
+For JavaScript or TypeScript autocomplete, install
+[`@jsmacrosce/types`](https://www.npmjs.com/package/@jsmacrosce/types)
+at the version matching your mod.
+
 ## Extensions
 
 Extensions add scripting languages or give scripts new libraries to call.

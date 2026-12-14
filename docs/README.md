@@ -225,6 +225,31 @@ See the [devkit instructions](devkit/README.md#modpack-completions) for setup.
 After `copyTSDoc`, run `python3 buildSrc/src/test/python/test_minecraft_type_hints.py`
 with the Minecraft versions you copied to check the packaged headers.
 
+### Test the npm package
+
+The [editor guide](vitepress/content/guide/editor-setup.md#npm) shows how
+script authors use `@jsmacrosce/types`. Each package version corresponds to a
+mod release. Each Minecraft subdirectory loads just that target's declarations.
+
+To test a local devkit without publishing it, run the following from the
+repository root. The editor test also checks offline headers, server-specific
+completions in two projects sharing one npm installation, and the Python
+README example. Use a target that supports local ID exports.
+
+```sh
+./gradlew -PdocsMinecraftVersion=26.4 -PdistDirectory=build/types-check packageDevkit
+python3 docs/npm/pack.py build/types-check/jsmacrosce-devkit-*.zip --out build/types-check
+npm install --prefix build/types-tools --ignore-scripts typescript@5.9.3 pyright@1.1.407
+PATH="$PWD/build/types-tools/node_modules/.bin:$PATH" node docs/npm/test-package.mjs build/types-check/*.tgz
+NODE_PATH="$PWD/build/types-tools/node_modules" node buildSrc/src/test/javascript/editor-setup.cjs 26.4 build/types-check/*.tgz
+```
+
+[The npm workflow](../.github/workflows/npm.yml) packages the complete GitHub
+release devkit after a successful release, beta or dev build on `main`. It
+publishes the tested tarball via npm trusted publishing under `latest`, `beta`
+or `dev`, respectively. A local single-target test archive is incomplete for
+publication.
+
 ## Distribution packaging
 
 `createDist` produces one mod JAR per Minecraft/loader pair, one shared GraalPython

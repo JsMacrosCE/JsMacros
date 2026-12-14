@@ -5,6 +5,14 @@ stubs and legacy HTML reference. Use only the folder matching your Minecraft
 version when configuring an editor; do not load every version's typings together.
 The TypeScript example project is in `<Minecraft>/typescript/`.
 
+## Editor setup
+
+For a JavaScript or TypeScript project with a package manager, install
+[`@jsmacrosce/types`](https://www.npmjs.com/package/@jsmacrosce/types)
+at the matching mod version and [select the Minecraft version](https://jsmacrosce.com/guide/editor-setup#npm)
+in your project config. Skip the copied headers when using the package.
+
+
 ## Modpack completions
 
 Copy `typescript/GenerateTypeHints.js` into `Macros/`. When run, it writes

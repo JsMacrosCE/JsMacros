@@ -1,0 +1,82 @@
+name: Publish TypeScript declarations
+
+on:
+  workflow_run:
+    workflows: [Release Build, Beta Build, Dev Build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published JsMacrosCE version without the leading v
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'JsMacrosCE/JsMacros' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download the published devkit
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -n "$RUN_ID" ]]; then
+            # Use the producing run's version even if a newer build has already shipped.
+            VERSION=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+              --jq '.artifacts[].name' | sed -nE 's/^(release|beta|dev)-dist-//p')
+          fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+|-dev-[0-9a-f]+)?$ ]] || exit 1
+          case "$VERSION" in
+            *-beta.*) tag=beta ;;
+            *-dev-*) tag=dev ;;
+            *) tag=latest ;;
+          esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh release download "v$VERSION" --pattern "jsmacrosce-devkit-$VERSION.zip"
+      - name: Pack and test the declarations
+        run: |
+          python3 docs/npm/pack.py jsmacrosce-devkit-*.zip
+          npm install --prefix build/types-test --ignore-scripts --no-audit --no-fund typescript@5.9.3
+          PATH="$PWD/build/types-test/node_modules/.bin:$PATH" node docs/npm/test-package.mjs build/npm/*.tgz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-types
+          path: build/npm/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-types
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm publish ./*.tgz --access public --ignore-scripts --tag "${{ needs.package.outputs.tag }}"
