@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Item Contents and Data")
 public final class LodestoneTrackerHelper extends BaseHelper<LodestoneTracker> {
     LodestoneTrackerHelper(LodestoneTracker tracker) {
         super(tracker);

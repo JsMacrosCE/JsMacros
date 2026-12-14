@@ -46,7 +46,7 @@ import static net.minecraft.network.chat.Component.literal;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Items and Stacks")
 @SuppressWarnings("unused")
 public class CreativeItemStackHelper extends ItemStackHelper {
 

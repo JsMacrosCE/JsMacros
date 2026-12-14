@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Item Contents and Data")
 public final class TypedEntityDataHelper extends BaseHelper<TypedEntityData<?>> {
     @Nullable
     private final String typeId;

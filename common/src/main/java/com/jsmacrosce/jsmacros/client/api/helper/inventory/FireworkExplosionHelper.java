@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Item Appearance and Fireworks")
 public final class FireworkExplosionHelper extends BaseHelper<FireworkExplosion> {
     FireworkExplosionHelper(FireworkExplosion explosion) {
         super(explosion);

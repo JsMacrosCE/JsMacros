@@ -18,7 +18,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Item Contents and Data")
 public final class BundleContentsHelper extends BaseHelper<BundleContents> {
     BundleContentsHelper(BundleContents contents) {
         super(contents);

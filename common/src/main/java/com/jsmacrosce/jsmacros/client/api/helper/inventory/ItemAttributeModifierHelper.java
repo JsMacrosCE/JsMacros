@@ -17,7 +17,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Equipment and Enchantments")
 public final class ItemAttributeModifierHelper extends BaseHelper<ItemAttributeModifiers.Entry> {
     ItemAttributeModifierHelper(ItemAttributeModifiers.Entry entry) {
         super(entry);

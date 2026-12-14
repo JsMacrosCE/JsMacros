@@ -21,7 +21,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Equipment and Enchantments")
 public final class EquippableComponentHelper extends BaseHelper<Equippable> {
     EquippableComponentHelper(Equippable equippable) {
         super(equippable);

@@ -21,7 +21,7 @@ package com.jsmacrosce.jsmacros.client.api.helper.inventory;
 //  *
 //  * @since 2.3.0
 //  */
-// @DocletCategory("Items/Enchantments")
+// @DocletCategory("Recipes and Fuels")
 // public final class CookingFuelHelper extends BaseHelper<CookingFuel> {
 //     CookingFuelHelper(CookingFuel fuel) {
 //         super(fuel);

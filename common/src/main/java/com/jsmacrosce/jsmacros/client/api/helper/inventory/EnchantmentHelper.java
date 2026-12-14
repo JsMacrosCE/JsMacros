@@ -43,7 +43,7 @@ import java.util.Objects;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Equipment and Enchantments")
 @SuppressWarnings("unused")
 public class EnchantmentHelper extends BaseHelper<Holder<Enchantment>> {
     private static final Minecraft mc = Minecraft.getInstance();

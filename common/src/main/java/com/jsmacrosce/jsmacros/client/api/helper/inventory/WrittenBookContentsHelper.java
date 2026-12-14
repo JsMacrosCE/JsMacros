@@ -19,7 +19,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Item Contents and Data")
 public final class WrittenBookContentsHelper extends BaseHelper<WrittenBookContent> {
     WrittenBookContentsHelper(WrittenBookContent book) {
         super(book);

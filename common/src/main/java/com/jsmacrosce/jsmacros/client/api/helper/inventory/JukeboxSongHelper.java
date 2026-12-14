@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 2.4.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Item Contents and Data")
 public final class JukeboxSongHelper extends BaseHelper<Holder<JukeboxSong>> {
 
     @DocletIgnore

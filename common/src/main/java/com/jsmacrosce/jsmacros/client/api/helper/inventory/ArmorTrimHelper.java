@@ -13,7 +13,7 @@ import net.minecraft.world.item.equipment.trim.ArmorTrim;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items/Enchantments")
+@DocletCategory("Equipment and Enchantments")
 public final class ArmorTrimHelper extends BaseHelper<ArmorTrim> {
     ArmorTrimHelper(ArmorTrim trim) {
         super(trim);
