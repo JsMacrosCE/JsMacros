@@ -68,6 +68,12 @@ advertise it with
 must not advertise one. `srcExclude` keeps `public/**` from also becoming routed
 pages under `/public/`.
 
+The site root gets a different kind of file. `stageAgentEntry` renders
+`docs/vitepress/agent-entry.md` into both `content/public/index.md` and
+`content/public/llms.txt`, listing the selected Minecraft targets. This is an
+agent entry point, not a twin of the home page: it is intentionally different
+content, so the home page does not advertise it as an alternate.
+
 Indexes and sidebars use short names and nest supporting types under their owners;
 fully qualified Java names remain on individual pages. A nested type in a library
 is not itself a global library: only the enclosing named `@Library` object gets a
@@ -399,7 +405,7 @@ npm run test:browser
 ```
 
 The suite checks no-JS content, delayed loading/layout stability, direct and SPA
-navigation, history, target switching, caching, failed/malformed requests, retry,
+navigation, history, target switching, root agent entry files, caching, failed/malformed requests, retry,
 stale responses and mobile controls, including hydration/console errors. Optional
 environment variables: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` selects an existing
 Chromium executable; `DOCS_SCREENSHOT_DIR` saves desktop/mobile screenshots;

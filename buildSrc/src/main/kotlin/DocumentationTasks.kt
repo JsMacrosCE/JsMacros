@@ -232,16 +232,44 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
             File(destination, "index.md").writeText(index)
         }
     }
+    // An agent that fetches the site root needs orientation, not the marketing
+    // home page. One template supplies both the Markdown landing page and the
+    // llms.txt manifest, so the two copies cannot drift apart.
+    val agentSource = File(docsRoot, "agent-content")
+    val agentTemplate = rootProject.file("docs/vitepress/agent-entry.md")
+    tasks.register("stageAgentEntry") {
+        group = "documentation"
+        description = "Writes the agent-facing site entry point and llms.txt"
+        inputs.file(agentTemplate)
+        inputs.property("modVersion", modVersion)
+        inputs.property("documentationTargets", targets.joinToString(","))
+        outputs.dir(agentSource)
+        doLast {
+            project.delete(agentSource)
+            val selectedTargets = supportedVersions.filter(targets::contains).asReversed()
+            val targetList = selectedTargets.joinToString("\n") { minecraft ->
+                "- [Minecraft $minecraft](/$minecraft/index.md)"
+            }
+            val content = agentTemplate.readText()
+                .replace("{{version}}", modVersion)
+                .replace("{{targets}}", targetList)
+            val destination = File(agentSource, "public")
+            destination.mkdirs()
+            File(destination, "index.md").writeText(content)
+            File(destination, "llms.txt").writeText(content)
+        }
+    }
     tasks.register<Sync>("copyVitepressDoc") {
         group = "documentation"
         description = "Assembles a VitePress site with a selector for the selected Minecraft targets"
-        dependsOn("generateVitepressDoc", "stageGuideChangelog")
+        dependsOn("generateVitepressDoc", "stageGuideChangelog", "stageAgentEntry")
         from(rootProject.file("docs/vitepress")) {
-            exclude("node_modules/**", ".vitepress/cache/**", ".vitepress/dist/**", "content/*/sidebar-data.json")
+            exclude("agent-entry.md", "node_modules/**", ".vitepress/cache/**", ".vitepress/dist/**", "content/*/sidebar-data.json")
         }
         // Generated changelog pages are part of this Sync's sources, not extra files
         // written afterwards, so they survive the next assembly.
         from(changelogSource) { into("content") }
+        from(agentSource) { into("content") }
         targets.forEach { minecraft ->
             from(File(docsRoot, "targets/$minecraft/vitepress/content")) { into("content") }
             // The same pages as plain markdown, published at the page route plus `.md`.

@@ -306,6 +306,18 @@ test('mobile menu remains usable while loading and after a retry', async t => {
   assert.ok(await page.locator('.VPSidebar.open').isVisible())
 })
 
+test('the root agent entry and llms.txt are published separately from the home page', async () => {
+  for (const route of ['/index.md', '/llms.txt']) {
+    const response = await fetch(url(route))
+    assert.equal(response.status, 200)
+    const text = await response.text()
+    assert.match(text, /^# JsMacrosCE documentation/)
+    assert.ok(text.includes(`[Minecraft ${latest.minecraftVersion}](/${latest.minecraftVersion}/index.md)`))
+  }
+  const home = await (await fetch(url('/'))).text()
+  assert.doesNotMatch(home, /<link rel="alternate" type="text\/markdown"/)
+})
+
 test('non-API pages never request navigation; desktop and mobile screenshots', async t => {
   const page = await pageFor(t)
   const requests = []
