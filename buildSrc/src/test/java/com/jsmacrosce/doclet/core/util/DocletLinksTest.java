@@ -431,7 +431,8 @@ public final class DocletLinksTest {
                     .redirectOutput(log.toFile()).start().waitFor();
                 if (result != 0) throw new AssertionError("Javadoc failed: " + Files.readString(log));
             }
-            String md = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/classes/example/Api.md"));
+            Path markdownRoot = root.resolve(version + "/mddoclet/content/" + version);
+            String md = Files.readString(markdownRoot.resolve("classes/example/Api.md"));
             String html = Files.readString(root.resolve(version + "/webdoclet/fixture/example/Api.html"));
             String ts = Files.readString(root.resolve(version + "/tsdoclet/JsMacros-fixture.d.ts"));
             contains(ts, "declare namespace FixtureTypes {");
@@ -447,7 +448,7 @@ public final class DocletLinksTest {
             contains(namespacePy, "a < b && b > c");
             contains(namespacePy, "if (value instanceof FixtureTypes.Nested) value.toString();");
             contains(Files.readString(root.resolve(version + "/pydoclet/__init__.py")), "from . import FixtureTypes as FixtureTypes");
-            String namespaceMd = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/types/FixtureTypes.md"));
+            String namespaceMd = Files.readString(markdownRoot.resolve("types/FixtureTypes.md"));
             contains(namespaceMd, "`FixtureTypes.Nested`");
             String catalogHtml = Files.readString(root.resolve(version + "/webdoclet/fixture/example/TypeCatalog.html"));
             contains(catalogHtml, "FixtureTypes.Nested");
@@ -457,20 +458,20 @@ public final class DocletLinksTest {
              String py = Files.readString(root.resolve(version + "/pydoclet/Api.py"));
              String eventTs = Files.readString(root.resolve(version + "/tsdoclet/JsMacros-fixture.d.ts"));
               String eventPy = Files.readString(root.resolve(version + "/pydoclet/SyntheticEvents_WrappedScript.py"));
-              String eventMd = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/events/example/SyntheticEvents.WrappedScript.md"));
+              String eventMd = Files.readString(markdownRoot.resolve("events/example/SyntheticEvents.WrappedScript.md"));
              String eventHtml = Files.readString(root.resolve(version + "/webdoclet/fixture/example/SyntheticEvents.WrappedScript.html"));
              assertEventAlias(eventTs, eventPy, eventMd, eventHtml);
-             String overrideMd = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/classes/example/OverridingSource.md"));
+             String overrideMd = Files.readString(markdownRoot.resolve("classes/example/OverridingSource.md"));
              String overridePy = Files.readString(root.resolve(version + "/pydoclet/OverridingSource.py"));
              assertMinecraftOverrides(overrideMd, overridePy, ts);
-             String innerMd = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/classes/example/Outer.Inner.md"));
-             String nestedMd = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/classes/example/Outer.Nested.md"));
+             String innerMd = Files.readString(markdownRoot.resolve("classes/example/Outer.Inner.md"));
+             String nestedMd = Files.readString(markdownRoot.resolve("classes/example/Outer.Nested.md"));
              String innerPy = Files.readString(root.resolve(version + "/pydoclet/Outer_Inner.py"));
              String nestedPy = Files.readString(root.resolve(version + "/pydoclet/Outer_Nested.py"));
              assertInnerClassConstructor(innerMd, nestedMd, innerPy, nestedPy, ts);
              assertNestedTypeParams(ts);
              String wildcardMd = markdownMember(md, "example.Api_wildcardDirections-Function-List-List-List-");
-            String angleMd = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/classes/example/AngleFixture.md"));
+            String angleMd = Files.readString(markdownRoot.resolve("classes/example/AngleFixture.md"));
             String angleHtml = Files.readString(root.resolve(version + "/webdoclet/fixture/example/AngleFixture.html"));
             String anglePy = Files.readString(root.resolve(version + "/pydoclet/AngleFixture.py"));
             String angleTs = Files.readString(root.resolve(version + "/tsdoclet/JsMacros-fixture.d.ts"));
@@ -545,7 +546,7 @@ public final class DocletLinksTest {
              // legacy generic method titles, which prepend a literal '<'.
              excludes(htmlMember(html, "mapRoundTrip-Map-"), "<<div class=\"typeParameter\">");
             String genericPy = Files.readString(root.resolve(version + "/pydoclet/Api_GenericFixture.py"));
-            String genericMd = Files.readString(root.resolve(version + "/mddoclet/content/fixture/" + version + "/classes/example/Api.GenericFixture.md"));
+            String genericMd = Files.readString(markdownRoot.resolve("classes/example/Api.GenericFixture.md"));
             String genericHtml = Files.readString(root.resolve(version + "/webdoclet/fixture/example/Api.GenericFixture.html"));
              contains(ts, "static readonly estimate: number;");
              assertEquals(normalizedSignature(wildcardMd),
@@ -737,8 +738,7 @@ public final class DocletLinksTest {
             if (Files.exists(root.resolve(version + "/pydoclet/UUID.py"))) {
                 throw new AssertionError("A type the reference does not document got a Python stub");
             }
-            if (Files.exists(root.resolve(version + "/mddoclet/content/fixture/" + version
-                + "/classes/java/util/UUID.md"))) {
+            if (Files.exists(markdownRoot.resolve("classes/java/util/UUID.md"))) {
                 throw new AssertionError("A type the reference does not document got a page");
             }
             contains(py, "LIMIT: Final[int]");
@@ -765,7 +765,6 @@ public final class DocletLinksTest {
             if (html.split(">Read-only", -1).length - 1 != 7) {
                 throw new AssertionError("Expected exactly seven read-only HTML fields");
             }
-            Path markdownRoot = root.resolve(version + "/mddoclet/content/fixture/" + version);
             String libraries = Files.readString(markdownRoot.resolve("libraries.md"));
             contains(libraries, "- [Demo](./libraries/example/Api.LibraryFixture.md) — A named global fixture.\n"
                 + "  - [Result](./libraries/example/Api.LibraryFixture.Result.md) — A returned supporting type, not a global library.");
