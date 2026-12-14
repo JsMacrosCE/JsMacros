@@ -111,8 +111,21 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                 description = "Generates $kind documentation for Minecraft $minecraft"
                 dependsOn(generate)
             }
-            if (kind != "Vitepress") {
-                val directory = when (kind) { "Py" -> "python"; "TS" -> "typescript"; else -> "web" }
+            if (kind == "TS") {
+                tasks.register<Sync>("copyTSDoc$suffix") {
+                    group = "documentation"
+                    description = "Assembles TypeScript headers and support files for Minecraft $minecraft"
+                    dependsOn(generateName)
+                    val hints = common.tasks.named<MinecraftTypeHints>("generateMinecraftTypeHints")
+                    from(rootProject.file("docs/typescript")) {
+                        exclude("headers/McIdsAndEnums.d.ts", "headers/McIdsAndEnums.local.d.ts")
+                    }
+                    from(hints.flatMap { it.output }) { into("headers") }
+                    into(File(targetRoot, "typescript"))
+                    preserve { include("headers/JsMacros-$modVersion.d.ts") }
+                }
+            } else if (kind != "Vitepress") {
+                val directory = if (kind == "Py") "python" else "web"
                 tasks.register<Copy>("copy${kind}Doc$suffix") {
                     group = "documentation"
                     description = "Copies $kind support files for Minecraft $minecraft"

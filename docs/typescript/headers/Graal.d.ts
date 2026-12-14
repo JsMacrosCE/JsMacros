@@ -68,9 +68,12 @@ declare namespace Java {
      */
     export function type<C extends string>(className: C): GetJava.Type$Graal<C>;
     export function type<C extends JavaTypeList | keyof GetJava.Primitives>(className: C): GetJava.Type$Graal<C>;
+    /**
+     * Converts a Java array or list to a JavaScript array.
+     * Sets and map views are not lists: convert those with `Array.from(...)`.
+     */
     export function from<T>(javaData: JavaArray<T>): T[];
     export function from<T>(javaData: JavaList<T>): T[];
-    export function from<T>(javaData: JavaCollection<T>): T[];
 
     /**
      * If toType is not present, converts to java.lang.Object[] by default
@@ -98,7 +101,7 @@ declare namespace GetJava {
 
     type Type$Graal<P, _K extends keyof Primitive<any> = 'type'> =
         IsStrictAny<P> extends true ? any :
-        P extends `${string}[]` ? (ArrayType<P> extends JavaArray<infer T> ? typeof Packages.java.lang.Array<T> : never) :
+        P extends `${string}[]` ? (ArrayType<P> extends JavaArray<infer T> ? JavaClass<JavaArray<T>> : never) :
         P extends keyof Primitives ? Primitives[P][_K] : Type<P>;
 
     type ArrayType<P, _K extends keyof Primitive<any> = 'type'> =
@@ -148,6 +151,11 @@ declare namespace GetJava {
 type CanOmitNamespace<T extends string> = T | OmitNamespace<T>;
 type OmitNamespace<T extends string> = T extends `minecraft:${infer P}` ? P : T;
 type CompleteNamespace<T extends string> = T extends `${string}:${string}` ? T : `minecraft:${T}`;
+/** A registry tag ID with an optional `#` and an optional `minecraft:` namespace. */
+type TagArgument<T extends string> = CanOmitNamespace<T> | (
+    // Add prefixed completions only for known literals; the base type keeps custom IDs valid.
+    T extends `${infer Id}` ? `#${CanOmitNamespace<Id>}` : never
+);
 
 type IsStrictAny<T> = 0 | 1 extends (T extends never ? 1 : 0) ? true : false;
 
@@ -322,17 +330,6 @@ declare namespace Packages {
 
             }
 
-            interface Array<T> extends globalThis.Array<T> {}
-            class Array<T> extends Object {
-                static readonly class: Class<JavaArray<any>>;
-                /** @deprecated */ static prototype: undefined;
-
-                constructor (length: int);
-
-                clone(): JavaArray<T>;
-
-            }
-
             interface StackTraceElement extends io.Serializable {}
             class StackTraceElement extends Object {
                 static readonly class: Class<StackTraceElement>;
@@ -388,7 +385,7 @@ declare namespace Packages {
 
             // by exporting this way, the types in popup will be shortened
             // for example Object will show up as `Object` instead of `Packages.java.lang.Object`
-            export { Class, Object, Interface, Comparable, Array, StackTraceElement, Throwable, Iterable }
+            export { Class, Object, Interface, Comparable, StackTraceElement, Throwable, Iterable }
 
         }
 
@@ -694,7 +691,19 @@ type JavaVarArgs<T> = T[] | [T[]];
 
 type JavaObject                = Packages.java.lang.Object;
 type JavaClass<T = any>        = Packages.java.lang.Class<T>;
-type JavaArray<T = any>        = Packages.java.lang.Array<T>;
+/**
+ * A Java array. It behaves like a script array for reads, iteration, and in-range writes, but has
+ * a fixed length. Use `Array.from(...)` for a growable copy.
+ */
+interface JavaArray<T = any> extends Array<T> {
+    readonly length: number;
+    push: never;
+    pop: never;
+    shift: never;
+    unshift: never;
+    splice: never;
+    clone(): JavaArray<T>;
+}
 type JavaCollection<T = any>   = Packages.java.util.Collection<T>;
 type JavaList<T = any>         = Packages.java.util.List<T>;
 type JavaSet<T = any>          = Packages.java.util.Set<T>;

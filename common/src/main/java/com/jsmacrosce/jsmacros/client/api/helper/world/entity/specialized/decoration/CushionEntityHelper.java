@@ -61,9 +61,12 @@ public class CushionEntityHelper extends EntityHelper<Entity> {
     /**
      * Returns the block position the cushion is attached to.
      *
-     * @return the attached block position, or {@code null} on versions without cushions
+     * @return the cushion's attachment position
      */
+    //? if <26.3 {
     @Nullable
+    //?}
+    @Override
     public BlockPosHelper getBlockPos() {
         //? if >=26.3 {
         /*return new BlockPosHelper(((Cushion) base).getPos());

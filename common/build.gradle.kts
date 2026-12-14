@@ -1,5 +1,6 @@
 import java.io.FilterReader
 import java.nio.file.Path
+import net.neoforged.nfrtgradle.CreateMinecraftArtifacts
 import org.gradle.api.tasks.testing.Test
 
 plugins {
@@ -11,8 +12,25 @@ plugins {
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
 
+// NeoForge ModDev skips recompilation on CI by default. That is fine for a
+// compile-only build, but the documentation tasks read the decompiled sources
+// and client resources that only the recompiled artifacts contain. Keep the
+// faster path for ordinary CI builds and request the full artifacts whenever
+// this invocation also produces docs or a distributable.
+val buildsDocumentation = gradle.startParameter.taskNames.any { request ->
+    val taskName = request.substringAfterLast(':')
+    taskName.contains("Doc", ignoreCase = true) ||
+        taskName.startsWith("generateMinecraft") ||
+        taskName in setOf("packageDevkit", "createDist", "publishMods", "verifyDistribution")
+}
+
 neoForge {
-    commonMod.propOrNull("neo_form_version")?.let { neoFormVersion = it }
+    commonMod.propOrNull("neo_form_version")?.let { version ->
+        enable {
+            neoFormVersion = version
+            isDisableRecompilation = System.getenv("CI") == "true" && !buildsDocumentation
+        }
+    }
 
     accessTransformers.from(
         layout.buildDirectory.file("generated/access-transformer/accesstransformer.cfg")
@@ -99,6 +117,47 @@ val generateAccessTransformer by tasks.registering(Copy::class) {
 
 tasks.named("createMinecraftArtifacts") {
     dependsOn(generateAccessTransformer)
+}
+
+val minecraftArtifacts = tasks.named<CreateMinecraftArtifacts>("createMinecraftArtifacts")
+val minecraftResourcesJar = minecraftArtifacts.flatMap {
+    it.resourcesArtifact
+        .orElse(it.gameJarWithSourcesArtifact)
+        .orElse(it.gameJarArtifact)
+}
+val minecraftSourcesJar = minecraftArtifacts.flatMap { it.gameSourcesArtifact.orElse(it.gameJarWithSourcesArtifact) }
+val fetchMinecraftLanguageMetadata by tasks.registering(MinecraftLanguageMetadata::class) {
+    group = "documentation"
+    description = "Fetches vanilla Minecraft $minecraft_version language metadata"
+    minecraftVersion.set(minecraft_version)
+    offline.set(gradle.startParameter.isOffline)
+    packMetadata.set(layout.buildDirectory.file("generated/minecraft-type-hints/pack.mcmeta"))
+}
+val minecraftReportsDirectory = layout.buildDirectory.dir("generated/minecraft-reports")
+val generateMinecraftReports by tasks.registering(JavaExec::class) {
+    group = "documentation"
+    description = "Exports vanilla Minecraft $minecraft_version data reports without starting the game"
+    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+    // Older NeoForm versions split the resources required by vanilla bootstrap into a separate JAR.
+    classpath = sourceSets.main.get().compileClasspath + files(minecraftResourcesJar)
+    mainClass.set("net.minecraft.data.Main")
+    jvmArgs("-Djava.awt.headless=true", "-XX:ActiveProcessorCount=2")
+    maxHeapSize = "512m"
+    val reportDirectory = minecraftReportsDirectory.get().asFile
+    args("--reports", "--output", reportDirectory.absolutePath)
+    workingDir = temporaryDir
+    outputs.dir(minecraftReportsDirectory)
+}
+tasks.register<MinecraftTypeHints>("generateMinecraftTypeHints") {
+    group = "documentation"
+    description = "Generates TypeScript ID and tag completions for Minecraft $minecraft_version"
+    minecraftVersion.set(minecraft_version)
+    minecraftResources.set(minecraftResourcesJar)
+    minecraftSources.set(minecraftSourcesJar)
+    languageMetadata.set(fetchMinecraftLanguageMetadata.flatMap { it.packMetadata })
+    registryReport.set(generateMinecraftReports.map { minecraftReportsDirectory.get().file("reports/registries.json") })
+    fallbackHeader.set(rootProject.layout.projectDirectory.file("docs/typescript/headers/McIdsAndEnums.d.ts"))
+    output.set(layout.buildDirectory.file("generated/typescript/McIdsAndEnums.d.ts"))
 }
 
 fletchingTable {

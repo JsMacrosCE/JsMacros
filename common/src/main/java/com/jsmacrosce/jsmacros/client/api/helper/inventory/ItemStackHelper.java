@@ -112,10 +112,10 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Whether this stack has the unbreakable component. This is distinct from
+     * Checks whether this stack has the unbreakable component. This is distinct from
      * {@link #isUnbreakableHidden()}, which reports tooltip visibility.
      *
-     * @return {@code true} if this item is unbreakable, {@code false} otherwise.
+     * @return whether the stack is unbreakable
      * @since 1.8.4
      */
     public boolean isUnbreakable() {
@@ -123,9 +123,9 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Whether this stack has the enchantable component and has no enchantments yet.
+     * Checks whether this stack has the enchantable component and no enchantments yet.
      *
-     * @return {@code true} if this item can be enchanted, {@code false} otherwise.
+     * @return whether the stack can be enchanted
      * @since 1.2.0
      */
     public boolean isEnchantable() {
@@ -133,9 +133,9 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Whether this stack has any enchantments, regardless of whether its item is enchantable.
+     * Checks whether this stack has any enchantments, even if its item is not enchantable.
      *
-     * @return {@code true} if the item is enchanted, {@code false} otherwise.
+     * @return whether the stack is enchanted
      * @since 1.8.4
      */
     public boolean isEnchanted() {
@@ -194,8 +194,8 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Whether this stack carries the given enchantment. A helper without a level matches any level;
-     * two helpers with levels match only when their levels are equal.
+     * Checks whether this stack carries the given enchantment. A helper without a level matches
+     * any level; two helpers with levels match only when their levels are equal.
      * <pre>
      * // the same enchantment, asked about at a level and without one
      * const reg = Client.getRegistryManager();
@@ -209,8 +209,7 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
      * </pre>
      *
      * @param enchantment the enchantment to check for
-     * @return {@code true} if the item is enchanted with the specified enchantment, {@code false}
-     * otherwise.
+     * @return whether the stack carries the enchantment
      * @since 1.8.4
      */
     public boolean hasEnchantment(EnchantmentHelper enchantment) {
@@ -218,16 +217,16 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Whether this stack carries the enchantment with the given id, regardless of its level.
+     * Checks whether this stack carries the enchantment with the given id, regardless of its
+     * level.
      *
-     * @param enchantment the id of the enchantment to check for
-     * @return {@code true} if the item is enchanted with the given enchantment, {@code false}
-     * otherwise.
+     * @param id the enchantment id, with or without the {@code minecraft} namespace
+     * @return whether this stack carries that enchantment
      * @since 1.8.4
      */
     @DocletReplaceParams("id: CanOmitNamespace<EnchantmentId>")
-    public boolean hasEnchantment(String enchantment) {
-        String toCheck = RegistryHelper.parseNameSpace(enchantment);
+    public boolean hasEnchantment(String id) {
+        String toCheck = RegistryHelper.parseNameSpace(id);
         return getEnchantments().stream().anyMatch(e -> e.getId().equals(toCheck));
     }
 
@@ -308,9 +307,9 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * The stack's effective maximum damage value minus the damage it has taken.
+     * Gets the remaining durability: {@link #getMaxDurability()} minus {@link #getDamage()}.
      *
-     * @return the current durability of this item.
+     * @return the remaining durability
      * @since 1.8.4
      */
     public int getDurability() {
@@ -333,9 +332,9 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * The damage value stored on this stack.
+     * Gets the damage this stack has taken out of {@link #getMaxDurability()}.
      *
-     * @return the damage taken by this item.
+     * @return the damage value stored on this stack
      * @since 1.8.4
      */
     public int getDamage() {
@@ -343,10 +342,9 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * The stack's effective maximum damage, including any override on the stack.
-     * Like {@link #getMaxDurability()}, this returns zero if the component is absent.
+     * Alias for {@link #getMaxDurability()}.
      *
-     * @return the maximum damage a stack can sustain
+     * @return the maximum durability of this item
      * @since 1.8.4
      */
     public int getMaxDamage() {
@@ -416,7 +414,7 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Reads this stack's effective components and its changes from the item's defaults.
+     * Gets this stack's components, including changes from the item's defaults.
      *
      * @return a read-only view that reflects changes to this stack
      * @since 2.3.0
@@ -729,9 +727,10 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Returns whether this stack has a can-destroy restriction component.
+     * Checks whether this stack has a can-destroy component, which lists blocks an adventure-mode
+     * player may break with it. See {@link #getDestroyRestrictions()}.
      *
-     * @return {@code true} if the can destroy flag is set, {@code false} otherwise.
+     * @return whether the component is present
      * @since 1.8.4
      */
     public boolean hasDestroyRestrictions() {
@@ -739,9 +738,10 @@ public class ItemStackHelper extends BaseHelper<ItemStack> {
     }
 
     /**
-     * Returns whether this stack has a can-place-on restriction component.
+     * Checks whether this stack has a can-place-on component, which lists blocks it may be placed
+     * on in adventure mode. See {@link #getPlaceRestrictions()}.
      *
-     * @return {@code true} if the can place on flag is set, {@code false} otherwise.
+     * @return whether the component is present
      * @since 1.8.4
      */
     public boolean hasPlaceRestrictions() {

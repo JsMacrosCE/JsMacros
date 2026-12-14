@@ -21,9 +21,4 @@ public interface MixinMannequin {
     Component jsmacros$getDescription();
 
 }
-*///?} else {
-@ApiStatus.Internal
-@DocletIgnore
-public interface MixinMannequin {
-}
-//?}
+*///?}

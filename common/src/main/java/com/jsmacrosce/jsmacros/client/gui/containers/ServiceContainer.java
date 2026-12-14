@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.gui.overlays.TextOverlay;
 import com.jsmacrosce.jsmacros.client.gui.screens.MacroScreen;
-import com.jsmacrosce.jsmacros.client.gui.screens.ServiceScreen;
 import com.jsmacrosce.jsmacros.core.service.ServiceManager;
 import com.jsmacrosce.jsmacros.core.service.ServiceTrigger;
 import com.jsmacrosce.wagyourgui.containers.MultiElementContainer;
@@ -26,7 +25,7 @@ public class ServiceContainer extends MultiElementContainer<MacroScreen> {
     protected Button runningBtn;
     protected Button delBtn;
 
-    public ServiceContainer(int x, int y, int width, int height, Font textRenderer, ServiceScreen parent, String service) {
+    public ServiceContainer(int x, int y, int width, int height, Font textRenderer, MacroScreen parent, String service) {
         super(x, y, width, height, textRenderer, parent);
         this.service = service;
         init();

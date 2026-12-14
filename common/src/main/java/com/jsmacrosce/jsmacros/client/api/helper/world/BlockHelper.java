@@ -89,8 +89,10 @@ public class BlockHelper extends BaseHelper<Block> {
     }
 
     /**
-     * Tests whether the block's default state is non-solid and non-liquid.
-     * @return {@code true} if its default state is non-solid and non-liquid.
+     * Checks whether a mob can spawn inside the block's default state, which requires it to be
+     * non-solid and non-liquid.
+     *
+     * @return whether a mob can spawn inside the block
      * @since 1.6.5
      */
     public boolean canMobSpawnInside() {
@@ -98,8 +100,9 @@ public class BlockHelper extends BaseHelper<Block> {
     }
 
     /**
-     * Returns whether this block's shape is marked dynamic.
-     * @return {@code true} if its shape is dynamic.
+     * Checks whether the block has a dynamic shape, such as bamboo or scaffolding.
+     *
+     * @return whether the block has a dynamic shape
      * @since 1.6.5
      */
     public boolean hasDynamicBounds() {
@@ -107,8 +110,10 @@ public class BlockHelper extends BaseHelper<Block> {
     }
 
     /**
-     * Returns this block's explosion resistance.
-     * @return the explosion resistance value.
+     * Gets the block's explosion resistance. Higher values resist more; obsidian is {@code 1200}
+     * and bedrock is {@code 3,600,000}.
+     *
+     * @return the explosion resistance
      * @since 1.6.5
      */
     public float getBlastResistance() {
@@ -116,8 +121,10 @@ public class BlockHelper extends BaseHelper<Block> {
     }
 
     /**
-     * Returns this block's jump factor.
-     * @return the jump factor multiplier.
+     * Gets the factor applied to an entity's jump velocity when this block is below it. Most
+     * blocks use {@code 1.0}; honey blocks use {@code 0.5}.
+     *
+     * @return the jump velocity factor
      * @since 1.6.5
      */
     public float getJumpVelocityMultiplier() {
@@ -125,8 +132,9 @@ public class BlockHelper extends BaseHelper<Block> {
     }
 
     /**
-     * Returns this block's friction value.
-     * @return the friction value.
+     * Gets the block's friction. Most blocks use {@code 0.6}; ice uses {@code 0.98}.
+     *
+     * @return the friction value
      * @since 1.6.5
      */
     public float getSlipperiness() {
@@ -144,8 +152,10 @@ public class BlockHelper extends BaseHelper<Block> {
     }
 
     /**
-     * Returns this block's entity movement speed factor.
-     * @return the speed factor multiplier.
+     * Gets the factor applied to an entity's movement speed on this block. Most blocks use
+     * {@code 1.0}; soul sand and honey blocks use {@code 0.4}.
+     *
+     * @return the speed factor
      * @since 1.6.5
      */
     public float getVelocityMultiplier() {
@@ -172,7 +182,7 @@ public class BlockHelper extends BaseHelper<Block> {
      * @return {@code true} if this block is in the tag
      * @since 2.1.0
      */
-    @DocletReplaceParams("tag: CanOmitNamespace<BlockTag>")
+    @DocletReplaceParams("tag: TagArgument<BlockTag>")
     public boolean hasTag(String tag) {
         String id = tag.startsWith("#") ? tag.substring(1) : tag;
         return base.builtInRegistryHolder().is(TagKey.create(Registries.BLOCK, RegistryHelper.parseIdentifier(id)));

@@ -4,6 +4,7 @@ import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.world.item.trading.MerchantOffer;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.access.IMerchantScreen;
+import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.TradeOfferHelper;
 
 import java.util.LinkedList;
@@ -44,6 +45,63 @@ public class VillagerInventory extends Inventory<MerchantScreen> {
         ((IMerchantScreen) inventory).jsmacros_selectIndex(index);
         return this;
     }
+
+    //? if >=26.4 {
+    /*/^*
+     * Returns whether a trade has been selected in this screen. Repeating a trade is only possible
+     * after a selection.
+     *
+     * @return {@code true} after a trade was selected
+     * @since 2.4.0
+     ^/
+    public boolean hasSelectedTrade() {
+        return inventory != null && ((IMerchantScreen) inventory).jsmacros_hasSelectedTrade();
+    }
+
+    /^*
+     * Returns the selected offer's zero-based position in {@link #getTrades()}.
+     *
+     * @return the selected offer index, or {@code -1} when no trade has been selected
+     * @since 2.4.0
+     ^/
+    public int getSelectedTradeIndex() {
+        if (inventory == null) {
+            return -1;
+        }
+        IMerchantScreen screen = (IMerchantScreen) inventory;
+        return screen.jsmacros_hasSelectedTrade() ? screen.jsmacros_getSelectedOfferIndex() : -1;
+    }
+
+    /^*
+     * Repeats the selected trade using the merchant screen's native repeat action. This selects the
+     * same offer again and moves its inputs; it does not complete a purchase. The screen, input
+     * state and selection are revalidated when the action runs.
+     * <p>
+     * On the client thread the return value reports whether the native repeat ran. From another
+     * thread the request is queued and {@code true} reports that it was accepted.
+     *
+     * @return {@code true} when the repeat ran or a valid request was accepted
+     * @since 2.4.0
+     ^/
+    public boolean repeatLastTrade() {
+        if (mc.isSameThread()) {
+            return jsmacros$repeatTrade();
+        }
+        if (inventory == null || GuiCompat.screen(mc) != inventory || inventory.isInputCaptured()) {
+            return false;
+        }
+        mc.schedule(this::jsmacros$repeatTrade);
+        return true;
+    }
+
+    private boolean jsmacros$repeatTrade() {
+        if (inventory == null || GuiCompat.screen(mc) != inventory || inventory.isInputCaptured()) {
+            return false;
+        }
+        IMerchantScreen screen = (IMerchantScreen) inventory;
+        return screen.jsmacros_hasSelectedTrade() && screen.jsmacros_tryRepeatTrade();
+    }
+    *///?}
 
     /**
      * Returns the trader's current experience value from the menu.

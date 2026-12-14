@@ -39,9 +39,4 @@ public interface MixinItemRenderer {
     );
 
 }
-*///?} else {
-@ApiStatus.Internal
-@DocletIgnore
-public interface MixinItemRenderer {
-}
-//?}
+*///?}

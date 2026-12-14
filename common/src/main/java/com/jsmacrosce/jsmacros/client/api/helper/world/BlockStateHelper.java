@@ -11,6 +11,8 @@ import com.jsmacrosce.doclet.DocletReplaceParams;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.client.api.classes.RegistryHelper;
 
+import java.util.List;
+
 /**
  * Represents one particular state of a block, including its property values. It extends
  * {@link StateHelper} with block-specific queries; {@link #getUniversal()} exposes properties as
@@ -57,6 +59,23 @@ public class BlockStateHelper extends StateHelper<BlockState> {
     }
 
     /**
+     * Gets one property value by name, using the same names and value spellings as
+     * {@link #toMap()}. Use this for a property without a typed accessor.
+     *
+     * @param name the property name, such as {@code "age"} or {@code "vertical_direction"}
+     * @return the property's current value name
+     * @throws IllegalArgumentException if the state has no property with that name
+     * @since 2.4.0
+     */
+    public String getProperty(String name) {
+        String value = toMap().get(name);
+        if (value == null) {
+            throw new IllegalArgumentException("Block state has no property '" + name + "'");
+        }
+        return value;
+    }
+
+    /**
      * Returns whether this state's block belongs to the supplied block tag. Tag membership is
      * per block, not per state, and is data-driven, so it can differ between loaded datapacks.
      * Unknown tags and tags from other registries return {@code false}.
@@ -65,7 +84,7 @@ public class BlockStateHelper extends StateHelper<BlockState> {
      * @return {@code true} if this state's block is in the tag
      * @since 2.1.0
      */
-    @DocletReplaceParams("tag: CanOmitNamespace<BlockTag>")
+    @DocletReplaceParams("tag: TagArgument<BlockTag>")
     public boolean hasTag(String tag) {
         String id = tag.startsWith("#") ? tag.substring(1) : tag;
         return base.is(TagKey.create(Registries.BLOCK, RegistryHelper.parseIdentifier(id)));
@@ -314,6 +333,28 @@ public class BlockStateHelper extends StateHelper<BlockState> {
      */
     public UniversalBlockStateHelper getUniversal() {
         return new UniversalBlockStateHelper(base);
+    }
+
+    /**
+     * Gets the sound event ids in break, step, place, hit, and fall order. On 26.4 and later,
+     * missing events are skipped, a state with no named sound set returns an empty list, and
+     * resolving a named set needs the connected server's registry.
+     *
+     * @return the present sound event ids, or an empty list when the state has no named set
+     * @throws IllegalStateException if the state names a sound set but there is no connection
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<SoundId>")
+    public List<String> getSoundEventIds() {
+        //? if >=26.4 {
+        /*BlockSoundSetHelper sounds = new RegistryHelper().getBlockSoundSet(this);
+        return sounds == null ? List.of() : sounds.getSoundEventIds();
+        *///?} else {
+        var sound = base.getSoundType();
+        return List.of(sound.getBreakSound().location().toString(), sound.getStepSound().location().toString(),
+                sound.getPlaceSound().location().toString(), sound.getHitSound().location().toString(),
+                sound.getFallSound().location().toString());
+        //?}
     }
 
     @Override

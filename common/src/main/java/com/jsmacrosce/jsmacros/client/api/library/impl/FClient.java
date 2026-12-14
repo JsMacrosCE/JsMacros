@@ -30,6 +30,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.RegistryHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.OptionsHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.PacketByteBufferHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.social.SocialHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.ServerInfoHelper;
 import com.jsmacrosce.jsmacros.client.tick.TickBasedEvents;
@@ -47,6 +48,8 @@ import com.jsmacrosce.jsmacros.core.library.PerExecLibrary;
 import java.io.IOException;
 import java.net.UnknownHostException;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Semaphore;
 import java.util.function.Supplier;
@@ -62,8 +65,19 @@ import net.minecraft.client.CloudStatus;
 import java.util.Locale;
 *///?}
 
+//? if >=1.21.10 {
+/*import com.jsmacrosce.doclet.DocletDeclareType;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
+import net.minecraft.resources.ResourceLocation;
+*///?}
 //? if >=26.4 {
-/*import net.minecraft.network.QueryProperties;
+/*import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+import net.minecraft.network.QueryProperties;
+import net.minecraft.resources.ResourceKey;
+*///?} else if >=1.21.10 {
+/*import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 *///?}
 
 /**
@@ -251,6 +265,19 @@ public class FClient extends PerExecLibrary {
     }
 
     /**
+     * Returns a helper for reading the client's social state and opening the vanilla social
+     * screens. Snapshots are read-only copies, so call the getter again after friends, requests,
+     * or the player list change. Screen-state methods read the currently open screen and should
+     * be called on the client thread.
+     *
+     * @return a helper for the social features available on this Minecraft version
+     * @since 2.4.0
+     */
+    public SocialHelper getSocial() {
+        return new SocialHelper();
+    }
+
+    /**
      * Returns the version identifier with which the game was launched.
      *
      * @return the current minecraft version as a {@link String String}.
@@ -368,8 +395,33 @@ public class FClient extends PerExecLibrary {
         //?}
     }
 
+    /**
+     * Queues a connection using the supplied server address query properties. Minecraft 26.4
+     * and later send the properties with the destination address.
+     *
+     * @param ip server host name or address
+     * @param port server port
+     * @param queryProperties query properties to attach to the address; may be {@code null} or empty
+     * @throws UnsupportedOperationException before Minecraft 26.4 for nonempty query properties
+     * @since 2.4.0
+     */
+    public void connect(String ip, int port, @Nullable Map<String, String> queryProperties) {
+        Map<String, String> requested = queryProperties == null ? Map.of() : Map.copyOf(queryProperties);
+        //? if >=26.4 {
+        /*connect(() -> new ServerAddress(ip, port, QueryProperties.fromMap(requested)));
+        *///?} else {
+        if (!requested.isEmpty()) {
+            throw new UnsupportedOperationException("Server query properties require Minecraft 26.4 or later");
+        }
+        connect(ip, port);
+        //?}
+    }
+
     private void connect(Supplier<ServerAddress> serverAddress) {
         mc.execute(() -> {
+            // Validate and build the destination before touching the open world, so bad input
+            // cannot disconnect a working session.
+            ServerAddress address = serverAddress.get();
             boolean localServer = mc.isLocalServer();
             if (mc.level != null) {
                 mc.level.disconnect(
@@ -383,7 +435,6 @@ public class FClient extends PerExecLibrary {
             } else {
                 mc.disconnect(new GenericMessageScreen(Component.nullToEmpty("")),false);
             }
-            ServerAddress address = serverAddress.get();
             // Minecraft uses the ServerData address for Quick Play history and chat reports.
             //? if >=26.4 {
             /*String displayAddress = new ServerAddress(address.getHost(), address.getPort(), QueryProperties.EMPTY).toString();
@@ -758,5 +809,111 @@ public class FClient extends PerExecLibrary {
     public void setClipboard(String text) {
         mc.keyboardHandler.setClipboard(text);
     }
+
+    //? if >=26.4 {
+    /*
+    private static ResourceKey<DebugScreenEntry> debugEntryKey(String entry) {
+        ResourceLocation id = ResourceLocation.tryParse(entry);
+        if (id == null || !BuiltInClientRegistries.DEBUG_SCREEN_ENTRY.containsKey(id)) {
+            throw new IllegalArgumentException("Unknown debug screen entry: " + entry);
+        }
+        return ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, id);
+    }
+
+    private static Set<ResourceLocation> debugEntryIds() {
+        return BuiltInClientRegistries.DEBUG_SCREEN_ENTRY.keySet();
+    }
+    *///?} else if >=1.21.10 {
+    /*
+    private static ResourceLocation debugEntryKey(String entry) {
+        ResourceLocation id = ResourceLocation.tryParse(entry);
+        if (id == null || !DebugScreenEntries.allEntries().containsKey(id)) {
+            throw new IllegalArgumentException("Unknown debug screen entry: " + entry);
+        }
+        return id;
+    }
+
+    private static Set<ResourceLocation> debugEntryIds() {
+        return DebugScreenEntries.allEntries().keySet();
+    }
+    *///?}
+
+    //? if >=1.21.10 {
+    /*
+    /^*
+     * Gets the namespaced ids of every entry registered for the F3 debug screen, sorted. The list
+     * includes entries whose status is {@code "never"} and entries added in 26.4, such as
+     * {@code minecraft:chunk_section_status}, {@code minecraft:chunk_load_status}, and
+     * {@code minecraft:lightmap_texture}.
+     *
+     * @return all registered debug screen entry ids
+     * @since 2.4.0
+     ^/
+    public List<String> getDebugEntries() {
+        return debugEntryIds().stream()
+                .map(ResourceLocation::toString)
+                .sorted()
+                .collect(Collectors.toList());
+    }
+    *///?}
+
+    //? if >=1.21.11 {
+    /*private static final DebugScreenEntryStatus DEBUG_IN_OVERLAY = DebugScreenEntryStatus.IN_OVERLAY;
+    *///?} else if >=1.21.10 {
+    /*private static final DebugScreenEntryStatus DEBUG_IN_OVERLAY = DebugScreenEntryStatus.IN_F3;
+    *///?}
+
+    //? if >=1.21.10 {
+    /*
+    /^*
+     * Gets the saved visibility of an F3 debug screen entry. Entries without an explicit setting
+     * report {@code "never"}. The values are {@code "always_on"} (always active),
+     * {@code "in_overlay"} (active only while the debug overlay is visible), and {@code "never"}.
+     * The id may omit the {@code minecraft:} namespace.
+     * <p>
+     * Reads the client's live status map without synchronization. Call it on the client thread,
+     * such as from a {@code Tick} handler, when the result must match a concurrent debug-options
+     * change.
+     *
+     * @param entry the debug screen entry id
+     * @return the entry's saved visibility
+     * @throws IllegalArgumentException if the id is invalid or no such entry is registered
+     * @since 2.4.0
+     ^/
+    @DocletReplaceReturn("DebugEntryStatus")
+    public String getDebugEntryStatus(String entry) {
+        return switch (mc.debugEntries.getStatus(debugEntryKey(entry))) {
+            case ALWAYS_ON -> "always_on";
+            case NEVER -> "never";
+            default -> "in_overlay";
+        };
+    }
+
+    /^*
+     * Sets the saved visibility of an F3 debug screen entry and saves the debug profile, like the
+     * vanilla debug options screen. The change is applied on the client thread; when called from a
+     * script thread, it may not be visible until the client processes its tasks. The values are
+     * {@code "always_on"}, {@code "in_overlay"}, and {@code "never"}; matching is case-insensitive
+     * and ignores underscores. No restart is required. The id may omit the
+     * {@code minecraft:} namespace.
+     *
+     * @param entry  the debug screen entry id
+     * @param status the new visibility
+     * @throws IllegalArgumentException if the id or status is invalid or the entry is not registered
+     * @since 2.4.0
+     ^/
+    @DocletReplaceParams("entry: string, status: DebugEntryStatus")
+    @DocletDeclareType(name = "DebugEntryStatus", type = "'always_on' | 'in_overlay' | 'never'")
+    public void setDebugEntryStatus(String entry, String status) {
+        var key = debugEntryKey(entry);
+        DebugScreenEntryStatus newStatus = switch (status.toLowerCase(Locale.ROOT).replace("_", "")) {
+            case "alwayson" -> DebugScreenEntryStatus.ALWAYS_ON;
+            case "inoverlay" -> DEBUG_IN_OVERLAY;
+            case "never" -> DebugScreenEntryStatus.NEVER;
+            default -> throw new IllegalArgumentException("Unknown debug entry status: " + status);
+        };
+        mc.execute(() -> mc.debugEntries.setStatus(key, newStatus));
+    }
+    *///?}
 
 }

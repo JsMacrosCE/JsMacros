@@ -33,8 +33,8 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * // the point where the ray landed is on all three kinds
  * if (target !== null) { Chat.log(target.getPos()); }
  * </pre>
+ * 
  * @param <T> the Minecraft hit-result type wrapped by this helper
- *
  * @author aMelonRind
  * @since 1.9.1
  */

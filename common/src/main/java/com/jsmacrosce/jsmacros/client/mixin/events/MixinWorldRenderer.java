@@ -218,7 +218,7 @@ public class MixinWorldRenderer {
     ) {
         jsmacrosce_addGizmoPass(frameGraphBuilder, cameraState, modelViewMatrix);
     }
-    */    //? } else if >1.21.8 {
+    *///? } else if >1.21.8 {
     /*// Inject after the cloud/weather passes so clouds do not draw over surfaces.
     @Inject(method = "addLateDebugPass", at = @At("HEAD"))
     private void onRenderMain(

@@ -3,6 +3,9 @@ package com.jsmacrosce.jsmacros.client.api.helper.world;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=26.4 {
+/*import net.minecraft.world.level.block.CrackingIceBlock;
+*///?}
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -301,7 +304,10 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
     }
 
     /**
-     * @return the {@code ATTACHED} property's value; present on tripwire hooks.
+     * Returns the {@code ATTACHED} property's value. The property is used by tripwire hooks and
+     * by icicles, where it marks a merged or attached tip.
+     *
+     * @return the {@code ATTACHED} property's value
      * @since 1.8.4
      */
     public boolean isAttached() {
@@ -827,7 +833,10 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
     }
 
     /**
-     * @return the serialized name of the {@code VERTICAL_DIRECTION} property.
+     * Returns the serialized name of the {@code VERTICAL_DIRECTION} property, which is also the
+     * icicle's tip direction. The value is {@code "up"} or {@code "down"}.
+     *
+     * @return the serialized vertical direction
      * @since 1.8.4
      */
     public String getVerticalDirection() {
@@ -835,7 +844,11 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
     }
 
     /**
-     * @return the serialized name of the {@code DRIPSTONE_THICKNESS}/{@code SPELEOTHEM_THICKNESS} property.
+     * Returns the serialized name of the {@code DRIPSTONE_THICKNESS}/{@code SPELEOTHEM_THICKNESS}
+     * property. Icicles use the values {@code "base"}, {@code "frustum"}, {@code "middle"},
+     * {@code "tip"} and {@code "tip_merge"}.
+     *
+     * @return the serialized thickness
      * @since 1.8.4
      */
     public String getThickness() {
@@ -879,13 +892,16 @@ public class UniversalBlockStateHelper extends BlockStateHelper {
             BlockStateProperties.AGE_5,
             BlockStateProperties.AGE_7,
             BlockStateProperties.AGE_15,
-            BlockStateProperties.AGE_25
+            BlockStateProperties.AGE_25,
+            //? if >=26.4 {
+            /*CrackingIceBlock.AGE
+            *///?}
     };
 
     /**
      * Returns the value of the first present property in the helper's configured order: {@code AGE_1},
      * {@code AGE_2}, {@code AGE_3}, {@code AGE_4}, {@code AGE_5}, {@code AGE_7}, {@code AGE_15},
-     * then {@code AGE_25}. No scaling is applied between properties.
+     * {@code AGE_25}, then {@code CrackingIceBlock.AGE} on Minecraft 26.4 and later.
      *
      * @return the value of the first present age property.
      * @throws IllegalStateException if the state has none of the age properties.

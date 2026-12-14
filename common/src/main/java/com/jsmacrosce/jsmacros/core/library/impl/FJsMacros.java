@@ -1104,12 +1104,6 @@ public class FJsMacros extends PerExecLibrary {
      *
      * // Change the filter without replacing the listener.
      * near.setBlockId("minecraft:furnace").setUpdateType("ENTITY");
-     *
-     * // A modulus filterer can be used with any event.
-     * JsMacros.on("Tick", JsMacros.createModulusEventFilterer(20),
-     *   JavaWrapper.methodToJava(function () {
-     *     Chat.log("about a second went by");
-     *   }));
      * </pre>
      * @param event registered event name with an available filterer class
      * @return a new filterer for the event

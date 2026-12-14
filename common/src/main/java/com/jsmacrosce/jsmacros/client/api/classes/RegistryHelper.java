@@ -13,24 +13,41 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletReplaceParams;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.doclet.DocletReplaceTypeParams;
+import com.jsmacrosce.jsmacros.client.api.helper.DamageTypeHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.StatusEffectHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.CreativeItemStackHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.EnchantmentHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.inventory.JukeboxSongHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockStateHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.FluidStateHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
 
+//? if >=26.2 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.mob.SulfurCubeArchetypeHelper;
+*///? }
+
+//? if >=26.3 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.inventory.BlockTransformerHelper;
+*///?}
+//? if >=26.4 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.inventory.DispenseBehaviorListHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.world.BlockSoundSetHelper;
+*///? }
+
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -433,6 +450,57 @@ public class RegistryHelper {
     }
 
     /**
+     * Gets the default state of the built-in fluid named by {@code id} with the supplied
+     * properties applied. An unknown id resolves to the empty fluid, and applying a property to
+     * that state throws because it has none.
+     *
+     * @param id the fluid's id
+     * @param properties fluid property names and value spellings, as accepted by
+     *                   {@link FluidStateHelper#with(String, String)}
+     * @return a {@link FluidStateHelper} for the default fluid state with the properties set
+     * @throws IllegalArgumentException if a property is absent or a value is invalid
+     * @since 2.4.0
+     */
+    @DocletReplaceParams("id: CanOmitNamespace<FluidId>, properties: JavaMap<string, string>")
+    public FluidStateHelper getFluidState(String id, Map<String, String> properties) {
+        return getFluidState(id).with(properties);
+    }
+
+    /**
+     * Lists damage type ids from the connected server's registry, sorted. Types are data-driven
+     * and reflect the server's data packs. A connection is required.
+     *
+     * @return the registered damage type ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<DamageTypeId>")
+    public List<String> getDamageTypeIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.DAMAGE_TYPE).listElements()
+                .map(holder -> holder.getRegisteredName())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Gets a damage type from the connected server's registry by id. Useful for reading its tags;
+     * health-change events do not carry the damage source. Unknown ids return {@code null}.
+     *
+     * @param id the damage type id; the {@code minecraft:} namespace can be omitted
+     * @return a helper for the damage type, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<DamageTypeId>")
+    public DamageTypeHelper getDamageType(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.DAMAGE_TYPE)
+                .get(ResourceKey.create(Registries.DAMAGE_TYPE, parseIdentifier(id)))
+                .map(DamageTypeHelper::new)
+                .orElse(null);
+    }
+
+    /**
      * Returns ids from the built-in world-generation feature registry, independent of the
      * connected server's data packs.
      *
@@ -474,6 +542,90 @@ public class RegistryHelper {
     }
 
     /**
+     * Gets ids from the connected server's jukebox-song registry. The ids are data-driven, so
+     * clients can have songs that are not in the local built-in list. A connection is required.
+     *
+     * @return the registered jukebox-song ids
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<JukeboxSongId>")
+    public List<String> getJukeboxSongIds() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
+    }
+
+    /**
+     * Gets a song from the connected server's registry by id. A connection is required.
+     *
+     * @param id the song's id, with or without its namespace
+     * @return a helper for the song
+     * @throws java.util.NoSuchElementException if the id is not in the connected server's registry
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    @DocletReplaceParams("id: CanOmitNamespace<JukeboxSongId>")
+    public JukeboxSongHelper getJukeboxSong(String id) {
+        return new JukeboxSongHelper(mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).get(parseIdentifier(id)).orElseThrow());
+    }
+
+    /**
+     * Gets every jukebox song in the connected server's registry. A connection is required.
+     *
+     * @return the registered jukebox songs
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     */
+    public List<JukeboxSongHelper> getJukeboxSongs() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).listElements()
+                .map(JukeboxSongHelper::new)
+                .collect(Collectors.toList());
+    }
+
+    //? if >=26.2 {
+    /*/^*
+     * Lists sulfur-cube archetype ids from the connected server's registry. Archetypes are
+     * data-driven, and data packs can add or replace them. A connection is required.
+     *
+     * @return the registered archetype ids
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    @DocletReplaceReturn("JavaList<SulfurCubeArchetypeId>")
+    public List<String> getSulfurCubeArchetypeIds() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE).keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
+    }
+
+    /^*
+     * Gets a sulfur-cube archetype from the connected server's registry by id. A connection is
+     * required.
+     *
+     * @param id the archetype's id, with or without its namespace
+     * @return a helper for the archetype
+     * @throws java.util.NoSuchElementException if the id is not in the connected server's registry
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    @DocletReplaceParams("id: CanOmitNamespace<SulfurCubeArchetypeId>")
+    public SulfurCubeArchetypeHelper getSulfurCubeArchetype(String id) {
+        return new SulfurCubeArchetypeHelper(mc.getConnection().registryAccess().lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE).get(parseIdentifier(id)).orElseThrow());
+    }
+
+    /^*
+     * Gets every sulfur-cube archetype in the connected server's registry. A connection is
+     * required.
+     *
+     * @return the registered archetypes
+     * @throws NullPointerException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    public List<SulfurCubeArchetypeHelper> getSulfurCubeArchetypes() {
+        return mc.getConnection().registryAccess().lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE).listElements()
+                .map(SulfurCubeArchetypeHelper::new)
+                .collect(Collectors.toList());
+    }
+    *///? }
+
+    /**
      * Returns identifiers for particle types in the local built-in registry, not individual
      * particle instances or their parameters.
      *
@@ -483,6 +635,19 @@ public class RegistryHelper {
     @DocletReplaceReturn("JavaList<ParticleTypeId>")
     public List<String> getParticleTypeIds() {
         return BuiltInRegistries.PARTICLE_TYPE.keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
+    }
+
+    /**
+     * Lists sound event ids registered in the client, such as
+     * {@code minecraft:entity.frostbite.throw} on 26.4. These are sound events, not the audio files
+     * a resource pack provides.
+     *
+     * @return the registered sound event ids
+     * @since 2.4.0
+     */
+    @DocletReplaceReturn("JavaList<SoundId>")
+    public List<String> getSoundEventIds() {
+        return BuiltInRegistries.SOUND_EVENT.keySet().stream().map(ResourceLocation::toString).toList();
     }
 
     /**
@@ -660,6 +825,125 @@ public class RegistryHelper {
     public List<String> getPotionTypeIds() {
         return BuiltInRegistries.POTION.keySet().stream().map(ResourceLocation::toString).collect(Collectors.toList());
     }
+
+    //? if >=26.4 {
+/*
+    /^*
+     * Lists named dispense behavior lists from the connected server's registry, sorted. The list
+     * reflects data-pack additions, and a connection is required.
+     *
+     * @return the registered behavior-list ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @DocletReplaceReturn("JavaList<DispenseBehaviorId>")
+    public List<String> getDispenseBehaviorIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.DISPENSE_BEHAVIOR).listElementIds()
+                .map(key -> key.identifier().toString())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /^*
+     * Gets a named dispense behavior list by id. The helper keeps the configured step order, and
+     * unknown ids return {@code null}.
+     *
+     * @param id the dispense behavior list id; the {@code minecraft:} namespace can be omitted
+     * @return the behavior list, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<DispenseBehaviorId>")
+    public DispenseBehaviorListHelper getDispenseBehavior(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.DISPENSE_BEHAVIOR)
+                .get(ResourceKey.create(Registries.DISPENSE_BEHAVIOR, parseIdentifier(id)))
+                .map(DispenseBehaviorListHelper::new)
+                .orElse(null);
+    }
+
+    /^*
+     * Lists block sound sets from the connected server's registry, sorted. The list reflects
+     * data-pack additions, and a connection is required.
+     *
+     * @return the registered block sound set ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @DocletReplaceReturn("JavaList<BlockSoundSetId>")
+    public List<String> getBlockSoundSetIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET).listElementIds()
+                .map(key -> key.identifier().toString())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /^*
+     * Gets a block sound set by id. Unknown ids return {@code null}.
+     *
+     * @param id the block sound set id; the {@code minecraft:} namespace can be omitted
+     * @return the sound set, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<BlockSoundSetId>")
+    public BlockSoundSetHelper getBlockSoundSet(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET)
+                .get(ResourceKey.create(Registries.BLOCK_SOUND_SET, parseIdentifier(id)))
+                .map(BlockSoundSetHelper::new)
+                .orElse(null);
+    }
+
+    /^*
+     * Gets the sound set named by a block state's {@code getSounds()} value. States without a
+     * named set return {@code null}.
+     *
+     * @param state the block state to read
+     * @return the sound set, or {@code null} if the state has no named set or the set is unknown
+     * @throws IllegalStateException if the state names a sound set but there is no connection
+     * @since 2.4.0
+     ^/
+    @Nullable
+    public BlockSoundSetHelper getBlockSoundSet(BlockStateHelper state) {
+        return state.getRaw().getSounds()
+                .flatMap(key -> getWrapperLookup().lookupOrThrow(Registries.BLOCK_SOUND_SET).get(key))
+                .map(BlockSoundSetHelper::new)
+                .orElse(null);
+    }
+    *///?}
+
+    //? if >=26.3 {
+/*
+    /^*
+     * Lists block transformer ids from the connected server's registry, sorted. Includes ids added
+     * by data packs, and a connection is required.
+     *
+     * @return the registered block transformer ids
+     * @throws IllegalStateException if there is no connection to read the registry from
+     * @since 2.4.0
+     ^/
+    @DocletReplaceReturn("JavaList<BlockTransformerId>")
+    public List<String> getBlockTransformerIds() {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_TRANSFORMER).listElementIds()
+                .map(key -> key.identifier().toString())
+                .sorted()
+                .toList();
+    }
+
+    /^*
+     * Gets a block transformer by id. Unknown ids return {@code null}; this describes the
+     * configuration without transforming a block.
+     *
+     * @param id the block transformer id; the {@code minecraft:} namespace can be omitted
+     * @return the transformer, or {@code null} if the id is unknown
+     * @throws IllegalStateException if there is no connection to read the registry from
+     ^/
+    @Nullable
+    @DocletReplaceParams("id: CanOmitNamespace<BlockTransformerId>")
+    public BlockTransformerHelper getBlockTransformer(String id) {
+        return getWrapperLookup().lookupOrThrow(Registries.BLOCK_TRANSFORMER)
+                .get(ResourceKey.create(Registries.BLOCK_TRANSFORMER, parseIdentifier(id)))
+                .map(BlockTransformerHelper::new)
+                .orElse(null);
+    }
+    *///?}
 
     /**
      * Parses an identifier string without looking it up in a registry. A missing namespace is

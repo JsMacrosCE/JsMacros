@@ -66,6 +66,7 @@
   "jsmacrosce.setvalue": "Set Value",
   "jsmacrosce.setprofilename": "Set profile name",
   "jsmacrosce.maxlocktime": "Max Joined Lock Time",
+  "jsmacrosce.anythingIgnored": "ANYTHING Ignore List",
   "jsmacrosce.reloadconfig": "Reload config from file",
   "jsmacrosce.services": "Services",
   "jsmacrosce.showservices": "Show services",

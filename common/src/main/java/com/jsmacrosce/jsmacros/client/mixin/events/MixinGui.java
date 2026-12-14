@@ -6,7 +6,7 @@ import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.api.classes.render.IScreen;
 import com.jsmacrosce.jsmacros.client.api.event.impl.inventory.EventOpenContainer;
 import com.jsmacrosce.jsmacros.client.api.event.impl.player.EventOpenScreen;
-import com.jsmacrosce.jsmacros.client.gui.screens.KeyMacrosScreen;
+import com.jsmacrosce.jsmacros.client.gui.screens.MacroScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
@@ -59,7 +59,7 @@ public abstract class MixinGui {
     @Inject(at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Gui;screen:Lnet/minecraft/client/gui/screens/Screen;", opcode = Opcodes.PUTFIELD), method = "setScreen")
     public void onOpenScreen(@Nullable Screen newScreen, CallbackInfo info) {
         if (jsmacros$prevScreen == null) {
-            jsmacros$prevScreen = new KeyMacrosScreen(null);
+            jsmacros$prevScreen = new MacroScreen(null);
         }
 
         if (newScreen != screen()) {
@@ -88,9 +88,4 @@ public abstract class MixinGui {
         jsmacros$prevScreen = null;
     }
 }
-*///?} else {
-final class MixinGui {
-    private MixinGui() {
-    }
-}
-//?}
+*///?}

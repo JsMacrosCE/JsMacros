@@ -124,18 +124,10 @@ public class TextBuilder {
     }
 
     /**
-     * Sets the current section's color from RGB channel values.
-     * <p>
-     * This is a true rgb value rather than one of the sixteen codes, so it is the form to reach
-     * for when the color is not one the game has a code for. Each channel is masked to a single
-     * byte, so a value outside {@code 0-255} is wrapped into range rather than refused, and the
-     * color is opaque: there is no alpha to set here.
-     * <p>
-     * A color set this way replaces one set by {@link #withColor(int)} on the same section
-     * rather than adding to it, since the section has one color.
+     * Sets the current section's color from RGB channels. This is a true RGB color, not one of the
+     * sixteen chat codes. Each channel is masked to one byte, so values outside {@code 0-255} wrap,
+     * and the result is opaque.
      * <pre>
-     * // an rgb color, which is the form for a shade the game's own
-     * // sixteen codes do not cover
      * const text = Chat.createTextBuilder()
      *   .append("custom ")
      *   .withColor(255, 85, 85)
@@ -156,20 +148,10 @@ public class TextBuilder {
     }
 
     /**
-     * Sets the current section's decorations.
-     * <p>
-     * The five flags are the game's five decorations and they are independent, so any combination
-     * of them can be set at once. The order of the parameters is underline, bold, italic,
-     * strikethrough and the obscuring one, which is not the order the chat codes are usually
-     * written in, so a positional call is worth reading twice.
-     * <p>
-     * This is a separate call from {@link #withColor(int)} rather than part of it, so a section
-     * can have both a color and decorations. Setting decorations on a section that already has
-     * some replaces them rather than adding to them, since the same call also drops the ones set
-     * to false.
+     * Sets the current section's decorations, in the order underline, bold, italic,
+     * strikethrough, and obfuscated. This replaces existing decorations, including ones set to
+     * {@code false}, and is independent of {@link #withColor(int)}.
      * <pre>
-     * // underline, bold, italic, strikethrough and obscured, in that order.
-     * // Only the first two are asked for here
      * const text = Chat.createTextBuilder()
      *   .append("underlined and bold")
      *   .withColor(0xe)

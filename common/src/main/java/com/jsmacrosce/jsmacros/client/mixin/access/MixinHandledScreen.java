@@ -21,13 +21,16 @@ import org.jetbrains.annotations.ApiStatus;
 //? if >=26.4 {
 /*import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.world.inventory.ContainerInput;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.gen.Invoker;
 import java.util.List;
 *///?}
 
 @ApiStatus.Internal
 @DocletIgnore
 @Mixin(AbstractContainerScreen.class)
-public class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen implements IInventory {
+public abstract class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen implements IInventory {
 
     protected MixinHandledScreen(Component title) {
         super(title);
@@ -36,6 +39,10 @@ public class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen 
     //? if >=26.4 {
     /*@Shadow @Final
     private List<SlotGroup> slotGroups;
+
+    @Override
+    @Invoker("slotClicked")
+    public abstract void jsmacros$slotClicked(@Nullable SlotWidget widget, int slotId, int button, ContainerInput input);
     *///?} else {
     @Shadow
     private Slot getHoveredSlot(double x, double y) {
@@ -62,6 +69,13 @@ public class MixinHandledScreen<T extends AbstractContainerMenu> extends Screen 
     public int jsmacros$getY() {
         return topPos;
     }
+
+    //? if >=26.4 {
+    /*@Override
+    public List<SlotGroup> jsmacros_getSlotGroups() {
+        return slotGroups;
+    }
+    *///?}
 
     @Override
     public Slot jsmacros_getSlotUnder(double x, double y) {

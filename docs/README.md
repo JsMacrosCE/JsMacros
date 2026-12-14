@@ -176,6 +176,45 @@ not one shared typing/HTML tree for every version. Legacy HTML can be served
 independently from each target's `web` directory, with its existing mod-version
 paths and assets.
 
+### TypeScript completions
+
+`copyTSDoc` packages the declarations and support headers together. For each
+target, it fills in `McIdsAndEnums.d.ts` from Minecraft's registry report and
+bundled data. That covers code-registered IDs such as items, blocks, entities,
+and sound events, plus data such as recipes, advancements, biomes, and tags. The
+build runs Minecraft's data exporter with the target's Java toolchain; it does
+not start a client or load a world. A server's data packs and mods can supply
+other IDs, so the generated aliases leave room for custom strings.
+
+Key names such as `key.keyboard.w` and binding names such as `key.forward`
+come from separate vanilla declarations. Language codes come from the vanilla
+pack metadata. The build fetches the target's asset index and metadata file
+without downloading the full asset pack, and refreshes the metadata after a day
+because Mojang can update assets for an existing release. Mod-added names
+still type-check.
+
+Tag results contain the namespaced ID without `#`; use
+`TagArgument<T>` for a parameter that also accepts `#` and an omitted
+`minecraft:` namespace.
+
+Add script-facing aliases to the fallback `docs/typescript/headers/McIdsAndEnums.d.ts`
+and use them in the Java source's doclet metadata. To generate suggestions per
+target, map the alias to its registry report key or bundled JSON directory in
+`MinecraftTypeHints`. For a fixed set of script values such as piston behavior
+names, declare the literals in the header using the spelling returned by the
+scripting API.
+
+The devkit's `GenerateTypeHints.js` exports modpack completions to a local
+header, using the same alias names as the vanilla generator. It covers the
+client-side registries and item and block tags in the main menu, and adds
+server and data-pack registries such as enchantments, advancements, and recipes
+while a world is loaded. Its `MinecraftRuntimeIds` interface adds suggestions
+without rewriting the vanilla header or rejecting IDs outside either snapshot.
+See the [devkit instructions](devkit/README.md#modpack-completions) for setup.
+
+After `copyTSDoc`, run `python3 buildSrc/src/test/python/test_minecraft_type_hints.py`
+with the Minecraft versions you copied to check the packaged headers.
+
 ## Distribution packaging
 
 `createDist` produces one mod JAR per Minecraft/loader pair, one shared GraalPython

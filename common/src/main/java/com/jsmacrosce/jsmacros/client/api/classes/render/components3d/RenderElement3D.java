@@ -20,8 +20,8 @@ import com.jsmacrosce.doclet.DocletIgnore;
  * const boxes = draw.getBoxes();
  * Chat.log(`comparison: ${boxes.get(0).compareToSame(boxes.get(1))}`);
  * </pre>
+ * 
  * @param <T> the element type used for same-class comparisons
- *
  * @author Wagyourtail
  * @since 1.6.5
  */

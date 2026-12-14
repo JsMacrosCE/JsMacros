@@ -9,14 +9,17 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
 import java.util.List;
 
 //? if >=26.2 {
-/*import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+/*import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.SulfurCubeArchetype;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 *///?}
 
 /**
- * Reads a sulfur cube's size, absorbed block, priming state and matching archetypes. Sulfur
- * cubes absorb certain blocks into their body, which changes their movement, contact effects
- * and explosion behaviour.
+ * Reads size, absorbed block, priming state and matching archetypes. Sulfur cubes absorb
+ * certain blocks into their body, which changes their movement, contact effects and explosion
+ * behaviour.
  * <pre>
  * const cubes = World.getEntities(32, "sulfur_cube");
  * if (cubes !== null) {
@@ -40,16 +43,16 @@ import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
 
     /**
-     * Wraps the supplied sulfur cube and retains its reference for this helper.
+     * Wraps the supplied sulfur cube.
      *
-     * @param base sulfur cube entity to wrap
+     * @param base sulfur cube to wrap
      */
     public SulfurCubeEntityHelper(Mob base) {
         super(base);
     }
 
     /**
-     * Returns the sulfur cube's size. Larger cubes are slower and deal more contact damage.
+     * Gets the size. Larger cubes are slower and deal more contact damage.
      *
      * @return the size, or zero on versions without sulfur cubes
      */
@@ -62,9 +65,9 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Reports whether the sulfur cube is at its smallest size.
+     * Checks whether the cube is at its smallest size.
      *
-     * @return {@code true} if the cube is tiny
+     * @return whether the cube is tiny
      */
     public boolean isSmall() {
         //? if >=26.2 {
@@ -75,7 +78,7 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Returns the block item absorbed into the sulfur cube's body.
+     * Gets the block item absorbed into the body.
      *
      * @return the absorbed item, or an empty stack when nothing is absorbed
      */
@@ -84,9 +87,9 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Reports whether the sulfur cube has absorbed a block.
+     * Checks whether a block is absorbed.
      *
-     * @return {@code true} if a body item is present
+     * @return whether a body item is present
      */
     public boolean hasAbsorbedItem() {
         //? if >=26.2 {
@@ -97,9 +100,9 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Reports whether the sulfur cube is primed to explode.
+     * Checks whether the cube is primed to explode.
      *
-     * @return {@code true} while the fuse is lit
+     * @return whether the fuse is lit
      */
     public boolean isPrimed() {
         //? if >=26.2 {
@@ -110,8 +113,8 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Returns the remaining fuse time. The value is only meaningful while {@code isPrimed()}
-     * is true.
+     * Gets the remaining fuse time. The value is only meaningful while {@code isPrimed()} is
+     * true.
      *
      * @return the remaining fuse in ticks, or a negative value when not primed
      */
@@ -124,9 +127,9 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Reports whether the sulfur cube was released from a bucket.
+     * Checks whether the cube was released from a bucket.
      *
-     * @return {@code true} if the cube came from a bucket
+     * @return whether the cube came from a bucket
      */
     public boolean isFromBucket() {
         //? if >=26.2 {
@@ -137,9 +140,9 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Reports whether the sulfur cube can currently explode.
+     * Checks whether the cube can currently explode.
      *
-     * @return {@code true} if an explosion is allowed
+     * @return whether an explosion is allowed
      */
     public boolean canExplode() {
         //? if >=26.2 {
@@ -150,16 +153,19 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Returns every archetype that matches the supplied item stack. Minecraft can match more
-     * than one archetype for the same item.
+     * Gets every archetype that matches the supplied item stack. Minecraft can match more than
+     * one archetype for the same item.
      *
      * @param stack the item stack to test, normally an absorbed block
      * @return the matching archetypes, or an empty list on versions without sulfur cubes
      */
     public List<SulfurCubeArchetypeHelper> getMatchingArchetypes(ItemStackHelper stack) {
         //? if >=26.2 {
-        /*return ((SulfurCube) base).matchingArchetypes(stack.getRaw()).stream()
-                .map(SulfurCubeArchetypeHelper::new)
+        /*Registry<SulfurCubeArchetype> registry = base.level().registryAccess()
+                .lookupOrThrow(Registries.SULFUR_CUBE_ARCHETYPE);
+        return ((SulfurCube) base).matchingArchetypes(stack.getRaw()).stream()
+                .map(archetype -> new SulfurCubeArchetypeHelper(
+                        archetype, registry.getResourceKey(archetype).orElse(null)))
                 .toList();
         *///?} else {
         return List.of();
@@ -167,10 +173,10 @@ public class SulfurCubeEntityHelper extends MobEntityHelper<Mob> {
     }
 
     /**
-     * Reports whether the sulfur cube can be picked up with the supplied bucket stack.
+     * Checks whether the cube can be picked up with the supplied bucket stack.
      *
      * @param bucket the bucket stack to test
-     * @return {@code true} if the stack can pick up this cube
+     * @return whether the stack can pick up the cube
      */
     public boolean canBePickedUpWithBucket(ItemStackHelper bucket) {
         //? if >=26.2 {

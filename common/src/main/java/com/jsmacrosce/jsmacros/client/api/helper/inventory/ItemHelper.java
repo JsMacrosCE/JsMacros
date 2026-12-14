@@ -373,12 +373,7 @@ public class ItemHelper extends BaseHelper<Item> {
      * const named = sword.getStackWithNbt('[custom_name=\'"Excalibur"\', damage=10]');
      * Chat.log(`${named.getName()} with ${named.getDurability()} durability left`);
      *
-     * // an enchanted one
-     * const enchanted = sword.getStackWithNbt('[{id:"minecraft:sharpness",lvl:5}]');
-     * const found = enchanted.getEnchantment("minecraft:sharpness");
-     * Chat.log(found === null ? "no sharpness" : found.getRomanLevelName());
-     *
-     * // a text that will not parse is an error rather than an empty stack
+     * // invalid component text throws rather than returning an empty stack
      * try {
      *   sword.getStackWithNbt("[not_a_component]");
      * } catch (e) {

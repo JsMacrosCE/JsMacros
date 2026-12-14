@@ -15,11 +15,16 @@ import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.commands.arguments.coordinates.Vec2Argument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//? if >=26.4 {
+/*import net.minecraft.commands.arguments.PatternStringArgument;
+*///? }
 //? if >=26.2 {
 /*import net.minecraft.world.scores.TeamColor;
 *///? }
@@ -28,6 +33,8 @@ import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.util.FormattingCompat;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.api.helper.CommandContextHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.StatusEffectTagHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.TextHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.SuggestionsBuilderHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.world.BlockPosHelper;
 import com.jsmacrosce.jsmacros.core.EventLockWatchdog;
@@ -37,9 +44,11 @@ import com.jsmacrosce.jsmacros.core.config.CoreConfigV2;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.IEventListener;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -258,23 +267,69 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
      * @return self for chaining.
      */
     public CommandBuilder regexArgType(String name, String regex, String flags) {
-        int fg = 0;
+        int finalFg = parseRegexFlags(flags);
+        argument(name, () -> new RegexArgType(regex, finalFg));
+        return this;
+    }
+
+    /**
+     * Adds an argument that matches a regular expression and returns the matched text. Use
+     * {@link #regexArgType(String, String, String)} when the capture groups are needed. The match
+     * must start at the current cursor and the whole match is consumed. A failed match reports the
+     * pattern to the player between slashes.
+     * <p>
+     * Flags: {@code i} ignores case, {@code s} lets a dot match line breaks, and {@code u} enables
+     * Unicode character classes. Minecraft 26.4 and later use the vanilla pattern argument; earlier
+     * versions apply the same rules locally.
+     * @param name  the name the argument is read back under
+     * @param regex the regular expression the text has to match at the start
+     * @param flags the flag letters to switch on, from {@code i}, {@code s} and {@code u}
+     * @return self for chaining.
+     * @since 2.4.0
+     */
+    public CommandBuilder patternArg(String name, String regex, String flags) {
+        return patternArg(name, regex, flags, null);
+    }
+
+    /**
+     * Adds a pattern argument like {@link #patternArg(String, String, String)} with custom failure
+     * text.
+     * @param name  the name the argument is read back under
+     * @param regex the regular expression the text has to match at the start
+     * @param flags the flag letters to switch on, from {@code i}, {@code s} and {@code u}
+     * @param error custom failure text; {@code null} uses the default message
+     * @return self for chaining.
+     * @since 2.4.0
+     */
+    public CommandBuilder patternArg(String name, String regex, String flags, @Nullable TextHelper error) {
+        int finalFg = parseRegexFlags(flags);
+        //? if >=26.4 {
+        /*Optional<Component> message = Optional.of(error == null
+                ? Component.translatable("jsmacrosce.commandfailedregex", "/" + regex + "/")
+                : error.getRaw());
+        argument(name, () -> new PatternStringArgument(Pattern.compile(regex, finalFg), message).toBrigadier());
+        *///?} else {
+        argument(name, () -> new PatternArgType(regex, finalFg, error));
+        //?}
+        return this;
+    }
+
+    private static int parseRegexFlags(String flags) {
+        int result = 0;
         for (int i = 0; i < flags.length(); ++i) {
             switch (flags.charAt(i)) {
                 case 'i':
-                    fg += Pattern.CASE_INSENSITIVE;
+                    result |= Pattern.CASE_INSENSITIVE;
                     break;
                 case 's':
-                    fg += Pattern.DOTALL;
+                    result |= Pattern.DOTALL;
                     break;
                 case 'u':
-                    fg += Pattern.UNICODE_CHARACTER_CLASS;
+                    result |= Pattern.UNICODE_CHARACTER_CLASS;
                     break;
             }
         }
-        int finalFg = fg;
-        argument(name, () -> new RegexArgType(regex, finalFg));
-        return this;
+        return result;
     }
 
     /**
@@ -478,6 +533,21 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
     }
 
     /**
+     * Adds a decimal horizontal position argument. {@code ctx.getArg(name)} returns a
+     * {@link com.jsmacrosce.jsmacros.api.math.Pos2D} whose {@code x} and {@code y} hold world X and Z.
+     * Bare absolute integers are centered: {@code 10 20} gives {@code 10.5, 20.5}, while
+     * {@code 10.0 20.0} preserves the exact coordinates. Relative {@code ~} coordinates follow
+     * the command source; local {@code ^} coordinates are supported on 26.4 and later.
+     * @param name the name the argument is read back under
+     * @return self for chaining.
+     * @since 2.4.0
+     */
+    public CommandBuilder vec2Arg(String name) {
+        argument(name, () -> Vec2Argument.vec2());
+        return this;
+    }
+
+    /**
      * Adds a dimension argument, returned to scripts as its full identifier string.
      * @param name the name the argument is read back under
      * @return self for chaining.
@@ -524,10 +594,22 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
         return this;
     }
 
-//    public CommandBuilder statusEffectArg(String name) {
-//        argument(name, StatusEffectArgumentType::new);
-//        return this;
-//    }
+    /**
+     * Adds a status-effect argument that accepts either a single effect id or a tag such as
+     * {@code #minecraft:...}. {@link CommandContextHelper#getArg(String)} returns an effect id
+     * string for a single effect and a {@link StatusEffectTagHelper} for a tag.
+     * @param name the name the argument is read back under
+     * @return self for chaining.
+     * @since 2.4.0
+     */
+    public CommandBuilder statusEffectArg(String name) {
+        //? if >=26.4 {
+        /*argument(name, () -> ResourceOrTagArgument.resourceOrTag(Registries.MOB_EFFECT));
+        *///?} else {
+        argument(name, context -> ResourceOrTagArgument.resourceOrTag(context, Registries.MOB_EFFECT));
+        //?}
+        return this;
+    }
 
     /**
      * Attaches a callback to the innermost command node. Its return value is ignored; after it
@@ -745,6 +827,34 @@ public abstract class CommandBuilder implements Registrable<CommandBuilder> {
                         "/" + pattern.pattern() + "/"
                 )).createWithContext(reader);
             }
+        }
+
+    }
+
+    /** Pattern argument used before Minecraft 26.4, where the vanilla pattern argument is unavailable. */
+    private static class PatternArgType implements ArgumentType<String> {
+
+        private final Pattern pattern;
+        @Nullable
+        private final Component errorMessage;
+
+        private PatternArgType(String regex, int flags, @Nullable TextHelper error) {
+            this.pattern = Pattern.compile(regex, flags);
+            this.errorMessage = error == null ? null : error.getRaw();
+        }
+
+        @Override
+        public String parse(StringReader reader) throws CommandSyntaxException {
+            int i = reader.getCursor();
+            Matcher m = pattern.matcher(reader.getRemaining());
+            if (m.find() && m.start() == 0) {
+                reader.setCursor(i + m.group(0).length());
+                return m.group(0);
+            }
+            Component message = errorMessage == null
+                    ? Component.translatable("jsmacrosce.commandfailedregex", "/" + pattern.pattern() + "/")
+                    : errorMessage;
+            throw new SimpleCommandExceptionType(message).createWithContext(reader);
         }
 
     }

@@ -31,4 +31,28 @@ public interface IMerchantScreen {
      */
     void jsmacros_selectIndex(int index);
 
+    //? if >=26.4 {
+    /*/^*
+     * Returns whether any trade has been selected in this screen.
+     *
+     * @return {@code true} after the screen has selected a trade
+     ^/
+    boolean jsmacros_hasSelectedTrade();
+
+    /^*
+     * Returns the selected offer's zero-based index.
+     *
+     * @return the selected offer index
+     ^/
+    int jsmacros_getSelectedOfferIndex();
+
+    /^*
+     * Repeats the selected trade through the screen's native repeat action, which selects the same
+     * offer again and moves its inputs. Returns {@code false} when no trade has been selected.
+     *
+     * @return {@code true} when the repeat was requested
+     ^/
+    boolean jsmacros_tryRepeatTrade();
+    *///?}
+
 }

@@ -25,6 +25,7 @@ public final class Widgets {
     }
 
     public static final Class<ClickableWidgetHelper> Clickable = ClickableWidgetHelper.class;
+    public static final Class<ScreenControlHelper> Control = ScreenControlHelper.class;
     public static final Class<ButtonWidgetHelper> Button = ButtonWidgetHelper.class;
     public static final Class<CheckBoxWidgetHelper> CheckBox = CheckBoxWidgetHelper.class;
     public static final Class<CyclingButtonWidgetHelper> CyclingButton = CyclingButtonWidgetHelper.class;

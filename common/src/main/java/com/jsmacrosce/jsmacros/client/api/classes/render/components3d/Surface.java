@@ -38,48 +38,23 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * A {@link Draw2D} panel rendered in the world. Its element coordinates are surface
- * pixels measured from the top left, with y increasing downwards; surface size is in
- * blocks, and {@link #getWidth()} and {@link #getHeight()} report pixel dimensions.
+ * A {@link Draw2D} panel rendered in the world. Everything a 2D overlay can hold works here; the
+ * difference is that the panel is placed at a world position, rotated to a direction, and drawn
+ * there. Element coordinates are surface pixels from the top left, with y growing downwards.
  * <p>
- * This is a 2D overlay living in three dimensions. It is a {@link Draw2D} in its own
- * right, so everything a 2D overlay can hold, {@code addText}, {@code addRect},
- * {@code addLine}, {@code addImage}, {@code addItem} and the rest, works on it
- * unchanged, and the same builders do too. The difference is where the result appears:
- * a surface is placed at a block position in the world, rotated to face a direction,
- * and drawn as a flat surface there rather than flat on the screen. The coordinates a
- * script gives its elements are the surface's own pixels, measured from its top left
- * with y growing downwards, and how big a pixel is in blocks is decided by the size
- * and the subdivision count rather than by the element.
+ * Get a surface from {@code Draw3D}, with {@code addDraw2D} for the quick form or
+ * {@link Draw3D#surfaceBuilder()} for the full one. A surface draws nothing on its own; register
+ * the {@link Draw3D} that holds it.
  * <p>
- * A surface is reached through {@code Draw3D}, either with {@code addDraw2D} for the
- * quick form or through {@link Draw3D#surfaceBuilder()} for the full one. A surface on
- * its own draws nothing; it is the 3D overlay holding it that has to be registered.
+ * {@code cull} depth-tests the surface so terrain can cover it, {@code renderBack} hides the back
+ * when the camera is behind it, and {@code rotateToPlayer} faces the camera every frame, replacing
+ * the rotations you set. Light is full-bright by default; {@link #setWorldLight()} samples the
+ * world at the surface position, and {@link #setLight(int, int)} fixes a level.
  * <p>
- * Three settings decide whether it can be seen. {@code cull} makes it depth tested, so
- * terrain draws over it; leaving it off draws the surface over the world instead.
- * {@code renderBack} decides whether the back is drawn at all, and with it off the
- * surface disappears when the camera is behind it. And {@code rotateToPlayer} turns
- * the surface to face the camera every frame, which overwrites whatever rotations
- * were set.
- * <p>
- * Lighting is a fourth. By default everything on a surface is drawn at full
- * brightness, ignoring the world. {@link #setWorldLight()} samples the world instead,
- * once per frame at the surface's own position, and {@link #setLight(int, int)} fixes
- * a level. None of them model a cast shadow.
- * <p>
- * The size and the subdivision count work together rather than independently. The
- * size is in blocks and the subdivision count says how many of those the smaller side
- * is divided into, and one subdivision is the unit the elements are measured in. So a
- * surface {@code 1} block on a side with a subdivision count of {@code 200} is
- * {@code 200} by {@code 200} surface pixels, and the same surface at
- * {@code minSubdivisions} of {@code 1} is a single pixel. {@link #getWidth()} and
- * {@link #getHeight()} report those subdivision counts, not the block size.
- * <p>
- * The two ways of making a surface do not start from the same place.
- * {@link Draw3D#surfaceBuilder()} leaves the count at {@code 1}, so a builder with
- * nothing set on it gives a single pixel across its smaller side, while the short
- * {@code Draw3D.addDraw2D} forms that take no subdivision count pass {@code 200}.
+ * Size is in blocks, and the subdivision count divides the smaller side into surface pixels, which
+ * is what {@link #getWidth()} and {@link #getHeight()} report. A one-block surface with {@code 200}
+ * subdivisions is {@code 200x200} pixels. {@link Draw3D#surfaceBuilder()} starts at {@code 1}
+ * subdivision, so set it; the short {@code addDraw2D} forms pass {@code 200}.
  * <pre>
  * const draw = Hud.createDraw3D();
  * // a one block panel with room for a label, drawn over the world

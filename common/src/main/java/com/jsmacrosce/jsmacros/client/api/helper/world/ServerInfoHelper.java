@@ -3,6 +3,8 @@ package com.jsmacrosce.jsmacros.client.api.helper.world;
 import com.jsmacrosce.doclet.DocletCategory;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import org.jetbrains.annotations.Nullable;
+import com.jsmacrosce.jsmacros.client.access.ContactServerData;
 import com.jsmacrosce.jsmacros.client.api.helper.NBTElementHelper;
 import com.jsmacrosce.jsmacros.client.api.helper.TextHelper;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
@@ -123,6 +125,19 @@ public class ServerInfoHelper extends BaseHelper<ServerData> {
      */
     public List<TextHelper> getPlayerListSummary() {
         return base.playerList.stream().map(TextHelper::wrap).collect(Collectors.toList());
+    }
+
+    /**
+     * Gets the contact details from the status response, or {@code null} when none were sent. On
+     * Minecraft 26.4 and later, the value is retained from the last response for this server
+     * entry; earlier versions always return {@code null}.
+     *
+     * @return the contact details, or {@code null}
+     * @since 2.4.0
+     */
+    @Nullable
+    public String getContactDetails() {
+        return base instanceof ContactServerData data ? data.jsmacros$getContactDetails() : null;
     }
 
     /**

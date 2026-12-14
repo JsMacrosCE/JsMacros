@@ -42,3 +42,6 @@ accessible field net/minecraft/client/renderer/RenderPipelines MATRICES_PROJECTI
 accessible field net/minecraft/client/renderer/RenderPipelines LINES_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
 accessible field net/minecraft/client/renderer/RenderPipelines DEBUG_FILLED_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
 accessible field net/minecraft/client/renderer/RenderPipelines ENTITY_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+
+accessible field net/minecraft/world/entity/animal/pig/Pig DATA_BOOST_TIME Lnet/minecraft/network/syncher/EntityDataAccessor;
+accessible field net/minecraft/world/entity/monster/Strider DATA_BOOST_TIME Lnet/minecraft/network/syncher/EntityDataAccessor;

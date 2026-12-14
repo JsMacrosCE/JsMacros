@@ -51,7 +51,13 @@ is not listed here, read it by ID instead; see
 | Mining rules, attribute modifiers, or configured cooldown | `getTool()`, `getAttributeModifiers()`, `getUseCooldown()` |
 | Equipment rules, trim, dye color, or resource-pack model data | `getEquippable()`, `getArmorTrim()`, `getDyedColor()`, `getCustomModelData()` |
 | A compass's lodestone target or a filled map's ID | `getLodestoneTracker()`, `getMapId()` |
+| A disc's song, sound event, duration, and comparator output | `getJukeboxSong()` |
 | Furnace or brewing fuel settings (26.3 and later) | `getCookingFuel()`, `getBrewingFuel()` |
+| An entity or block entity type and its saved data (1.21.10 and later) | `getEntityData()`, `getBlockEntityData()` |
+| Tooltip visibility and hidden components | `getTooltipDisplay()`; `isLineWrappingEnabled()` on its result requires 26.4 |
+| The named dye stored on the stack (26.1.2 and later) | `getDye()` |
+| Item-use block transformations (26.3 and later) | `getBlockTransformer()` |
+| Dispenser steps (26.4 and later) | `getDispenseBehavior()` |
 
 A few readings answer different questions even on the same stack:
 

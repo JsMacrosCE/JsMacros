@@ -279,7 +279,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
         return new NBTElementHelper<>(element);
     }
 
-    /** Wraps a numeric tag and provides conversions to primitive numeric types.
+    /**
+     * Wraps a numeric tag and provides conversions to primitive numeric types.
      * <pre>
      * const player = Player.getPlayer();
      * if (player !== null) {
@@ -294,7 +295,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
      */
     public static class NBTNumberHelper extends NBTElementHelper<NumericTag> {
 
-        /** Wraps the supplied numeric tag without copying it.
+        /**
+         * Wraps the supplied numeric tag without copying it.
          *
          * @param base the numeric tag to wrap
          */
@@ -302,7 +304,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             super(base);
         }
 
-        /** Returns this numeric tag converted to a {@code long}.
+        /**
+         * Returns this numeric tag converted to a {@code long}.
          *
          * @return the value converted to {@code long}
          * @since 1.5.1
@@ -311,7 +314,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             return base.longValue();
         }
 
-        /** Returns this numeric tag converted to an {@code int}.
+        /**
+         * Returns this numeric tag converted to an {@code int}.
          *
          * @return the value converted to {@code int}
          * @since 1.5.1
@@ -320,7 +324,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             return base.intValue();
         }
 
-        /** Returns this numeric tag converted to a {@code short}.
+        /**
+         * Returns this numeric tag converted to a {@code short}.
          *
          * @return the value converted to {@code short}
          * @since 1.5.1
@@ -329,7 +334,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             return base.shortValue();
         }
 
-        /** Returns this numeric tag converted to a {@code byte}.
+        /**
+         * Returns this numeric tag converted to a {@code byte}.
          *
          * @return the value converted to {@code byte}
          * @since 1.5.1
@@ -338,7 +344,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             return base.byteValue();
         }
 
-        /** Returns this numeric tag converted to a {@code float}.
+        /**
+         * Returns this numeric tag converted to a {@code float}.
          *
          * @return the value converted to {@code float}
          * @since 1.5.1
@@ -347,7 +354,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             return base.floatValue();
         }
 
-        /** Returns this numeric tag converted to a {@code double}.
+        /**
+         * Returns this numeric tag converted to a {@code double}.
          *
          * @return the value converted to {@code double}
          * @since 1.5.1
@@ -356,7 +364,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             return base.doubleValue();
         }
 
-        /** Returns the boxed value in this tag's original numeric type.
+        /**
+         * Returns the boxed value in this tag's original numeric type.
          *
          * @return the boxed numeric value in its original type
          * @since 1.5.1
@@ -367,7 +376,8 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
 
     }
 
-    /** Provides indexed access to list and array tags, and converts four-int arrays to UUIDs.
+    /**
+     * Provides indexed access to list and array tags, and converts four-int arrays to UUIDs.
      * <pre>
      * const player = Player.getPlayer();
      * if (player !== null) {
@@ -390,9 +400,10 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             super(base);
         }
 
-        /** Returns whether this tag is a four-entry int array, the shape accepted by {@link #asUUID()}.
+        /**
+         * Returns whether this tag is a four-entry int array, the shape accepted by {@link #asUUID()}.
+         * 
          * @return {@code true} if this is a four-entry int array; {@code false} otherwise
-         *
          * @since 1.8.3
          */
         public boolean isPossiblyUUID() {
@@ -412,9 +423,10 @@ public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
             return UUIDUtil.uuidFromIntArray(base.asIntArray().orElseThrow());
         }
 
-        /** Returns the number of elements in this list or array.
+        /**
+         * Returns the number of elements in this list or array.
+         * 
          * @return the number of elements
-         *
          * @since 1.5.1
          */
         public int length() {

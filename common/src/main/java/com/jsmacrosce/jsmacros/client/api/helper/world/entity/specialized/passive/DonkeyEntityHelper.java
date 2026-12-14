@@ -21,8 +21,8 @@ import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
  *   }
  * }
  * </pre>
+ * 
  * @param <T> the chested-horse subtype wrapped by this helper
- *
  * @author Etheradon
  * @since 1.8.4
  */

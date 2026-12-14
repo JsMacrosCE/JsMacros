@@ -51,18 +51,11 @@ public class FPositionCommon extends BaseLibrary {
     }
 
     /**
-     * Creates a 3D segment from its start coordinates to its end coordinates.
-     * <p>
-     * The two triples are the start and the end of the segment, not a minimum and a maximum, so
-     * the two ends can be given in either order and reversing them gives a vector running the
-     * other way. This is the three dimensional form; {@link #createVec(double, double, double,
-     * double)} is the flat one.
+     * Creates a 3D segment from one triple to another. The triples are endpoints, not minimum and
+     * maximum corners, so reversing them gives the opposite direction. See
+     * {@link #createVec(double, double, double, double)} for the 2D form.
      * <pre>
-     * // a segment from one corner of a build to the opposite corner
      * const diagonal = PositionCommon.createVec(0, 64, 0, 3, 67, 4);
-     * // what the game would call the angles of that direction
-     * Chat.log(`yaw ${diagonal.getYaw()}, pitch ${diagonal.getPitch()}`);
-     * // and how far it is, which is what a reach check wants
      * Chat.log(`${diagonal.getMagnitude()} blocks`);
      * </pre>
      *

@@ -20,9 +20,4 @@ public interface MixinItemStackRenderState {
     ItemStackRenderState.LayerRenderState[] jsmacros$getLayers();
 
 }
-*///?} else {
-@ApiStatus.Internal
-@DocletIgnore
-public interface MixinItemStackRenderState {
-}
-//?}
+*///?}

@@ -743,6 +743,68 @@ public interface IScreen extends IDraw2D<IScreen> {
      */
     ButtonWidgetHelper.TexturedButtonBuilder texturedButtonBuilder();
 
+    /**
+     * Returns the widget that currently owns keyboard focus, when a script-added or ordinary game
+     * widget holds it. Use {@link #getFocusedControl()} when the focused element may not be an
+     * ordinary widget.
+     *
+     * @return the focused widget helper, or {@code null} when the focused element is not an
+     *     ordinary widget
+     * @since 2.4.0
+     */
+    @Nullable
+    ClickableWidgetHelper<?, ?> getFocusedWidget();
+
+    /**
+     * Returns the screen element that currently owns focus. This also covers elements that are not
+     * ordinary buttons, such as recipe-book entries, slot groups, trade rows and text fields.
+     *
+     * @return a helper for the focused element, or {@code null} when nothing is focused
+     * @since 2.4.0
+     */
+    @Nullable
+    ScreenControlHelper getFocusedControl();
+
+    /**
+     * Returns whether the supplied widget currently owns focus.
+     *
+     * @param widget the widget helper to test
+     * @return {@code true} when this widget is the focused element
+     * @since 2.4.0
+     */
+    boolean isWidgetFocused(ClickableWidgetHelper<?, ?> widget);
+
+    /**
+     * Requests focus on a visible, active widget that is a direct child of this screen. Widgets
+     * nested inside containers need their container's focus path and are not handled here. The
+     * change is scheduled on the client thread and is applied after this call returns, not
+     * necessarily before the next client tick. A closed screen or a hidden/inactive widget does
+     * nothing.
+     *
+     * @param widget the widget to focus
+     * @return self for chaining
+     * @since 2.4.0
+     */
+    IScreen focusWidget(ClickableWidgetHelper<?, ?> widget);
+
+    /**
+     * Requests that keyboard focus be cleared. The change is scheduled on the client thread and
+     * is applied after this call returns.
+     *
+     * @return self for chaining
+     * @since 2.4.0
+     */
+    IScreen clearWidgetFocus();
+
+    /**
+     * Returns the text Minecraft's narrator would read for the focused element. This follows the
+     * game's narration rules and does not require the narrator to be enabled.
+     *
+     * @return the narration text, or an empty string when none is available
+     * @since 2.4.0
+     */
+    String getFocusedWidgetNarration();
+
     //? if <=1.21.8 {
     /**
      * @return whether the shift key is pressed.

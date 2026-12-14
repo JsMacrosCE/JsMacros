@@ -6,6 +6,7 @@ import com.mojang.serialization.DynamicOps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -17,6 +18,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.BundleContents;
 //? if >=26.3 {
@@ -42,6 +44,9 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import org.jetbrains.annotations.Nullable;
+//? if >=26.1 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.DyeColorHelper;
+*///? }
 
 import java.util.List;
 import java.util.Objects;
@@ -207,6 +212,42 @@ public final class ItemStackComponentsHelper {
     public PotionContentsHelper getPotionContents() {
         PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
         return contents == null ? null : new PotionContentsHelper(contents);
+    }
+
+    /**
+     * Gets the song configured to play when this stack is put in a jukebox.
+     * Before Minecraft 26.1, a song stored only as a registry key needs a connection to resolve.
+     *
+     * @return the song, or {@code null} if none is configured or the song ID cannot be resolved
+     * @since 2.4.0
+     */
+    @Nullable
+    public JukeboxSongHelper getJukeboxSong() {
+        JukeboxPlayable playable = stack.get(DataComponents.JUKEBOX_PLAYABLE);
+        if (playable == null) {
+            return null;
+        }
+        //? if >=26.1 {
+        /*return new JukeboxSongHelper(playable.song());
+        *///?} else {
+        var song = playable.song();
+        var direct = song.contents().left();
+        if (direct.isPresent()) {
+            return new JukeboxSongHelper(direct.get());
+        }
+        var key = song.contents().right().orElse(null);
+        if (key == null) {
+            return null;
+        }
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (connection == null) {
+            return null;
+        }
+        return connection.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG)
+                .get(key)
+                .map(JukeboxSongHelper::new)
+                .orElse(null);
+        //?}
     }
 
     /**
@@ -407,31 +448,122 @@ public final class ItemStackComponentsHelper {
     }
 
     //? if >=26.3 {
+    /*
+    /^*
+     * Reads how this stack fuels a furnace, including any speed multiplier. Burn time and speed
+     * can be fixed values or resolve through data-pack number providers.
+     *
+     * @return the fuel settings, or {@code null} if the component is absent
+     ^/
+    @Nullable
+    public CookingFuelHelper getCookingFuel() {
+    CookingFuel fuel = stack.get(DataComponents.COOKING_FUEL);
+    return fuel == null ? null : new CookingFuelHelper(fuel);
+    }
 
-    // /**
-    // * Reads how this stack fuels a furnace, including any speed multiplier. Burn time and speed
-    // * can be fixed values or resolve through data-pack number providers.
-    // *
-    // * @return the fuel settings, or {@code null} if the component is absent
-    // */
-    // @Nullable
-    // public CookingFuelHelper getCookingFuel() {
-    // CookingFuel fuel = stack.get(DataComponents.COOKING_FUEL);
-    // return fuel == null ? null : new CookingFuelHelper(fuel);
-    // }
+    /^*
+     * Reads how this stack fuels a brewing stand, including any speed multiplier. Uses and speed
+     * can be fixed values or resolve through data-pack number providers.
+     *
+     * @return the fuel settings, or {@code null} if the component is absent
+     ^/
+    @Nullable
+    public BrewingFuelHelper getBrewingFuel() {
+    BrewingFuel fuel = stack.get(DataComponents.BREWING_FUEL);
+    return fuel == null ? null : new BrewingFuelHelper(fuel);
+    }
+    *///? }
 
-    // /**
-    // * Reads how this stack fuels a brewing stand, including any speed multiplier. Uses and speed
-    // * can be fixed values or resolve through data-pack number providers.
-    // *
-    // * @return the fuel settings, or {@code null} if the component is absent
-    // */
-    // @Nullable
-    // public BrewingFuelHelper getBrewingFuel() {
-    // BrewingFuel fuel = stack.get(DataComponents.BREWING_FUEL);
-    // return fuel == null ? null : new BrewingFuelHelper(fuel);
-    // }
-    //? }
+    //? if >=1.21.10 {
+    /*
+    /^*
+     * Gets the entity type and copied NBT from the {@code entity_data} component. The NBT does not
+     * repeat the type's {@code id} key.
+     *
+     * @return the typed entity data, or {@code null} when the component is absent
+     ^/
+    @Nullable
+    public TypedEntityDataHelper getEntityData() {
+        var data = stack.get(DataComponents.ENTITY_DATA);
+        if (data == null) {
+            return null;
+        }
+        var type = BuiltInRegistries.ENTITY_TYPE.getKey(data.type());
+        return new TypedEntityDataHelper(data, type == null ? null : type.toString());
+    }
+
+    /^*
+     * Gets the block-entity type and copied NBT from the {@code block_entity_data} component. The
+     * NBT does not repeat the type's {@code id} key.
+     *
+     * @return the typed block-entity data, or {@code null} when the component is absent
+     ^/
+    @Nullable
+    public TypedEntityDataHelper getBlockEntityData() {
+        var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (data == null) {
+            return null;
+        }
+        var type = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(data.type());
+        return new TypedEntityDataHelper(data, type == null ? null : type.toString());
+    }
+    *///?}
+
+    //? if >=26.1 {
+    /*
+    /^*
+     * Gets the separate {@code dye} component as a dye color. Unlike {@link #getDyedColor()}, this
+     * stores a dye id instead of an RGB value.
+     *
+     * @return the dye color, or {@code null} when the component is absent
+     ^/
+    @Nullable
+    public DyeColorHelper getDye() {
+        var color = stack.get(DataComponents.DYE);
+        return color == null ? null : new DyeColorHelper(color);
+    }
+    *///?}
+
+    /**
+     * Gets the stack's tooltip display settings.
+     *
+     * @return the tooltip display, or {@code null} when the component is absent
+     */
+    @Nullable
+    public TooltipDisplayHelper getTooltipDisplay() {
+        var display = stack.get(DataComponents.TOOLTIP_DISPLAY);
+        return display == null ? null : new TooltipDisplayHelper(display);
+    }
+
+    //? if >=26.3 {
+    /*
+    /^*
+     * Gets the block transformer held by this stack. This describes the configuration without
+     * running it.
+     *
+     * @return the block transformer, or {@code null} when the component is absent
+     ^/
+    @Nullable
+    public BlockTransformerHelper getBlockTransformer() {
+        var transformer = stack.get(DataComponents.BLOCK_TRANSFORMER);
+        return transformer == null ? null : new BlockTransformerHelper(transformer);
+    }
+    *///?}
+
+    //? if >=26.4 {
+    /*
+    /^*
+     * Gets the ordered dispenser behavior list held by this stack. This describes the steps without
+     * running them.
+     *
+     * @return the dispenser behavior list, or {@code null} when the component is absent
+     ^/
+    @Nullable
+    public DispenseBehaviorListHelper getDispenseBehavior() {
+        var behaviors = stack.get(DataComponents.DISPENSE_BEHAVIOR);
+        return behaviors == null ? null : new DispenseBehaviorListHelper(behaviors);
+    }
+    *///?}
 
     @Nullable
     private static DataComponentType<?> findComponentType(String id) {

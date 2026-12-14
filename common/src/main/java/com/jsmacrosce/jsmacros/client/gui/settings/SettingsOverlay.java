@@ -127,6 +127,8 @@ public class SettingsOverlay extends OverlayContainer implements ICategoryTreePa
                 if (typeVal.equals("profile")) {
                     this.category = new ProfileSetting(x + 3 + w / 3, y + 13, 2 * w / 3, height - 17, textRenderer, this, category);
                 }
+            } else if (List.class.isAssignableFrom(settings.get(0).type)) {
+                this.category = new StringListSetting(x + 3 + w / 3, y + 13, 2 * w / 3, height - 17, textRenderer, this, category);
             }
         }
         if (this.category != null) {

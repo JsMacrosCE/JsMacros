@@ -26,8 +26,8 @@ import com.jsmacrosce.jsmacros.client.api.classes.worldscanner.filter.api.IFilte
  * const found = scanner.scanAroundPlayer(2);
  * Chat.log(`${found.size()} blocks that are both hard and slippery`);
  * </pre>
+ * 
  * @param <T> the type of values evaluated by both filters
- *
  * @author Etheradon
  * @since 1.6.5
  */

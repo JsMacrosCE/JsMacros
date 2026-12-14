@@ -1,10 +1,16 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
+import com.jsmacrosce.jsmacros.client.util.ComponentPathCompat;
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
+import com.jsmacrosce.jsmacros.client.util.ScreenNarration;
+import com.jsmacrosce.jsmacros.client.util.WidgetCompat;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -20,14 +26,22 @@ import com.jsmacrosce.jsmacros.client.JsMacros;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
 import com.jsmacrosce.jsmacros.client.access.IInventory;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
+import com.jsmacrosce.jsmacros.client.api.helper.screen.ScreenControlHelper;
 import com.jsmacrosce.jsmacros.client.api.library.impl.FClient;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+
+//? if >=26.4 {
+/*import com.jsmacrosce.jsmacros.client.api.helper.inventory.SlotGroupHelper;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+*///?}
 
 //? if >=26.1 {
 /*import net.minecraft.world.inventory.ContainerInput;
@@ -54,8 +68,8 @@ import net.minecraft.world.inventory.ClickType;
  *   Chat.log(`${id} x ${counts.get(id)}`);
  * }
  * </pre>
+ * 
  * @param <T> concrete screen type wrapped by this inventory
- *
  * @author Wagyourtail
  * @since 1.0.8
  */
@@ -148,6 +162,11 @@ public class Inventory<T extends Screen> {
             } else if (s instanceof HorseInventoryScreen) {
                 return new HorseInventory((HorseInventoryScreen) s);
             }
+            //? if >=26.4 {
+            /*else if (s instanceof JukeboxScreen jukeboxScreen) {
+                return new JukeboxInventory(jukeboxScreen);
+            }
+            *///?}
             //? if >=1.21.11 {
             /*else if (s instanceof NautilusInventoryScreen) {
                 return new NautilusInventory((NautilusInventoryScreen) s);
@@ -617,6 +636,260 @@ public class Inventory<T extends Screen> {
     }
 
     /**
+     * Returns the screen element that currently owns focus, including non-slot controls such as
+     * recipe-book entries, trade rows, enchantment options and creative tabs. The helper reads the
+     * live element; it is not a cached widget.
+     *
+     * @return the focused control, or {@code null} when this screen is not open or nothing is focused
+     * @since 2.4.0
+     */
+    @Nullable
+    public ScreenControlHelper getFocusedControl() {
+        T screen = inventory;
+        if (screen == null || GuiCompat.screen(mc) != screen) {
+            return null;
+        }
+        ComponentPath path = screen.getCurrentFocusPath();
+        GuiEventListener leaf = ComponentPathCompat.leaf(path);
+        if (leaf instanceof AbstractWidget widget
+                && (!WidgetCompat.isVisible(widget) || !WidgetCompat.isActive(widget))) {
+            return null;
+        }
+        return leaf == null ? null : new ScreenControlHelper(leaf, screen);
+    }
+
+    //? if >=26.4 {
+    /*/^*
+     * Returns the focused slot's index in the menu's full slot list, using the same numbering as
+     * {@link #getSlot(int)}. Hidden, inactive, non-slot or closed-screen focus reports {@code -1}.
+     * For the creative inventory this is the position in the creative menu, not the wrapped
+     * player-inventory slot.
+     *
+     * @return the focused menu slot index, or {@code -1} when no visible slot owns focus
+     * @since 2.4.0
+     ^/
+    public int getFocusedSlotIndex() {
+        T screen = inventory;
+        AbstractContainerMenu menu = handler;
+        if (screen == null || menu == null || GuiCompat.screen(mc) != screen) {
+            return -1;
+        }
+        ComponentPath path = screen.getCurrentFocusPath();
+        if (path == null) {
+            return -1;
+        }
+        GuiEventListener leaf = path.leafComponent();
+        if (!(leaf instanceof SlotWidget widget) || !widget.isVisible() || !widget.isActive()) {
+            return -1;
+        }
+        return menu.slots.indexOf(widget.slot());
+    }
+
+    /^*
+     * Returns whether the given menu slot is the focused slot.
+     *
+     * @param slot index in the menu's full slot list
+     * @return {@code true} when that slot's visible widget currently owns focus
+     * @since 2.4.0
+     ^/
+    public boolean isSlotFocused(int slot) {
+        return slot >= 0 && getFocusedSlotIndex() == slot;
+    }
+
+    /^*
+     * Queues keyboard focus on a visible, active slot. The inventory must still be open when
+     * the request runs.
+     *
+     * @param slot index in the menu's full slot list
+     * @return self for chaining
+     * @since 2.4.0
+     ^/
+    public Inventory<T> focusSlot(int slot) {
+        mc.schedule(() -> {
+            T screen = inventory;
+            AbstractContainerMenu menu = handler;
+            if (screen == null || menu == null || GuiCompat.screen(mc) != screen
+                    || slot < 0 || slot >= menu.slots.size()
+                    || !(screen instanceof IInventory access)) {
+                return;
+            }
+            Slot target = menu.slots.get(slot);
+            for (SlotGroup group : access.jsmacros_getSlotGroups()) {
+                for (SlotWidget widget : group.children()) {
+                    if (widget.slot() == target && widget.isVisible() && widget.isActive()) {
+                        ComponentPath.path(widget, group, screen).applyFocus(true);
+                        return;
+                    }
+                }
+            }
+        });
+        return this;
+    }
+
+    /^*
+     * Requests that keyboard focus be cleared. The change is scheduled on the client thread and
+     * is applied after this call returns.
+     *
+     * @return self for chaining
+     * @since 2.4.0
+     ^/
+    public Inventory<T> clearFocus() {
+        mc.schedule(() -> {
+            T screen = inventory;
+            if (screen != null && GuiCompat.screen(mc) == screen) {
+                screen.clearFocus();
+            }
+        });
+        return this;
+    }
+
+    /^*
+     * Queues a left-click on the slot that has keyboard focus when the request runs. It uses
+     * the open screen's normal click behavior, including {@code ClickSlot}.
+     *
+     * @return self for chaining
+     * @since 2.4.0
+     ^/
+    public Inventory<T> clickFocusedSlot() {
+        queueFocusedSlotAction(ContainerInput.PICKUP, 0);
+        return this;
+    }
+
+    /^*
+     * Queues a one-item drop from the slot that has keyboard focus when the request runs.
+     * It uses the screen's normal drop behavior, including {@code DropSlot}.
+     *
+     * @return self for chaining
+     * @since 2.4.0
+     ^/
+    public Inventory<T> dropFocusedSlot() {
+        return dropFocusedSlot(false);
+    }
+
+    /^*
+     * Queues a drop from the focused slot, as in {@link #dropFocusedSlot()}, with the option
+     * to drop the whole stack.
+     *
+     * @param stack {@code true} to drop the whole stack; {@code false} to drop one item
+     * @return self for chaining
+     * @since 2.4.0
+     ^/
+    public Inventory<T> dropFocusedSlot(boolean stack) {
+        queueFocusedSlotAction(ContainerInput.THROW, stack ? 1 : 0);
+        return this;
+    }
+
+    /^*
+     * Queues a shift-click move on the slot that has keyboard focus when the request runs.
+     * It uses the screen's normal click behavior, including {@code ClickSlot}.
+     *
+     * @return self for chaining
+     * @since 2.4.0
+     ^/
+    public Inventory<T> quickMoveFocusedSlot() {
+        queueFocusedSlotAction(ContainerInput.QUICK_MOVE, 0);
+        return this;
+    }
+
+    private void queueFocusedSlotAction(ContainerInput input, int button) {
+        mc.schedule(() -> {
+            T screen = inventory;
+            AbstractContainerMenu menu = handler;
+            if (screen == null || menu == null || GuiCompat.screen(mc) != screen
+                    || !(screen instanceof IInventory access)) {
+                return;
+            }
+            ComponentPath path = screen.getCurrentFocusPath();
+            if (path == null || !(path.leafComponent() instanceof SlotWidget widget)
+                    || !widget.isVisible() || !widget.isActive()
+                    || menu.slots.indexOf(widget.slot()) < 0) {
+                return;
+            }
+            access.jsmacros$slotClicked(widget, widget.slot().index, button, input);
+        });
+    }
+
+    /^*
+     * Returns the native slot groups in the order the game builds them. Each group carries its
+     * section name, localized name, menu slot indices and narration.
+     *
+     * @return the native slot groups, or an empty list when the screen exposes none
+     * @since 2.4.0
+     ^/
+    public List<SlotGroupHelper> getSlotGroups() {
+        List<SlotGroupHelper> groups = new ArrayList<>();
+        if (inventory instanceof IInventory screen) {
+            for (SlotGroup group : screen.jsmacros_getSlotGroups()) {
+                groups.add(new SlotGroupHelper(group, handler));
+            }
+        }
+        return groups;
+    }
+
+    /^*
+     * Returns the native slot group with the given section name.
+     *
+     * @param section a section name such as {@code INVENTORY}, {@code HOTBAR} or {@code RESULT};
+     *                matching ignores case
+     * @return the matching group, or {@code null} when no group has that section name
+     * @since 2.4.0
+     ^/
+    @Nullable
+    public SlotGroupHelper getSlotGroup(String section) {
+        for (SlotGroupHelper group : getSlotGroups()) {
+            if (group.getSection().equalsIgnoreCase(section)) {
+                return group;
+            }
+        }
+        return null;
+    }
+
+    /^*
+     * Returns the native slot group that owns focus.
+     *
+     * @return the focused group, or {@code null} when no slot group is focused
+     * @since 2.4.0
+     ^/
+    @Nullable
+    public SlotGroupHelper getFocusedSlotGroup() {
+        for (SlotGroupHelper group : getSlotGroups()) {
+            if (group.isFocused()) {
+                return group;
+            }
+        }
+        return null;
+    }
+
+    /^*
+     * Returns the narration text the game would read for a visible, active menu slot.
+     *
+     * @param slot index in the menu's full slot list
+     * @return the narration text, or an empty string when the slot has no usable widget
+     * @since 2.4.0
+     ^/
+    public String getSlotNarration(int slot) {
+        T screen = inventory;
+        AbstractContainerMenu menu = handler;
+        if (screen == null || menu == null || !(screen instanceof IInventory access)
+                || slot < 0 || slot >= menu.slots.size()) {
+            return "";
+        }
+        Slot target = menu.slots.get(slot);
+        for (SlotGroup group : access.jsmacros_getSlotGroups()) {
+            for (SlotWidget widget : group.children()) {
+                if (widget.slot() == target && widget.isVisible() && widget.isActive()) {
+                    return ScreenNarration.collect(widget, widget.isFocused());
+                }
+            }
+        }
+        return "";
+    }
+
+    *///?}
+
+    /**
+     * Gets the screen name used to identify this inventory type.
+     *
      * @return the screen name used to identify this inventory type
      * @since 1.1.3
      */
@@ -670,11 +943,18 @@ public class Inventory<T extends Screen> {
                 'Creative Inventory': CreativeInventory;
                 'Crafter': CrafterInventory;
                 'Lectern': LecternInventory;
+                'Jukebox': ContainerInventory;
             }
             """
     )
     public boolean is(String ...types) {
-        return Arrays.asList(types).contains(getType());
+        List<String> names = Arrays.asList(types);
+        //? if >=26.4 {
+        /*if (this.inventory instanceof JukeboxScreen && names.contains("Jukebox")) {
+            return true;
+        }
+        *///?}
+        return names.contains(getType());
     }
 
     /**

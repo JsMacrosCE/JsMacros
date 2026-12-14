@@ -35,8 +35,8 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
  *   }
  * }
  * </pre>
+ * 
  * @param <T> the {@link AbstractHorse} subtype wrapped by this helper
- *
  * @author Etheradon
  * @since 1.8.4
  */

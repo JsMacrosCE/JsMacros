@@ -1,12 +1,16 @@
 package com.jsmacrosce.jsmacros.client.util;
 
+import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.client.Camera;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Provides version-compatible access to a {@link Camera}'s position and rotations.
  * Each method calls the accessor available in the current Minecraft source target.
  */
+@ApiStatus.Internal
+@DocletIgnore
 public final class CameraCompat {
 
     private CameraCompat() {

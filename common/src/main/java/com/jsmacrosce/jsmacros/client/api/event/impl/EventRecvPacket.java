@@ -13,15 +13,12 @@ import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.Event;
 
 /**
- * Fires for an incoming packet before it is handled by the game. A joined listener can cancel or
- * replace the packet with {@code setPacket(...)}; assigning {@code null} drops it. A joined script
- * listener runs on a worker thread while the network thread waits until the script releases the
- * packet, so keep it short; pass {@code false} to observe asynchronously without blocking or
- * changing the packet. Bundled packets are reported as a
- * single packet, not as separate events for their contents. Use a filterer to restrict which
- * packets invoke a listener. Packet-buffer edits affect handling only
- * after the decoded packet is assigned with {@code setPacket(...)}; check
- * {@link #canGetPacketBuffer()} because not every packet has a standalone codec.
+ * Fires for an incoming packet before the game handles it. A joined listener can cancel or replace
+ * the packet with {@code setPacket(...)}; assigning {@code null} drops it. Joined listeners run on
+ * a worker thread while the network thread waits, so keep them short; pass {@code false} to observe
+ * asynchronously. Bundled packets arrive as one packet. Buffer edits affect handling only after the
+ * decoded packet is assigned with {@code setPacket(...)}; check {@link #canGetPacketBuffer()}
+ * because not every packet has a standalone codec.
  * <p>
  * <pre>
  * const filterer = JsMacros.createEventFilterer("RecvPacket").setType("HealthUpdateS2CPacket");

@@ -79,6 +79,11 @@ import java.util.stream.Stream;
  * Reads and writes typed values in a packet buffer; callers must use the packet's field order
  * and matching read/write operations.
  * <p>
+ * Fixed-width numbers use big-endian byte order. Strings, arrays, maps, and collection counts are
+ * prefixed with a VarInt; optional and nullable values use a presence boolean. VarInt and VarLong
+ * values use Minecraft's variable-length encoding. A block position is packed into one long, and a
+ * global position also carries its dimension.
+ * <p>
  * Packet-event buffers contain encoded packet data; {@code Client.createPacketByteBuffer()}
  * creates a fresh buffer. Changes to a packet-event buffer do not change the packet object.
  * {@link #reset()} restores the captured bytes and reader position (normally the start for a
@@ -618,8 +623,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param reader the function to read the collection's elements from the buffer
-     * @return self for chaining.
+     * Reads a VarInt element count, then calls {@code reader} once per element.
+     *
+     * @param reader reads one element from the buffer
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper forEachInCollection(MethodWrapper<FriendlyByteBuf, ?, Object, ?> reader) {
@@ -628,11 +635,12 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param value  the optional value to store
-     * @param writer the function to write the optional value if present to the buffer
+     * Writes a presence flag, then the value through {@code writer} when present.
+     *
+     * @param value  the value to store, or {@code null}
+     * @param writer writes the value when present
      * @param <T> the value type
-     * @return self for chaining.
-     * @see #writeNullable(Object, MethodWrapper)
+     * @return self for chaining
      * @since 1.8.4
      */
     public <T> PacketByteBufferHelper writeOptional(T value, MethodWrapper<FriendlyByteBuf, T, ?, ?> writer) {
@@ -641,10 +649,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param reader the function to read the optional value from the buffer if present
+     * Reads a presence flag, then the value through {@code reader} when present.
+     *
+     * @param reader reads the value when present
      * @param <T> the value type
-     * @return the optional value.
-     * @see #readNullable(MethodWrapper)
+     * @return the value, or an empty optional when the flag is false
      * @since 1.8.4
      */
     public <T> Optional<T> readOptional(MethodWrapper<FriendlyByteBuf, ?, T, ?> reader) {
@@ -652,10 +661,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param value  the optional value to store
-     * @param writer the function to write the optional value if it's not null to the buffer
-     * @return self for chaining.
-     * @see #writeOptional(Object, MethodWrapper)
+     * Writes a presence flag, then the value through {@code writer} when non-null.
+     *
+     * @param value  the value to store, or {@code null}
+     * @param writer writes the value when non-null
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeNullable(Object value, MethodWrapper<FriendlyByteBuf, Object, ?, ?> writer) {
@@ -664,10 +674,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param reader the function to read the value from the buffer if it's not null
+     * Reads a presence flag, then the value through {@code reader} when present.
+     *
+     * @param reader reads the value when present
      * @param <T> the value type
-     * @return the read value or {@code null} if it was null.
-     * @see #readOptional(MethodWrapper)
+     * @return the value, or {@code null} when the flag is false
      * @since 1.8.4
      */
     public <T> T readNullable(MethodWrapper<FriendlyByteBuf, ?, T, ?> reader) {
@@ -675,8 +686,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a VarInt byte length, then the bytes.
+     *
      * @param bytes the bytes to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeByteArray(byte[] bytes) {
@@ -685,7 +698,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read byte array.
+     * Reads a VarInt byte length, then that many bytes.
+     *
+     * @return the decoded bytes
      * @since 1.8.4
      */
     public byte[] readByteArray() {
@@ -693,10 +708,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Will throw an exception if the byte array is bigger than the given maximum size.
+     * Reads a VarInt byte length, then that many bytes, failing if the length exceeds
+     * {@code maxSize}.
      *
-     * @param maxSize the maximum size of the byte array to read
-     * @return the read byte array.
+     * @param maxSize the maximum accepted byte length
+     * @return the read bytes
      * @since 1.8.4
      */
     public byte[] readByteArray(int maxSize) {
@@ -704,8 +720,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param ints the int array to store
-     * @return self for chaining.
+     * Writes a VarInt element count, then each integer as a VarInt.
+     *
+     * @param ints the integers to store
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeIntArray(int[] ints) {
@@ -714,7 +732,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read int array.
+     * Reads a VarInt element count, then that many VarInt integers.
+     *
+     * @return the decoded integers
      * @since 1.8.4
      */
     public int[] readIntArray() {
@@ -735,8 +755,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param longs the long array to store
-     * @return self for chaining.
+     * Writes a VarInt element count, then each long.
+     *
+     * @param longs the longs to store
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeLongArray(long[] longs) {
@@ -745,7 +767,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read long array.
+     * Reads a VarInt element count, then that many longs.
+     *
+     * @return the decoded longs
      * @since 1.8.4
      */
     public long[] readLongArray() {
@@ -766,8 +790,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a block position packed into one long.
+     *
      * @param pos the block position to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeBlockPos(BlockPosHelper pos) {
@@ -776,10 +802,12 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a block position packed into one long.
+     *
      * @param x the x coordinate of the block position to store
      * @param y the y coordinate of the block position to store
      * @param z the z coordinate of the block position to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeBlockPos(int x, int y, int z) {
@@ -788,7 +816,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read block position.
+     * Reads a block position packed into one long.
+     *
+     * @return the decoded block position
      * @since 1.8.4
      */
     public BlockPosHelper readBlockPos() {
@@ -796,9 +826,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a chunk position packed into one long.
+     *
      * @param x the x coordinate of the chunk to store
      * @param z the z coordinate of the chunk to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeChunkPos(int x, int z) {
@@ -807,8 +839,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a chunk position packed into one long.
+     *
      * @param chunk the chunk to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeChunkPos(ChunkHelper chunk) {
@@ -817,7 +851,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the chunk coordinates, with x at index 0 and z at index 1.
+     * Reads a chunk position packed into one long.
+     *
+     * @return the chunk coordinates, with x at index 0 and z at index 1
      * @since 1.8.4
      */
     public int[] readChunkPos() {
@@ -840,10 +876,12 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a chunk section position packed into one long.
+     *
      * @param chunkX the section's x coordinate
      * @param y      the section's y coordinate
      * @param chunkZ the section's z coordinate
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeChunkSectionPos(int chunkX, int y, int chunkZ) {
@@ -856,9 +894,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a chunk section position packed into one long.
+     *
      * @param chunk the chunk whose x and z coordinates define the section position
      * @param y     the section's y coordinate
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeChunkSectionPos(ChunkHelper chunk, int y) {
@@ -871,7 +911,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read section coordinates, wrapped as a {@link BlockPosHelper}.
+     * Reads a chunk section position packed into one long.
+     *
+     * @return the section coordinates as a {@link BlockPosHelper}
      * @since 1.8.4
      */
     public BlockPosHelper readChunkSectionPos() {
@@ -884,10 +926,12 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a dimension identifier, then a packed block position.
+     *
      * @param dimension the dimension identifier; vanilla dimensions include {@code overworld},
      *                  {@code the_nether}, and {@code the_end}
      * @param pos       the position to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     @DocletReplaceParams("dimension: CanOmitNamespace<Dimension>, pos: BlockPosHelper")
@@ -898,12 +942,14 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a dimension identifier, then a packed block position.
+     *
      * @param dimension the dimension identifier; vanilla dimensions include {@code overworld},
      *                  {@code the_nether}, and {@code the_end}
      * @param x         the x coordinate of the position to store
      * @param y         the y coordinate of the position to store
      * @param z         the z coordinate of the position to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     @DocletReplaceParams("dimension: CanOmitNamespace<Dimension>, x: int, y: int, z: int")
@@ -914,8 +960,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes an enum constant as its ordinal VarInt.
+     *
      * @param constant the enum constant to encode by ordinal
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeEnumConstant(Enum<?> constant) {
@@ -924,6 +972,8 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Reads an ordinal VarInt and returns the corresponding enum constant.
+     *
      * @param enumClass the enum class whose constant is selected by the encoded ordinal
      * @param <T> the enum type to read
      * @return the enum constant at the encoded ordinal
@@ -934,8 +984,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param i the integer to encode as a variable-length integer
-     * @return self for chaining.
+     * Writes a 32-bit integer using Minecraft's variable-length encoding.
+     *
+     * @param i the integer to encode
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeVarInt(int i) {
@@ -944,7 +996,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read int.
+     * Reads a 32-bit integer using Minecraft's variable-length encoding.
+     *
+     * @return the decoded integer
      * @since 1.8.4
      */
     public int readVarInt() {
@@ -952,8 +1006,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a 64-bit integer using Minecraft's variable-length encoding.
+     *
      * @param l the long to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeVarLong(long l) {
@@ -962,7 +1018,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read long.
+     * Reads a 64-bit integer using Minecraft's variable-length encoding.
+     *
+     * @return the decoded long
      * @since 1.8.4
      */
     public long readVarLong() {
@@ -970,8 +1028,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a UUID as two longs.
+     *
      * @param uuid the UUID to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeUuid(String uuid) {
@@ -980,7 +1040,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read UUID.
+     * Reads a UUID from two longs.
+     *
+     * @return the decoded UUID
      * @since 1.8.4
      */
     public UUID readUuid() {
@@ -988,8 +1050,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param nbt the nbt
-     * @return self for chaining.
+     * Writes a compound in NBT's binary format.
+     *
+     * @param nbt the compound to write
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeNbt(NBTElementHelper.NBTCompoundHelper nbt) {
@@ -998,7 +1062,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read nbt data.
+     * Reads a compound in NBT's binary format.
+     *
+     * @return the decoded compound
      * @since 1.8.4
      */
     public NBTElementHelper<?> readNbt() {
@@ -1006,8 +1072,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a string as UTF-8, prefixed with its byte length as a VarInt.
+     *
      * @param string the string to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeString(String string) {
@@ -1016,11 +1084,12 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Throws an exception if the string is longer than the given length.
+     * Writes a string as UTF-8, prefixed with its byte length as a VarInt, failing if it is
+     * longer than {@code maxLength}.
      *
      * @param string    the string to store
-     * @param maxLength the maximum length of the string
-     * @return self for chaining.
+     * @param maxLength the maximum accepted character count
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeString(String string, int maxLength) {
@@ -1029,7 +1098,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read string.
+     * Reads a VarInt byte length, then that many UTF-8 bytes.
+     *
+     * @return the decoded string
      * @since 1.8.4
      */
     public String readString() {
@@ -1037,10 +1108,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Throws an exception if the read string is longer than the given length.
+     * Reads a VarInt byte length and that many UTF-8 bytes, failing if the decoded string is
+     * longer than {@code maxLength}.
      *
-     * @param maxLength the maximum length of the string to read
-     * @return the read string.
+     * @param maxLength the maximum accepted character count
+     * @return the decoded string
      * @since 1.8.4
      */
     public String readString(int maxLength) {
@@ -1048,8 +1120,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes an identifier as UTF-8 with a VarInt byte length.
+     *
      * @param id the identifier to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeIdentifier(String id) {
@@ -1058,7 +1132,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read identifier.
+     * Reads an identifier written as UTF-8 with a VarInt byte length.
+     *
+     * @return the decoded identifier
      * @since 1.8.4
      */
     public String readIdentifier() {
@@ -1066,8 +1142,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a date as its epoch-millisecond long.
+     *
      * @param date the date to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeDate(Date date) {
@@ -1080,7 +1158,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read date.
+     * Reads a date from its epoch-millisecond long.
+     *
+     * @return the decoded date
      * @since 1.8.4
      */
     public Date readDate() {
@@ -1092,8 +1172,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes an instant as its epoch-millisecond long.
+     *
      * @param instant the instant to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeInstant(Instant instant) {
@@ -1102,7 +1184,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read instant.
+     * Reads an instant from its epoch-millisecond long.
+     *
+     * @return the decoded instant
      * @since 1.8.4
      */
     public Instant readInstant() {
@@ -1110,8 +1194,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a public key as its encoded bytes, prefixed with a VarInt length.
+     *
      * @param key the public key to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writePublicKey(PublicKey key) {
@@ -1120,7 +1206,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read public key.
+     * Reads a public key from VarInt-length-prefixed encoded bytes.
+     *
+     * @return the decoded public key
      * @since 1.8.4
      */
     public PublicKey readPublicKey() {
@@ -1141,8 +1229,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a block hit result as a block position, face, fractional position, inside-block flag,
+     * and world-border flag.
+     *
      * @param hitResult the hit result to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.9.1
      */
     public PacketByteBufferHelper writeBlockHitResult(HitResultHelper.Block hitResult) {
@@ -1151,12 +1242,15 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a block hit result as a block position, face, fractional position, inside-block flag,
+     * and world-border flag.
+     *
      * @param pos         the position of the BlockHitResult
      * @param direction   the direction of the BlockHitResult
      * @param blockPos    the block pos of the BlockHitResult
      * @param missed      whether the BlockHitResult missed
      * @param insideBlock whether the BlockHitResult is inside a block
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeBlockHitResult(Pos3D pos, String direction, BlockPosHelper blockPos, boolean missed, boolean insideBlock) {
@@ -1195,7 +1289,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read block hit result as a helper.
+     * Reads a block hit result.
+     *
+     * @return the decoded block hit result
      * @since 1.9.1
      */
     public HitResultHelper.Block readBlockHitResultHelper() {
@@ -1203,8 +1299,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
+     * Writes a VarInt long count, then each long in the bit set.
+     *
      * @param bitSet the bit set to store
-     * @return self for chaining.
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeBitSet(BitSet bitSet) {
@@ -1213,7 +1311,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the read bit set.
+     * Reads a VarInt long count, then each long.
+     *
+     * @return the decoded bit set
      * @since 1.8.4
      */
     public BitSet readBitSet() {
@@ -1221,7 +1321,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the readers current position.
+     * Returns the next byte the reader will consume.
+     *
+     * @return the current reader index
      * @since 1.8.4
      */
     public int readerIndex() {
@@ -1229,8 +1331,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param index the readers new index
-     * @return self for chaining.
+     * Moves the reader to the given byte index.
+     *
+     * @param index the new reader index
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper setReaderIndex(int index) {
@@ -1239,7 +1343,9 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @return the writers current position.
+     * Returns the next byte the writer will append at.
+     *
+     * @return the current writer index
      * @since 1.8.4
      */
     public int writerIndex() {
@@ -1247,8 +1353,10 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param index the writers new index
-     * @return self for chaining.
+     * Moves the writer to the given byte index.
+     *
+     * @param index the new writer index
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper setWriterIndex(int index) {
@@ -1257,9 +1365,11 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * @param readerIndex the readers new index
-     * @param writerIndex the writers new index
-     * @return self for chaining.
+     * Sets both the reader and writer indices.
+     *
+     * @param readerIndex the new reader index
+     * @param writerIndex the new writer index
+     * @return self for chaining
      * @since 1.8.4
      */
     public PacketByteBufferHelper setIndices(int readerIndex, int writerIndex) {
@@ -1558,8 +1668,8 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Reads a signed medium from the current reader index.
-     * @return the value read.
+     * Reads a signed 24-bit big-endian integer from the current reader index.
+     * @return the decoded value
      * @since 1.8.4
      */
     public int readMedium() {
@@ -1567,8 +1677,8 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Reads an unsigned medium from the current reader index.
-     * @return the value read.
+     * Reads an unsigned 24-bit big-endian integer from the current reader index.
+     * @return the decoded value, from {@code 0} to {@code 16777215}
      * @since 1.8.4
      */
     public int readUnsignedMedium() {
@@ -1577,7 +1687,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
 
     /**
      * @param index the byte index to read from
-     * @return the signed medium at that index.
+     * @return the signed 24-bit big-endian integer at that index
      * @since 1.8.4
      */
     public int getMedium(int index) {
@@ -1586,7 +1696,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
 
     /**
      * @param index the byte index to read from
-     * @return the unsigned medium at that index.
+     * @return the unsigned 24-bit big-endian integer at that index, from {@code 0} to {@code 16777215}
      * @since 1.8.4
      */
     public int getUnsignedMedium(int index) {
@@ -1594,7 +1704,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Writes an integer at the current writer index.
+     * Writes a signed 32-bit big-endian integer at the current writer index.
      * @param value the value to write
      * @return this buffer helper.
      * @since 1.8.4
@@ -1605,7 +1715,8 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Writes an integer at the given byte index without changing the writer index.
+     * Writes a signed 32-bit big-endian integer at the given byte index without changing the
+     * writer index.
      * @param index the byte index to write to
      * @param value the value to write
      * @return this buffer helper.
@@ -1617,8 +1728,8 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Reads an integer from the current reader index.
-     * @return the value read.
+     * Reads a signed 32-bit big-endian integer from the current reader index.
+     * @return the decoded value
      * @since 1.8.4
      */
     public int readInt() {
@@ -1626,8 +1737,8 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     }
 
     /**
-     * Reads an unsigned integer from the current reader index.
-     * @return the value read, represented as a long.
+     * Reads an unsigned 32-bit big-endian integer from the current reader index.
+     * @return the decoded value as a {@code long}, from {@code 0} to {@code 4294967295}
      * @since 1.8.4
      */
     public long readUnsignedInt() {

@@ -35,10 +35,11 @@ fun main(args: Array<String>) {
         ZipFile(devkit).use { zip ->
             check(zip.entries().asSequence().none { it.name.startsWith("99.0/") || it.name.startsWith("vitepress/99.0/") })
             versions.forEach { mc ->
-                for (relative in listOf("web/index.html", "typescript/headers/JsMacros-$release.d.ts", "python/JsMacrosAC/Core.py")) {
+                for (relative in listOf("web/index.html", "typescript/GenerateTypeHints.js", "typescript/headers/JsMacros-$release.d.ts", "python/JsMacrosAC/Core.py")) {
                     check(zip.getInputStream(zip.getEntry("$mc/$relative")).readBytes().contentEquals(
                         File(fixture, "build/docs/targets/$mc/$relative").readBytes()))
                 }
+                check(zip.getEntry("$mc/typescript/headers/McIdsAndEnums.local.d.ts") == null)
             }
         }
         val extension = File(fixture, "dist/extensions/jsmacrosce-ext-graalpy-$release.jar")
@@ -142,7 +143,10 @@ private fun writeFixture(root: File, repository: File, release: String) {
         val base = "build/docs/targets/$mc"
         write("$base/web/index.html", "<html>$mc legacy reference</html>")
         write("$base/typescript/tsconfig.json", "{\"include\":[\"headers/*.d.ts\"]}")
+        write("$base/typescript/GenerateTypeHints.js", "// Type hint exporter\n")
         write("$base/typescript/headers/Graal.d.ts", "// Graal support headers\n")
+        write("$base/typescript/headers/McIdsAndEnums.d.ts", "// Vanilla suggestions\n")
+        write("$base/typescript/headers/McIdsAndEnums.local.d.ts", "// Local suggestions\n")
         write("$base/typescript/headers/JsMacros-$release.d.ts", "// $mc typings\n")
         write("$base/python/README.md", "$mc Python stub instructions\n")
         write("$base/python/JsMacrosAC/Core.py", "\"\"\"$mc Python stubs\"\"\"\n")

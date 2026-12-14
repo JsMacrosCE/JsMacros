@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.library.impl;
 
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -13,6 +15,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,6 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -33,8 +37,11 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -44,8 +51,19 @@ import net.minecraft.world.clock.ClockManager;
 import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.timeline.Timeline;
 *///?}
+//? if >=1.21.11 {
+/*import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+*///?}
+//? if >=26.4 {
+/*import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.ValidationWrapper;
+import net.minecraft.server.permissions.PermissionSet;
+*///?}
 import org.apache.logging.log4j.core.jmx.Server;
 import org.jetbrains.annotations.Nullable;
+import com.jsmacrosce.doclet.DocletDeclareType;
 import com.jsmacrosce.doclet.DocletReplaceParams;
 import com.jsmacrosce.doclet.DocletReadOnly;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
@@ -251,6 +269,38 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
+     * Gets a jukebox helper when the block at these coordinates is a jukebox. Unlike
+     * {@link #getBlock(int, int, int)}, this returns {@code null} for every other block.
+     *
+     * @param x the x block coordinate
+     * @param y the y block coordinate
+     * @param z the z block coordinate
+     * @return the jukebox helper, or {@code null} if there is no loaded world or the block is not a jukebox
+     * @since 2.4.0
+     */
+    @Nullable
+    public JukeboxBlockHelper getJukeboxBlock(int x, int y, int z) {
+        ClientLevel world = mc.level;
+        if (world == null) return null;
+        BlockPos bp = new BlockPos(x, y, z);
+        BlockState state = world.getBlockState(bp);
+        if (!(state.getBlock() instanceof JukeboxBlock)) return null;
+        return new JukeboxBlockHelper(state, world.getBlockEntity(bp), bp, world);
+    }
+
+    /**
+     * Gets a jukebox helper for the block containing {@code pos}, flooring each coordinate.
+     *
+     * @param pos the point in the world, whose coordinates are rounded down to a block
+     * @return the jukebox helper, or {@code null} if there is no loaded world or the block is not a jukebox
+     * @since 2.4.0
+     */
+    @Nullable
+    public JukeboxBlockHelper getJukeboxBlock(Pos3D pos) {
+        return getJukeboxBlock((int) Math.floor(pos.x), (int) Math.floor(pos.y), (int) Math.floor(pos.z));
+    }
+
+    /**
      * Returns the block data at {@code pos}; a {@code null} result has the same meaning as in
      * {@link #getBlock(int, int, int)}.
      *
@@ -264,14 +314,11 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
-     * Returns the chunk at chunk coordinates {@code x}, {@code z}; these are not block coordinates.
-     * Block coordinates map to chunks by shifting right four bits: {@code 100 >> 4} is chunk
-     * {@code 6} (blocks {@code 96}–{@code 111}), while {@code -1 >> 4} is chunk {@code -1}.
-     * The result is {@code null} if no world is loaded. A missing client chunk produces a
-     * helper wrapping the client's empty-chunk placeholder, not generated terrain; check
-     * {@link #isChunkLoaded(int, int)} first when you need an already-loaded chunk.
+     * Returns the chunk at chunk coordinates {@code x}, {@code z}, not block coordinates. Block
+     * coordinates map to chunks with {@code >> 4}, including negative values. Returns {@code null}
+     * without a world; a missing chunk gives the empty-chunk placeholder, so check
+     * {@link #isChunkLoaded(int, int)} first for loaded chunks.
      * <pre>
-     * // Convert block coordinates to chunk coordinates, including for negative positions.
      * const x = -1 >> 4;
      * const z = 100 >> 4;
      * if (World.isChunkLoaded(x, z)) {
@@ -314,19 +361,14 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
-     * Returns a scanner over the current world from two filter functions.
+     * Returns a scanner over the current world from a block filter and a state filter, applied in
+     * that order. Either filter may be {@code null}. Use this form when a filter is a computation
+     * rather than a chain of {@code equals} and {@code contains} checks.
      * <p>
-     * This is the free form of the scanner {@link #getWorldScanner()} builds, and it is the one
-     * to reach for when a filter is a real computation rather than a chain of
-     * {@code equals} and {@code contains} checks. The filters are stages: a block is kept when
-     * the block filter accepts it, and its state must then pass the state filter. Either may be
-     * {@code null} to skip that stage.
-     * <p>
-     * Results are cached per block state for the life of the scanner and reused rather than
-     * evaluated for every block. Concurrent first encounters of a state may evaluate the filters
-     * more than once before an answer is cached. Build a new scanner when a filter reads script
-     * state that can change. The scanner uses parallel streams only when both filters support
-     * parallel execution; those filters must not access the world unsafely.
+     * Filters are cached per block state for the scanner's lifetime, and a state may be evaluated
+     * more than once if threads race. Build a new scanner when a filter reads changing script
+     * state. They run in parallel only when both support it, so they must not access the world
+     * unsafely.
      * <pre class="language-typescript">
      * // every loaded block that is solid and is not dirt. naming the parameter type
      * // is what tells the wrapper what it is being handed
@@ -511,16 +553,10 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
-     * By default, air blocks are ignored and the callback is only called for real blocks.
-     * <p>
-     * This walks a sphere of block positions around a centre and calls back for each one that
-     * is not air. The shape is a sphere measured in whole blocks, so the callback is made for
-     * every position inside the radius rather than for a sphere surface, and the vertical
-     * extent is clamped to the world's own build limits so the walk does not run off the top or
-     * the bottom.<br>
-     * This is the form for "everything solid near here" where the answer is short and a list
-     * would be wasteful. The callback is called once per block position, so it is the
-     * per-block work that costs. Callbacks run synchronously on the calling thread.
+     * Visits every non-air block position inside a sphere around {@code pos}. The callback runs
+     * synchronously on the calling thread, and the vertical range is clamped to the world's build
+     * limits. This is the convenience form of
+     * {@link #iterateSphere(BlockPosHelper, int, boolean, MethodWrapper)}.
      * <pre>
      * // count the solid blocks in a five block bubble around the player
      * const player = Player.getPlayer();
@@ -593,13 +629,10 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
-     * walk a cuboid of block positions, ignoring air.
-     * <p>
-     * This is the box shaped counterpart to {@link #iterateSphere(BlockPosHelper, int,
-     * MethodWrapper)}, and it includes both corners, so a box from one position to the next
-     * covers every position between them as well. The two corners are given in either order
-     * and the walk covers the space between them, so it does not matter which is which.<br>
-     * The callback is called synchronously on the calling thread for each non-air position.
+     * Visits every non-air position in the box between the two corners, including both corners.
+     * The corners can be given in either order. The callback runs synchronously on the calling
+     * thread. This is the convenience form of
+     * {@link #iterateBox(BlockPosHelper, BlockPosHelper, boolean, MethodWrapper)}.
      * <pre>
      * // what is in the six blocks directly above the player
      * const player = Player.getPlayer();
@@ -831,10 +864,9 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
-     * Returns the living entity whose hitbox intersects the segment and is nearest the player;
-     * this need not be the first entity from the segment's start. Non-living entities are ignored.
-     * Returns {@code null} if no world is loaded or no eligible entity intersects the segment.
-     * Requires a local player for the distance comparison when a world is loaded.
+     * Returns the living entity whose hitbox intersects the segment and is nearest the player, not
+     * the first from the segment's start. Non-living entities are ignored. Returns {@code null}
+     * without a world or a match; a world must have a local player for the distance comparison.
      * <pre>
      * // is there a mob between the player and a point ten blocks ahead?
      * const player = Player.getPlayer();
@@ -1214,7 +1246,7 @@ public class FWorld extends BaseLibrary {
      * @param id the sound event id, with or without the minecraft namespace
      * @since 1.1.7
      */
-    @DocletReplaceParams("id: SoundId")
+    @DocletReplaceParams("id: CanOmitNamespace<SoundId>")
     public void playSound(String id) {
         playSound(id, 1F);
     }
@@ -1228,7 +1260,7 @@ public class FWorld extends BaseLibrary {
      * @param volume the volume value passed to Minecraft's sound manager
      * @since 1.1.7
      */
-    @DocletReplaceParams("id: SoundId, volume: double")
+    @DocletReplaceParams("id: CanOmitNamespace<SoundId>, volume: double")
     public void playSound(String id, double volume) {
         playSound(id, volume, 0.25F);
     }
@@ -1309,6 +1341,52 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
+     * Gets the Y coordinate one block above the highest block counted by the heightmap.
+     * For example, {@code world_surface} counts water, while {@code ocean_floor} looks below it.
+     * World-generation heightmaps are usually unavailable to the client.
+     *
+     * @param heightmap case-insensitive heightmap name, such as {@code world_surface}, with an
+     *                  optional {@code minecraft:} prefix
+     * @param x the X block coordinate
+     * @param z the Z block coordinate
+     * @return the first Y above the counted blocks, or {@code null} if the chunk is not loaded
+     *         or the heightmap is unavailable
+     * @since 2.4.0
+     */
+    @Nullable
+    @DocletReplaceParams("heightmap: HeightmapName, x: int, z: int")
+    @DocletDeclareType(name = "HeightmapName", type =
+            "'world_surface' | 'world_surface_wg' | 'ocean_floor' | 'ocean_floor_wg' | "
+            + "'motion_blocking' | 'motion_blocking_no_leaves' | (string & {})")
+    public Integer getHeightmapY(String heightmap, int x, int z) {
+        ClientLevel world = mc.level;
+        if (world == null) return null;
+        Heightmap.Types type = findHeightmapType(heightmap);
+        if (type == null) return null;
+        int chunkX = x >> 4;
+        int chunkZ = z >> 4;
+        LevelChunk chunk = world.getChunkSource().getChunkNow(chunkX, chunkZ);
+        if (chunk == null) return null;
+        for (Map.Entry<Heightmap.Types, Heightmap> entry : chunk.getHeightmaps()) {
+            if (entry.getKey() == type) {
+                return entry.getValue().getFirstAvailable(x & 15, z & 15);
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static Heightmap.Types findHeightmapType(String name) {
+        String key = name.trim();
+        int separator = key.indexOf(':');
+        if (separator >= 0) key = key.substring(separator + 1);
+        for (Heightmap.Types type : Heightmap.Types.values()) {
+            if (type.getSerializedName().equalsIgnoreCase(key)) return type;
+        }
+        return null;
+    }
+
+    /**
      * Returns the remote address recorded by the current network connection; its string format
      * depends on that address and is not necessarily the hostname entered by the player.
      * <pre>
@@ -1382,27 +1460,196 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
-     * Formats the latest server TPS estimate and the one-, five- and fifteen-minute averages.
-     * Estimates use server time updates, not a server-reported TPS measurement. The one-minute
-     * value averages retained instant estimates; the five-minute value averages one-minute
-     * averages sampled at intervals exceeding one minute, and the fifteen-minute value averages
-     * five-minute averages sampled at intervals exceeding five minutes. Each update removes at
-     * most one expired sample from each window, so older samples can remain after a long gap.
-     * Values start at 20 and retain their last reading across world changes. Login clears the
-     * sample windows but does not reset the published values; a later time update recalculates
-     * them using only samples accumulated since login. Longer averages represent their full
-     * periods only after enough new samples accumulate.
+     * Lists the tags of the local player's current biome.
+     *
+     * @return namespaced tag IDs, or {@code null} if the player or biome is unavailable
+     * @since 2.4.0
+     */
+    @Nullable
+    @DocletReplaceReturn("JavaList<BiomeTag> | null")
+    public List<String> getPlayerBiomeTags() {
+        LocalPlayer player = mc.player;
+        if (player == null) return null;
+        BlockPos pos = player.blockPosition();
+        return getBiomeTagsAt(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    /**
+     * Lists the tags of the biome at the given position. Near the edge of the loaded area,
+     * Minecraft can need an unloaded neighboring chunk to determine the biome.
+     *
+     * @param x the x block coordinate
+     * @param y the y block coordinate
+     * @param z the z block coordinate
+     * @return namespaced tag IDs, or {@code null} if the biome is unavailable
+     * @since 2.4.0
+     */
+    @Nullable
+    @DocletReplaceReturn("JavaList<BiomeTag> | null")
+    public List<String> getBiomeTagsAt(int x, int y, int z) {
+        ClientLevel world = mc.level;
+        if (world == null || !hasBiomeChunks(world, x, z)) return null;
+        return world.getBiome(new BlockPos(x, y, z)).tags()
+                .map(tag -> tag.location().toString())
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Checks whether the local player's current biome belongs to the given tag.
+     *
+     * @param tag a biome tag ID, such as {@code #minecraft:is_forest}; the {@code #} and
+     *            {@code minecraft:} namespace are optional
+     * @return whether the player's biome is in the tag, or {@code false} if the player or biome
+     *         is unavailable
+     * @since 2.4.0
+     */
+    @DocletReplaceParams("tag: TagArgument<BiomeTag>")
+    public boolean isPlayerInBiomeTag(String tag) {
+        LocalPlayer player = mc.player;
+        if (player == null) return false;
+        BlockPos pos = player.blockPosition();
+        return hasBiomeTagAt(tag, pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    /**
+     * Checks whether the biome at the given block coordinates belongs to the biome tag.
+     *
+     * @param tag a biome tag ID, with an optional {@code #} and {@code minecraft:} namespace
+     * @param x the x block coordinate
+     * @param y the y block coordinate
+     * @param z the z block coordinate
+     * @return whether the biome is in the tag, or {@code false} if the biome is unavailable
+     * @since 2.4.0
+     */
+    @DocletReplaceParams("tag: TagArgument<BiomeTag>, x: int, y: int, z: int")
+    public boolean hasBiomeTagAt(String tag, int x, int y, int z) {
+        ClientLevel world = mc.level;
+        if (world == null || !hasBiomeChunks(world, x, z)) return false;
+        String id = tag.startsWith("#") ? tag.substring(1) : tag;
+        return world.getBiome(new BlockPos(x, y, z))
+                .is(TagKey.create(Registries.BIOME, RegistryHelper.parseIdentifier(id)));
+    }
+
+    /**
+     * Requires every chunk that can supply a biome-selection corner, avoiding the placeholder
+     * plains biome when the column is outside the loaded view.
+     */
+    private static boolean hasBiomeChunks(ClientLevel world, int x, int z) {
+        int minChunkX = (x - 2) >> 4;
+        int maxChunkX = (x + 2) >> 4;
+        int minChunkZ = (z - 2) >> 4;
+        int maxChunkZ = (z + 2) >> 4;
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                if (!world.getChunkSource().hasChunk(chunkX, chunkZ)) return false;
+            }
+        }
+        return true;
+    }
+
+    //? if >=1.21.11 {
+    /*/^*
+     * Gets the value of an environment attribute sampled at a loaded world position, using the
+     * client's current dimension, biome, and time of day. Numbers, booleans, and strings are
+     * returned directly; other values are returned as JSON strings. Call it on the client thread.
+     *
+     * @param attribute attribute id; the namespace defaults to {@code minecraft}, and visual
+     *                  attributes include their group in the path, such as
+     *                  {@code minecraft:visual/sky_color}
+     * @param pos world position to sample
+     * @return the value, or {@code null} if the client lacks the surrounding chunk data, the id is
+     *         unknown, or the value cannot be encoded
+     * @throws IllegalStateException if called from a thread other than the client thread
+     * @since 2.4.0
+     ^/
+    @Nullable
+    @DocletReplaceReturn("string | number | boolean | null")
+    public Object getEnvironmentAttribute(String attribute, Pos3D pos) {
+        ClientLevel world = mc.level;
+        if (world == null) return null;
+        if (!mc.isSameThread()) {
+            throw new IllegalStateException("Environment attributes must be read on the client thread");
+        }
+        if (!hasBiomeChunks(world, Mth.floor(pos.x), Mth.floor(pos.z))) return null;
+        EnvironmentAttribute<?> environmentAttribute = BuiltInRegistries.ENVIRONMENT_ATTRIBUTE
+                .getOptional(RegistryHelper.parseIdentifier(attribute))
+                .orElse(null);
+        if (environmentAttribute == null) return null;
+        return readEnvironmentAttribute(world, environmentAttribute, new Vec3(pos.x, pos.y, pos.z));
+    }
+
+    /^*
+     * Gets the value of an environment attribute sampled at the given coordinates. This is the
+     * coordinate form of {@link #getEnvironmentAttribute(String, Pos3D)}, with the same value and
+     * {@code null} rules.
+     *
+     * @param attribute environment attribute id, such as {@code minecraft:visual/sky_color}
+     * @param x the x world coordinate
+     * @param y the y world coordinate
+     * @param z the z world coordinate
+     * @return the value, or {@code null} when unavailable
+     * @throws IllegalStateException if called from a thread other than the client thread
+     * @since 2.4.0
+     ^/
+    @Nullable
+    @DocletReplaceReturn("string | number | boolean | null")
+    public Object getEnvironmentAttribute(String attribute, double x, double y, double z) {
+        return getEnvironmentAttribute(attribute, new Pos3D(x, y, z));
+    }
+
+    private static <Value> Object readEnvironmentAttribute(ClientLevel world, EnvironmentAttribute<Value> attribute, Vec3 pos) {
+        Value value = world.environmentAttributes().getValue(attribute, pos);
+        if (value instanceof Number || value instanceof Boolean || value instanceof String || value instanceof Character) {
+            return value;
+        }
+        return attribute.valueCodec()
+                .encodeStart(RegistryOps.create(JsonOps.INSTANCE, world.registryAccess()), value)
+                .result()
+                .map(Object::toString)
+                .orElse(null);
+    }
+    *///?}
+
+    /**
+     * Formats the latest server TPS estimate with one-, five-, and fifteen-minute averages.
+     * Averages use samples accumulated since login, so longer windows fill slowly; each update
+     * drops at most one expired sample, so older samples can remain after a gap. Login clears the
+     * windows but keeps the last reading until the next update. Values start at 20 and persist
+     * across world changes.
      *
      * <pre>
      * Chat.log(`server tps: ${World.getServerTPS()}`);
      * </pre>
      *
-     * @return the instant, one-, five- and fifteen-minute estimates in one string
+     * @return the instant and one-, five-, and fifteen-minute estimates in one string
      * @since 1.2.7
      */
     @DocletReplaceReturn("`${number}, 1M: ${number}, 5M: ${number}, 15M: ${number}`")
     public String getServerTPS() {
         return String.format("%.2f, 1M: %.1f, 5M: %.1f, 15M: %.1f", serverInstantTPS, server1MAverageTPS, server5MAverageTPS, server15MAverageTPS);
+    }
+
+    /**
+     * Gets the tick rate set by the server, for example with {@code /tick rate}.
+     * Use {@link #getServerTPS()} for measured performance.
+     *
+     * @return the configured ticks per second, or {@code 20} if no world is loaded
+     * @since 2.4.0
+     */
+    public float getTickRate() {
+        ClientLevel world = mc.level;
+        return world == null ? 20.0F : world.tickRateManager().tickrate();
+    }
+
+    /**
+     * Checks whether the server has frozen world ticks, for example with {@code /tick freeze}.
+     *
+     * @return whether world ticks are frozen, or {@code false} if no world is loaded
+     * @since 2.4.0
+     */
+    public boolean areTicksFrozen() {
+        ClientLevel world = mc.level;
+        return world != null && world.tickRateManager().isFrozen();
     }
 
     /**
@@ -1437,53 +1684,50 @@ public class FWorld extends BaseLibrary {
     }
 
     /**
-     * Spawns particles locally using deltas of {@code 0.1} on each axis, speed {@code 1}, and
-     * the particle-limiter override enabled. Positive counts use Gaussian position offsets,
-     * not a bounded tenth-block box. Nothing happens without a player.
-     * See {@link #spawnParticle(String, double, double, double, double, double, double, double, int, boolean)}
-     * for supported IDs, count semantics, and visibility limitations.
+     * Spawns particles at a position with a small Gaussian spread and the particle-limiter
+     * override enabled. Positive counts attempt that many particles; zero attempts one, and
+     * negative values attempt none. See
+     * {@link #spawnParticle(String, double, double, double, double, double, double, double, int, boolean)}
+     * for the particle syntax and visibility rules.
      * <pre>
      * // a puff of particles at a point in the world
      * World.spawnParticle("minecraft:flame", 0, 65, 0, 20);
      * </pre>
      *
-     * @param id    a simple particle registry ID; the namespace defaults to {@code minecraft}
+     * @param id    a particle argument; a simple type uses a registry ID, and a parameterized
+     *              type appends options in the game's command syntax
      * @param x     the x world coordinate in blocks
      * @param y     the y world coordinate in blocks
      * @param z     the z world coordinate in blocks
      * @param count positive values attempt that many particles; zero attempts one; negative values attempt none
      * @since 1.8.4
      */
-    @DocletReplaceParams("id: ParticleId, x: double, y: double, z: double, count: int")
     public void spawnParticle(String id, double x, double y, double z, int count) {
         spawnParticle(id, x, y, z, 0.1, 0.1, 0.1, 1, count, true);
     }
 
     /**
-     * Schedules particle spawning on the local client; no particles are sent to the server or
-     * other players. Nothing happens without a player.
+     * Spawns particles on the local client; nothing is sent to the server or other players, and
+     * nothing happens without a player.
      * <p>
-     * For positive counts, each attempt uses Gaussian position offsets scaled by the deltas
-     * and independent Gaussian velocity components scaled by {@code speed}. Zero deltas keep
-     * the initial positions at the supplied coordinates; they do not eliminate velocity.
-     * A zero count instead attempts one particle at the exact position with velocity components
+     * Positive counts scatter each particle with Gaussian offsets scaled by the deltas and
+     * Gaussian velocity scaled by {@code speed}. Zero deltas keep the positions exact but do not
+     * remove velocity. A zero count instead places one particle exactly, with velocity
      * {@code deltaX * speed}, {@code deltaY * speed}, and {@code deltaZ * speed}.
      * <p>
-     * The ID is a registry identifier, not particle-option data. Only simple particle types
-     * are supported; parameterized types such as {@code minecraft:dust} cause a
-     * {@link ClassCastException}. A missing registry value falls back to {@code CLOUD}.
-     * The {@code force} argument overrides the particle limiter, while the packet's
-     * {@code alwaysShow} flag is always enabled. Neither guarantees visibility at arbitrary
-     * distances or that every attempted particle will render.
+     * The id uses the game's particle-argument syntax, as in {@code /particle}: a registry ID,
+     * optionally followed by options, such as
+     * {@code minecraft:dust{color:[1.0,0.0,0.0],scale:1.0}}. A missing namespace defaults to
+     * {@code minecraft}. If the argument does not parse in full, it falls back to {@code CLOUD}.
+     * {@code force} overrides the particle limiter, and {@code alwaysShow} is always set, but
+     * neither guarantees rendering.
      * <pre>
-     * // a tight burst of flame with the particle-limiter override enabled
      * World.spawnParticle("flame", 0, 65, 0, 0, 0, 0, 1, 10, true);
-     *
-     * // and a wider Gaussian spread, not a bounded four-block box
      * World.spawnParticle("flame", 0, 65, 0, 2, 2, 2, 0.1, 100, false);
      * </pre>
      *
-     * @param id     a simple particle registry ID; the namespace defaults to {@code minecraft}
+     * @param id     a particle argument; a simple type is a registry ID, and a parameterized
+     *               type appends options in command syntax
      * @param x      the x world coordinate in blocks
      * @param y      the y world coordinate in blocks
      * @param z      the z world coordinate in blocks
@@ -1495,15 +1739,38 @@ public class FWorld extends BaseLibrary {
      * @param force  whether to set the particle-limiter override flag
      * @since 1.8.4
      */
-    @DocletReplaceParams("id: CanOmitNamespace<ParticleId>, x: double, y: double, z: double, deltaX: double, deltaY: double, deltaZ: double, speed: double, count: int, force: boolean")
     public void spawnParticle(String id, double x, double y, double z, double deltaX, double deltaY, double deltaZ, double speed, int count, boolean force) {
-        LocalPlayer player = mc.player;
-        if (player == null) return;
-        ParticleOptions particle = (ParticleOptions) BuiltInRegistries.PARTICLE_TYPE.getValue(RegistryHelper.parseIdentifier(id));
-        particle = particle != null ? particle : ParticleTypes.CLOUD;
+        if (mc.player == null) return;
+        ClientPacketListener connection = mc.getConnection();
+        ClientLevel world = mc.level;
+        ParticleOptions particle = parseParticle(id, connection, world);
+        if (particle == null) particle = ParticleTypes.CLOUD;
 
         ClientboundLevelParticlesPacket packet = new ClientboundLevelParticlesPacket(particle, force, true, x, y, z, (float) deltaX, (float) deltaY, (float) deltaZ, (float) speed, count);
-        mc.execute(() -> player.connection.handleParticleEvent(packet));
+        mc.execute(() -> {
+            if (connection != null && mc.getConnection() == connection && mc.level == world && mc.player != null) {
+                connection.handleParticleEvent(packet);
+            }
+        });
+    }
+
+    @Nullable
+    private ParticleOptions parseParticle(String argument, @Nullable ClientPacketListener connection, @Nullable ClientLevel world) {
+        if (connection == null || world == null) return null;
+        try {
+            StringReader reader = new StringReader(argument);
+            //? if >=26.4 {
+            /*ParticleOptions particle = ParticleArgument.INSTANCE.parse(reader,
+                    new ParseContext.Simple(PermissionSet.NO_PERMISSIONS, connection.registryAccess(),
+                            world.enabledFeatures(), ValidationWrapper.Provider.LAZY));
+            *///? } else {
+            ParticleOptions particle = ParticleArgument.readParticle(reader, connection.registryAccess());
+            //?}
+            reader.skipWhitespace();
+            return reader.canRead() ? null : particle;
+        } catch (CommandSyntaxException e) {
+            return null;
+        }
     }
 
     /**

@@ -76,7 +76,10 @@ before the callback runs. Common argument methods:
 | `intArg`, `longArg`, `doubleArg` | a number, optionally bounded | the number |
 | `booleanArg` | `true` or `false` | a boolean |
 | `blockPosArg` | block coordinates | `BlockPosHelper` |
+| `vec2Arg` | decimal horizontal coordinates | `Pos2D` |
 | `itemArg` | an item id | `ItemStackHelper` holding one item |
+| `statusEffectArg` | an effect ID or `#` effect tag | an ID string or `StatusEffectTagHelper` |
+| `patternArg` | input that matches a regular expression | the matched string |
 | `identifierArg` | `namespace:path` | the string |
 | `textArgType` | vanilla text-component syntax | `TextHelper` |
 
@@ -84,6 +87,15 @@ The builder covers the rest of the vanilla argument grammar, including ranges,
 NBT, entity selectors, and block predicates. Some values come back wrapped rather
 than raw; [`CommandContextHelper.getArg`](/api/events/com/jsmacrosce/jsmacros/client/api/helper/CommandContextHelper)
 lists the conversions and the cases that throw.
+
+`vec2Arg` reads X and Z. Vanilla centers whole-number absolute inputs, so
+`10 20` gives `10.5, 20.5`, while `10.0 20.0` gives `10.0, 20.0`.
+Relative `~` coordinates work on all supported versions; local `^` coordinates
+work on 26.4. `columnPosArg` is still available for block columns.
+
+For `statusEffectArg`, use `typeof value === "string"` to distinguish a single
+effect from a tag. For a tag, call `getId()` or `getEffectIds()`. Use
+`regexArgType` rather than `patternArg` if you need the capture groups.
 
 An argument is required once it is added. Because `executes` attaches to the node
 built so far, you can attach a callback before an argument and another to the

@@ -2,6 +2,8 @@ package com.jsmacrosce.jsmacros.client.api.event.impl.inventory;
 
 import com.jsmacrosce.doclet.DocletCategory;
 
+import net.minecraft.client.InputType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
@@ -10,18 +12,17 @@ import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.Event;
 
 /**
- * Fires when the local player clicks a slot in an open container screen, which includes the
- * player's own inventory and the creative inventory. It is raised for every click the screen
- * handles, whether the click ends up moving items or not, and the fields describe the click
- * rather than its result.<br>
- * Cancelling stops the click. The event is raised before the click is handed to the game mode,
- * and cancelling makes the mixin abort before that call happens, so the click packet is never
- * sent and no slot changes. This is also why
- * {@link EventDropSlot} is not raised for a cancelled click: the drop event is only reached once
- * the click itself has been allowed through.
- * <br>
- * For drops on their own, see {@link EventDropSlot}. For a single slot changing because the
- * server sent an update, see {@link EventSlotUpdate}.
+ * Fires when the local player clicks a slot in an open container screen, including the player
+ * inventory and the creative inventory. It covers every click the screen handles, and its fields
+ * describe the click rather than its result.
+ * <p>
+ * Cancelling stops the click before the game mode sees it, so no packet is sent and no slot
+ * changes; {@link EventDropSlot} is not raised for a cancelled click. In the creative inventory
+ * the event fires before the screen decides whether to clone, drop, or ignore the click, so it can
+ * describe a click that is later discarded.
+ * <p>
+ * For drops on their own, see {@link EventDropSlot}; for server-driven slot changes, see
+ * {@link EventSlotUpdate}.
  * <pre>
  * JsMacros.on("ClickSlot", true, JavaWrapper.methodToJava(function (event) {
  *   if (event.mode === 1) {
@@ -74,9 +75,17 @@ public class EventClickSlot extends BaseEvent {
      * {@link com.jsmacrosce.jsmacros.client.api.event.impl.inventory.EventDropSlot}.
      */
     public final int slot;
+    /**
+     * The client's latest input type: {@code "mouse"}, {@code "keyboard"}, or {@code "none"}.
+     * A scripted click can still report the last input from the player.
+     *
+     * @since 2.4.0
+     */
+    public final String lastInputType;
 
     /**
-     * Stores the screen reference and click values unchanged, and initializes the event with the client core.
+     * Stores the screen reference and click values unchanged, records the client's current input
+     * type, and initializes the event with the client core.
      * A {@code null} screen is accepted and is not dereferenced here.
      * @param screen source container screen; may be {@code null}
      * @param mode numeric click-action ID; no click-type range is enforced
@@ -89,6 +98,8 @@ public class EventClickSlot extends BaseEvent {
         this.mode = mode;
         this.button = button;
         this.slot = slot;
+        InputType type = Minecraft.getInstance().getLastInputType();
+        this.lastInputType = type.isMouse() ? "mouse" : type.isKeyboard() ? "keyboard" : "none";
     }
 
     /**

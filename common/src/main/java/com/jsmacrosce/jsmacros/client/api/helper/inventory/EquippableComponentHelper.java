@@ -1,6 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.helper.inventory;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletReplaceReturn;
 import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -74,6 +75,7 @@ public final class EquippableComponentHelper extends BaseHelper<Equippable> {
      * @return allowed entity type IDs, or {@code null} if unrestricted by this component
      */
     @Nullable
+    @DocletReplaceReturn("JavaList<EntityId>")
     public List<String> getAllowedEntityTypeIds() {
         return base.allowedEntities().map(types -> types.isBound()
                 ? types.stream().map(Holder::getRegisteredName).toList()
@@ -82,6 +84,7 @@ public final class EquippableComponentHelper extends BaseHelper<Equippable> {
 
     /** @return the allowed entity type tag ID without {@code "#"}, or {@code null} if no tag is used */
     @Nullable
+    @DocletReplaceReturn("MobTag | null")
     public String getAllowedEntityTypeTagId() {
         return base.allowedEntities().flatMap(types -> types.unwrapKey()).map(TagKey::location).map(Object::toString).orElse(null);
     }
