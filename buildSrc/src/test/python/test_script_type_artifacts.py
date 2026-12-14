@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 JAVA = ROOT / "common/src/main/java"
-CATALOGS = JAVA / "com/jsmacrosce/jsmacros/client/api/classes/types"
+CATALOGS = Path("com/jsmacrosce/jsmacros/client/api/classes/types")
 
 
 class Text(HTMLParser):
@@ -50,11 +50,16 @@ def check(version):
     typescript = next((generated / "typescript/headers").glob("JsMacros-*.d.ts")).read_text()
     markdown = next((generated / "vitepress/content").glob("*/" + version))
     html = next((generated / "web").iterdir())
+    # The shared catalogs also contain exports that Stonecutter excludes for this target.
+    generated_java = ROOT / "common/versions" / version / "build/generated/stonecutter/main/java"
+    catalogs = sorted((generated_java / CATALOGS).glob("*.java"))
+    assert catalogs, (version, "generate the target's documentation first")
     exports_checked = 0
-    for catalog in sorted(CATALOGS.glob("*.java")):
+    for catalog in catalogs:
         source = catalog.read_text()
         namespace = re.search(r'@ScriptNamespace\("(\w+)"\)', source)[1]
-        aliases = re.findall(r"public static final Class<([\w.]+)> (\w+) = [\w.]+\.class;", source)
+        active_source = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.S)
+        aliases = re.findall(r"public static final Class<([\w.]+)> (\w+) = [\w.]+\.class;", active_source)
         assert aliases, namespace
         py = (python / (namespace + ".py")).read_text()
         tree = ast.parse(py)
@@ -71,7 +76,7 @@ def check(version):
         for output in (ast.get_docstring(tree), md, web, ts_prose):
             assert normalized(example) in normalized(output), (version, namespace, "example damaged")
         for target, alias in aliases:
-            qualified = target_name(source, target)
+            qualified = target_name(active_source, target)
             display = target.replace(".", "_")
             assert f"from .{display} import {display} as {alias}" in py, (version, namespace, alias)
             assert re.search(r"^    const " + alias + r":", ts, re.M), (namespace, alias)

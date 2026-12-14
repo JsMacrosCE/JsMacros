@@ -68,6 +68,20 @@ current value and allows the script to update the widget later. Text-input callb
 are different: `addTextInput` passes the changed text as a string, not the field
 helper.
 
+## Keyboard focus
+
+Use `screen.getFocusedWidget()` to read the focused widget, or
+`getFocusedControl()` for focus on a native element such as a recipe entry or
+slot group. `getFocusedWidgetNarration()` returns the focused element's
+narration text even if the narrator is off.
+
+Use `screen.focusWidget(widget)` to queue focus on a visible, active widget
+that belongs directly to the screen. `screen.clearWidgetFocus()` queues a
+clear. Read the focus later rather than expecting these calls to update it
+immediately. For inventory slots and controls nested in a recipe book, use
+the [inventory focus methods](/guide/game/inventories#read-and-act-on-keyboard-focus)
+on 26.4 and later.
+
 ## Closing
 
 `screen.close()` closes the screen. `Hud.openScreen(null)` closes whatever screen is

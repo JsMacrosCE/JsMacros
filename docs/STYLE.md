@@ -105,6 +105,9 @@ facts naturally. Trust the reader to draw straightforward conclusions, but
 retain consequences that are important, easily missed, or not apparent from
 the description.
 
+State a shared encoding, coordinate space, or unit once in the class
+documentation, then let member tags stay short.
+
 Treat the description and block tags as a single documentation unit.
 Place parameter-specific details in @param and return-specific details
 in @return. Do not repeat caveats across the description and tags unless
