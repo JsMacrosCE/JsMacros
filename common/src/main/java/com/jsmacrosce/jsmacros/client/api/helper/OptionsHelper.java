@@ -3,6 +3,7 @@ package com.jsmacrosce.jsmacros.client.api.helper;
 import com.google.common.collect.ImmutableList;
 
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.*;
 import net.minecraft.client.resources.language.LanguageInfo;
@@ -718,6 +719,7 @@ public class OptionsHelper extends BaseHelper<Options> {
                 case "FAST":      return GraphicsPreset.FAST;
                 case "FANCY":     return GraphicsPreset.FANCY;
                 case "FABULOUS":  return GraphicsPreset.FABULOUS;
+                case "CUSTOM":    return GraphicsPreset.CUSTOM;
                 default:          return graphicsOption().get();
             }
         }
@@ -736,8 +738,11 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
         //?}
 
-        /** Returns the selected graphics mode name.
-         * @return {@code "fast"}, {@code "fancy"}, or {@code "fabulous"}; an unrecognized stored mode throws {@code IllegalArgumentException}.
+        /**
+         * Gets the selected graphics mode name.
+         *
+         * @return {@code "fast"}, {@code "fancy"}, or {@code "fabulous"}; {@code "custom"} on
+         *         Minecraft 1.21.11 and later after changing an individual graphics setting
          */
         @DocletReplaceReturn("GraphicsMode")
         public String getGraphicsMode() {
@@ -745,18 +750,35 @@ public class OptionsHelper extends BaseHelper<Options> {
                 case FAST:     return "fast";
                 case FANCY:    return "fancy";
                 case FABULOUS: return "fabulous";
-                default:       throw new IllegalArgumentException();
+                default:
+                    //? if >=1.21.11 {
+                    /*return "custom";
+                    *///?} else {
+                    throw new IllegalArgumentException();
+                    //?}
             }
         }
 
-        /** Sets the graphics mode. Matching is case-insensitive; an unrecognized value retains the current selection but still calls the option setter.
-         * @param mode non-null mode name; recognized values are {@code "fast"}, {@code "fancy"}, and {@code "fabulous"}
+        /**
+         * Sets the graphics mode. Matching is case-insensitive an unrecognized values are
+         * ignored.
+         *
+         * @param mode mode name; {@code "fast"}, {@code "fancy"}, or {@code "fabulous"}, plus
+         *             {@code "custom"} on 1.21.11 and later
          * @return self for chaining
          */
+        //? if >=1.21.11 {
+        /*@DocletReplaceParams("mode: GraphicsMode")
+        @DocletDeclareType(name = "GraphicsMode", type = "'fast' | 'fancy' | 'fabulous' | 'custom'")
+        *///?} else {
         @DocletReplaceParams("mode: GraphicsMode")
         @DocletDeclareType(name = "GraphicsMode", type = "'fast' | 'fancy' | 'fabulous'")
+        //?}
         public VideoOptionsHelper setGraphicsMode(String mode) {
-            graphicsOption().set(parseGraphicsPreset(mode));
+            mc.schedule(() -> {
+                graphicsOption().set(parseGraphicsPreset(mode));
+                base.save();
+            });
             return this;
         }
 
@@ -1127,7 +1149,9 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @return the current mip map level.
+         * Gets the mipmap level, from {@code 0} (off) through {@code 4}.
+         *
+         * @return the mipmap level
          * @since 1.8.4
          */
         public int getMipMapLevels() {
@@ -1135,9 +1159,11 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the mipmap level.
-         * @param val the mipmap level to set
-         * @return this helper for chaining.
+         * Sets the mipmap level, from {@code 0} (off) through {@code 4}. Higher levels reduce
+         * shimmer on distant textures.
+         *
+         * @param val the mipmap level
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public VideoOptionsHelper setMipMapLevels(int val) {
@@ -1165,7 +1191,11 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @return the current screen-effect scale.
+         * Gets the distortion-effect scale, from {@code 0} to {@code 1}. It controls the strength
+         * of nausea and Nether portal screen distortion; at low values, nausea becomes a green
+         * overlay.
+         *
+         * @return the distortion-effect scale
          * @since 1.8.4
          */
         public double getDistortionEffect() {
@@ -1173,9 +1203,11 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the screen-effect scale.
-         * @param val the screen-effect scale to set
-         * @return this helper for chaining.
+         * Sets the distortion-effect scale, from {@code 0} to {@code 1}. At low values, nausea
+         * becomes a green overlay instead of warping the screen.
+         *
+         * @param val the distortion-effect scale
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public VideoOptionsHelper setDistortionEffects(double val) {
@@ -1184,7 +1216,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @return the current entity-distance scaling value.
+         * Gets the entity-distance scale, from {@code 0.5} to {@code 5.0}, where {@code 1.0} is
+         * 100%. It scales how far entities render, independently of chunk render distance.
+         *
+         * @return the entity-distance scale
          * @since 1.8.4
          */
         public double getEntityDistance() {
@@ -1192,9 +1227,11 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the entity-distance scaling value.
-         * @param val the scaling value to set
-         * @return this helper for chaining.
+         * Sets the entity-distance scale, from {@code 0.5} to {@code 5.0}, where {@code 1.0} is
+         * 100%. It scales how far entities render, independently of chunk render distance.
+         *
+         * @param val the entity-distance scale
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public VideoOptionsHelper setEntityDistance(double val) {
@@ -1203,7 +1240,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @return the current field-of-view effect scale.
+         * Gets the FOV effect scale, from {@code 0} to {@code 1}. It controls how much gameplay
+         * effects can change the field of view; {@code 0} disables those changes.
+         *
+         * @return the FOV effect scale
          * @since 1.8.4
          */
         public double getFovEffects() {
@@ -1211,9 +1251,11 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the field-of-view effect scale.
-         * @param val the scale to set
-         * @return this helper for chaining.
+         * Sets the FOV effect scale, from {@code 0} to {@code 1}; {@code 0} disables gameplay
+         * effects that change the field of view.
+         *
+         * @param val the FOV effect scale
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public VideoOptionsHelper setFovEffects(double val) {
@@ -1238,6 +1280,132 @@ public class OptionsHelper extends BaseHelper<Options> {
             base.showAutosaveIndicator().set(val);
             return this;
         }
+
+        //? if >=26.4 {
+        /*
+        /^*
+         * Checks whether the setting that blends the sky into render-distance fog is enabled.
+         *
+         * @return {@code true} if improved fog is enabled
+         * @since 2.4.0
+         ^/
+        public boolean isImprovedFogEnabled() {
+            return base.improvedFog().get();
+        }
+
+        /^*
+         * Sets Improved Fog on the client thread and marks the graphics preset as Custom.
+         * Blending clouds into fog also requires Improved Transparency.
+         *
+         * @param enabled whether to enable Improved Fog
+         * @return self for chaining
+         * @since 2.4.0
+         ^/
+        public VideoOptionsHelper setImprovedFogEnabled(boolean enabled) {
+            mc.execute(() -> base.improvedFog().set(enabled));
+            return this;
+        }
+        *///?}
+
+        //? if >=1.21.11 {
+        /*
+        /^*
+         * Checks whether Improved Transparency is enabled. It helps overlapping translucent
+         * blocks render in the right order.
+         *
+         * @return {@code true} if improved transparency is enabled
+         * @since 2.4.0
+         ^/
+        public boolean isImprovedTransparencyEnabled() {
+            return base.improvedTransparency().get();
+        }
+
+        /^*
+         * Sets Improved Transparency on the client thread and marks the graphics preset as
+         * Custom.
+         *
+         * @param enabled whether to enable Improved Transparency
+         * @return self for chaining
+         * @since 2.4.0
+         ^/
+        public VideoOptionsHelper setImprovedTransparencyEnabled(boolean enabled) {
+            mc.execute(() -> base.improvedTransparency().set(enabled));
+            return this;
+        }
+        *///?}
+
+        //? if >=26.2 {
+        /*
+        /^*
+         * Gets the graphics backend the game will try to use after a restart. {@code "default"}
+         * lets the game choose. Use {@link #getActiveGraphicsBackend()} for the backend rendering
+         * now.
+         *
+         * @return {@code "default"}, {@code "opengl"}, or {@code "vulkan"}
+         * @since 2.4.0
+         ^/
+        @DocletReplaceReturn("GraphicsBackend")
+        public String getPreferredGraphicsBackend() {
+            return base.preferredGraphicsBackend().get().getSerializedName();
+        }
+
+        /^*
+         * Sets the graphics backend to try after a restart. Matching is case-insensitive, and an
+         * unrecognized value keeps the current preference.
+         *
+         * @param backend {@code "default"}, {@code "opengl"}, or {@code "vulkan"}
+         * @return self for chaining
+         * @since 2.4.0
+         ^/
+        @DocletReplaceParams("backend: GraphicsBackend")
+        @DocletDeclareType(name = "GraphicsBackend", type = "'default' | 'opengl' | 'vulkan'")
+        public VideoOptionsHelper setPreferredGraphicsBackend(String backend) {
+            mc.execute(() -> base.preferredGraphicsBackend().set(switch (backend.toLowerCase(Locale.ROOT)) {
+                case "opengl" -> PreferredGraphicsApi.OPENGL;
+                case "vulkan" -> PreferredGraphicsApi.VULKAN;
+                case "default" -> PreferredGraphicsApi.DEFAULT;
+                default -> base.preferredGraphicsBackend().get();
+            }));
+            return this;
+        }
+
+        *///?}
+
+        /**
+         * Gets the graphics backend currently rendering the game, such as {@code "opengl"} or
+         * {@code "vulkan"}. It reports the backend that initialized the renderer, which can differ
+         * from the saved preference when the preferred one is unavailable.
+         *
+         * @return the active backend name, or {@code null} before the renderer starts
+         * @since 2.4.0
+         */
+        @Nullable
+        @DocletReplaceReturn("ActiveGraphicsBackend | null")
+        @DocletDeclareType(name = "ActiveGraphicsBackend", type = "'opengl' | 'vulkan' | (string & {})")
+        public String getActiveGraphicsBackend() {
+            var device = RenderSystem.tryGetDevice();
+            if (device == null) return null;
+            //? if >=26.2 {
+            /*return device.getDeviceInfo().backendName().toLowerCase(Locale.ROOT);
+            *///?} else {
+            return device.getBackendName().toLowerCase(Locale.ROOT);
+            //?}
+        }
+
+        //? if >=26.2 {
+        /*
+        /^*
+         * Checks whether a saved video setting differs from the value the game started with, so a
+         * restart is needed to apply it. This matches Minecraft's own check, including the graphics
+         * backend.
+         *
+         * @return {@code true} if restarting would apply a different video setting
+         * @since 2.4.0
+         ^/
+        public boolean isVideoRestartRequired() {
+            return base.isRestartRequiredToApplyVideoSettings();
+        }
+        *///?}
 
     }
 
@@ -2017,7 +2185,9 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @return the configured chat opacity
+         * Gets the chat opacity, from {@code 0} to {@code 1}.
+         *
+         * @return the chat opacity
          * @since 1.8.4
          */
         public double getChatOpacity() {
@@ -2025,9 +2195,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the chat opacity.
-         * @param val the new opacity
-         * @return this helper
+         * Sets the chat opacity, from {@code 0} to {@code 1}.
+         *
+         * @param val the chat opacity
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setChatOpacity(double val) {
@@ -2036,9 +2207,20 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the opacity of text backgrounds.
-         * @param val the new text background opacity
-         * @return this helper
+         * Gets the opacity of text backgrounds, from {@code 0} to {@code 1}.
+         *
+         * @return the text background opacity
+         * @since 1.8.4
+         */
+        public double getTextBackgroundOpacity() {
+            return base.textBackgroundOpacity().get();
+        }
+
+        /**
+         * Sets the opacity of text backgrounds, from {@code 0} to {@code 1}.
+         *
+         * @param val the text background opacity
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setTextBackgroundOpacity(double val) {
@@ -2047,17 +2229,9 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Returns the configured opacity for text backgrounds.
-         * @return the current text background opacity.
-         * @since 1.8.4
-         */
-        public double getTextBackgroundOpacity() {
-            return base.textBackgroundOpacity().get();
-        }
-
-        /**
-         * Returns the configured chat text scale.
-         * @return the current text scale.
+         * Gets the chat text scale, from {@code 0} (off) to {@code 1}.
+         *
+         * @return the chat text scale
          * @since 1.8.4
          */
         public double getTextSize() {
@@ -2065,9 +2239,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the chat text scale.
-         * @param val the new text scale
-         * @return self for chaining.
+         * Sets the chat text scale, from {@code 0} (off) to {@code 1}.
+         *
+         * @param val the chat text scale
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setTextSize(double val) {
@@ -2076,8 +2251,9 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Returns the configured spacing between chat lines.
-         * @return the current chat line spacing.
+         * Gets the extra spacing between chat lines, from {@code 0} to {@code 1}.
+         *
+         * @return the chat line spacing
          * @since 1.8.4
          */
         public double getChatLineSpacing() {
@@ -2085,9 +2261,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the spacing between chat lines.
-         * @param val the new chat line spacing
-         * @return self for chaining.
+         * Sets the extra spacing between chat lines, from {@code 0} to {@code 1}.
+         *
+         * @param val the chat line spacing
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setChatLineSpacing(double val) {
@@ -2096,8 +2273,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Returns the configured delay between chat messages.
-         * @return the current chat delay in seconds.
+         * Gets the delay before chat messages appear, in seconds from {@code 0} to {@code 6};
+         * {@code 0} shows them immediately.
+         *
+         * @return the chat delay in seconds
          * @since 1.8.4
          */
         public double getChatDelay() {
@@ -2105,9 +2284,11 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the delay between chat messages.
-         * @param val the new chat delay in seconds
-         * @return self for chaining.
+         * Sets the delay before chat messages appear, in seconds from {@code 0} to {@code 6};
+         * {@code 0} shows them immediately.
+         *
+         * @param val the chat delay in seconds
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setChatDelay(double val) {
@@ -2116,8 +2297,9 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Returns the configured chat width scale.
-         * @return the current chat width scale.
+         * Gets the chat width as a fraction of the screen, from {@code 0} to {@code 1}.
+         *
+         * @return the chat width fraction
          * @since 1.8.4
          */
         public double getChatWidth() {
@@ -2125,9 +2307,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Sets the chat width scale.
-         * @param val the new chat width scale
-         * @return self for chaining.
+         * Sets the chat width as a fraction of the screen, from {@code 0} to {@code 1}.
+         *
+         * @param val the chat width fraction
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setChatWidth(double val) {
@@ -2136,8 +2319,9 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * Returns the configured chat height scale while chat is focused.
-         * @return the focused chat height scale.
+         * Gets the chat height fraction while chat is open, from {@code 0} to {@code 1}.
+         *
+         * @return the focused chat height fraction
          * @since 1.8.4
          */
         public double getChatFocusedHeight() {
@@ -2145,8 +2329,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @param val the chat height scale while chat is focused
-         * @return self for chaining.
+         * Sets the chat height fraction while chat is open, from {@code 0} to {@code 1}.
+         *
+         * @param val the focused chat height fraction
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setChatFocusedHeight(double val) {
@@ -2155,7 +2341,9 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @return the chat height scale while chat is unfocused.
+         * Gets the chat height fraction while chat is closed, from {@code 0} to {@code 1}.
+         *
+         * @return the unfocused chat height fraction
          * @since 1.8.4
          */
         public double getChatUnfocusedHeight() {
@@ -2163,8 +2351,10 @@ public class OptionsHelper extends BaseHelper<Options> {
         }
 
         /**
-         * @param val the chat height scale while chat is unfocused
-         * @return self for chaining.
+         * Sets the chat height fraction while chat is closed, from {@code 0} to {@code 1}.
+         *
+         * @param val the unfocused chat height fraction
+         * @return this helper for chaining
          * @since 1.8.4
          */
         public ChatOptionsHelper setChatUnfocusedHeight(double val) {
