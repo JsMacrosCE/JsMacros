@@ -116,7 +116,7 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                     dependsOn(generateName)
                     val hints = common.tasks.named<MinecraftTypeHints>("generateMinecraftTypeHints")
                     from(rootProject.file("docs/typescript")) {
-                        exclude("headers/McIdsAndEnums.d.ts", "headers/McIdsAndEnums.local.d.ts")
+                        exclude("headers/McIdsAndEnums.d.ts", "**/McIdsAndEnums.local.d.ts")
                     }
                     from(hints.flatMap { it.output }) { into("headers") }
                     into(File(targetRoot, "typescript"))

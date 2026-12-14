@@ -100,7 +100,7 @@ fun Project.registerDistributionTasks(
             from(docsDirectory.map { it.dir("targets/$minecraft") }) {
                 into(minecraft)
                 include("web/**", "typescript/**", "python/**")
-                exclude("typescript/headers/McIdsAndEnums.local.d.ts")
+                exclude("typescript/**/McIdsAndEnums.local.d.ts")
             }
         }
         from(docsDirectory.map { it.dir("vitepress/.vitepress/dist") }) {

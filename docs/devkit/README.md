@@ -7,24 +7,24 @@ The TypeScript example project is in `<Minecraft>/typescript/`.
 
 ## Modpack completions
 
-1. Copy `<Minecraft>/typescript/GenerateTypeHints.js` to your instance's
-   `config/jsMacros/Macros/` folder.
-2. Set `headersDirectory` at the top of the script to the full path of the
-   extracted `<Minecraft>/typescript/headers/` folder. Use forward slashes on
-   Windows, for example `C:/devkit/26.4/typescript/headers`.
-3. Start the matching Minecraft version with your mods loaded and use **Run**
-   in JsMacros to run the script once.
+Copy `typescript/GenerateTypeHints.js` into `Macros/`. When run, it writes
+`McIdsAndEnums.local.d.ts` beside the script by default. If it finds
+`headers/McIdsAndEnums.d.ts`, it puts the local file alongside it.
+
+If you'd prefer generation elsewhere, set `outputDirectory` to the folder containing
+your project config. Make sure the project's `include` list covers the local file.
+
+Join the world or server with your mods loaded and use **Run** in JsMacrosCE
+to run the file.
 
 The script exports item, block, entity, sound event, key binding, and item and
 block tag names, plus the other registry IDs that do not need a connection, such
 as status effects, particles, and game events. While you are in a world, it also
 exports data-pack and server registries such as enchantments, damage types,
 jukebox songs, advancements, and recipes. Its header records which categories it
-collected and which it skipped. The editor automatically picks up
-`McIdsAndEnums.local.d.ts` alongside the vanilla header. Run the script again
-after updating your pack, or remove the local header to restore vanilla-only
-suggestions. Keep one local header per TypeScript project to use different
-snapshots for different packs.
+collected and which it skipped. Run the script again
+after any pack updates, or remove the local header to restore vanilla-only
+suggestions.
 
 ## Offline reference
 

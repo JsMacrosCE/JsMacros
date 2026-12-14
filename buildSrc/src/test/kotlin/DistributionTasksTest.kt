@@ -36,6 +36,7 @@ fun main(args: Array<String>) {
                         File(fixture, "build/docs/targets/$mc/$relative").readBytes()))
                 }
                 check(zip.getEntry("$mc/typescript/headers/McIdsAndEnums.local.d.ts") == null)
+                check(zip.getEntry("$mc/typescript/McIdsAndEnums.local.d.ts") == null)
             }
         }
         val extension = File(fixture, "dist/extensions/jsmacrosce-ext-graalpy-$release.jar")
@@ -143,6 +144,7 @@ private fun writeFixture(root: File, repository: File, release: String) {
         write("$base/typescript/headers/Graal.d.ts", "// Graal support headers\n")
         write("$base/typescript/headers/McIdsAndEnums.d.ts", "// Vanilla suggestions\n")
         write("$base/typescript/headers/McIdsAndEnums.local.d.ts", "// Local suggestions\n")
+        write("$base/typescript/McIdsAndEnums.local.d.ts", "// Local suggestions\n")
         write("$base/typescript/headers/JsMacros-$release.d.ts", "// $mc typings\n")
         write("$base/python/README.md", "$mc Python stub instructions\n")
         write("$base/python/JsMacrosAC/Core.py", "\"\"\"$mc Python stubs\"\"\"\n")

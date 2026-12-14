@@ -20,6 +20,28 @@ public class GenerateTypeHintsTest {
     Path project;
 
     @Test
+    void defaultsToTheScriptFolderWithoutOfflineDeclarations() throws IOException {
+        Path local = project.resolve("McIdsAndEnums.local.d.ts");
+        run(List.of("pack:gear"), true, true, false);
+        assertTrue(Files.readString(local).contains("pack:gear"));
+        assertFalse(Files.exists(project.resolve("headers")));
+
+        // An unrelated headers directory must not redirect subsequent exports.
+        Path headers = Files.createDirectory(project.resolve("headers"));
+        run(List.of("pack:replacement"), true, true, false);
+        assertTrue(Files.readString(local).contains("pack:replacement"));
+        assertFalse(Files.exists(headers.resolve("McIdsAndEnums.local.d.ts")));
+    }
+
+    @Test
+    void explicitDestinationOverridesOfflineHeaders() throws IOException {
+        Path headers = createHeaders();
+        run(List.of("pack:gear"), true, true, false, ".");
+        assertTrue(Files.readString(project.resolve("McIdsAndEnums.local.d.ts")).contains("pack:gear"));
+        assertFalse(Files.exists(headers.resolve("McIdsAndEnums.local.d.ts")));
+    }
+
+    @Test
     void exportsAndRefreshesTheLocalHeader() throws IOException {
         Path headers = createHeaders();
         Path local = headers.resolve("McIdsAndEnums.local.d.ts");
@@ -85,6 +107,19 @@ public class GenerateTypeHintsTest {
         assertEquals(handwritten, Files.readString(local));
     }
 
+    @Test
+    void exportsSeparateServerSuggestionsWithoutCopiedHeaders() throws IOException {
+        for (String name : List.of("sky", "survival")) {
+            Files.createDirectory(project.resolve(name));
+            run(List.of(name + ":gear"), true, true, false, name);
+        }
+        assertFalse(Files.exists(project.resolve("headers")));
+        String sky = Files.readString(project.resolve("sky/McIdsAndEnums.local.d.ts"));
+        assertTrue(sky.contains("sky:gear"));
+        assertFalse(sky.contains("survival:gear"));
+        assertTrue(Files.readString(project.resolve("survival/McIdsAndEnums.local.d.ts")).contains("survival:gear"));
+    }
+
     private Path createHeaders() throws IOException {
         Path headers = Files.createDirectory(project.resolve("headers"));
         Files.writeString(headers.resolve("McIdsAndEnums.d.ts"), VANILLA);
@@ -92,6 +127,11 @@ public class GenerateTypeHintsTest {
     }
 
     private void run(List<String> items, boolean connected, boolean newerRegistries, boolean moveFails) throws IOException {
+        run(items, connected, newerRegistries, moveFails, null);
+    }
+
+    private void run(List<String> items, boolean connected, boolean newerRegistries, boolean moveFails,
+                     String outputDirectory) throws IOException {
         Path script = Path.of(System.getProperty("jsmacros.test.typeHintsExporter"));
         try (Context context = Context.newBuilder("js").allowAllAccess(true)
                 .option("engine.WarnInterpreterOnly", "false").build()) {
@@ -117,6 +157,7 @@ public class GenerateTypeHintsTest {
                     };
                     const FS = {
                         combine: (a, b) => Paths.get(a, b).toString(),
+                        isDir: path => Files.isDirectory(resolve(path)),
                         isFile: path => Files.isRegularFile(resolve(path)),
                         exists: path => Files.exists(resolve(path)),
                         unlink: path => Files.deleteIfExists(resolve(path)),
@@ -189,7 +230,12 @@ public class GenerateTypeHintsTest {
                     const JavaWrapper = { methodToJava: task => task };
                     const Chat = { log() {} };
                     """);
-            context.eval(Source.newBuilder("js", script.toFile()).build());
+            String source = Files.readString(script);
+            if (outputDirectory != null) {
+                source = source.replace("const outputDirectory = \"\";",
+                        "const outputDirectory = \"" + outputDirectory + "\";");
+            }
+            context.eval(Source.newBuilder("js", source, script.toString()).build());
         }
     }
 }
