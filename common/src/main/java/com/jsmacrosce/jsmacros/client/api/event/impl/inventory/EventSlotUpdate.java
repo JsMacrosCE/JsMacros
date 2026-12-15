@@ -33,7 +33,7 @@ public class EventSlotUpdate extends BaseEvent {
      * inventory, not the menu addressed by the packet.
      */
     @DocletReplaceReturn("SlotUpdateType")
-    @DocletDeclareType(name = "SlotUpdateType", type = "'HELD' | 'INVENTORY' | 'SCREEN'")
+    @DocletDeclareType(name = "SlotUpdateType", type = "'HELD' | 'INVENTORY' | 'SCREEN' | 'UNKNOWN'")
     public final String type;
     /**
      * the index of the slot that changed, in the numbering of the menu the update was addressed
