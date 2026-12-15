@@ -164,6 +164,9 @@ public class GraalLanguageDefinition extends BaseLanguage<Context, GraalScriptCo
             libs.forEach(binds::putMember);
             // Add libraries first so a type group with the same name is rejected instead of hiding one.
             GraalScriptTypes.install(con, lang, runner.scriptTypeRegistry.snapshot());
+            if (lang.equals("js")) {
+                GraalScriptJson.install(con);
+            }
             return con;
         } catch (RuntimeException | Error failure) {
             // If setup fails, the caller never receives this context and cannot clean it up.

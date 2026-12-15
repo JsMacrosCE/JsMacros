@@ -69,6 +69,22 @@ public class JsTest extends BaseTest {
         assertEquals("128,0,0,0,true,255,64,18,undefined,true", result.getString("test"));
     }
 
+    @Test
+    public void javaMapsSerializeAsJsonObjects() throws InterruptedException {
+        EventCustom result = runTestScript("""
+                const counts = new (Java.type('java.util.LinkedHashMap'))();
+                counts.put('minecraft:stone', 5);
+                const groups = new (Java.type('java.util.LinkedHashMap'))();
+                groups.put('main', [9, 10]);
+                counts.put('groups', groups);
+                event.putString('test', JSON.stringify(counts));
+                """);
+        assertEquals(
+                "{\"minecraft:stone\":5,\"groups\":{\"main\":[9,10]}}",
+                result.getString("test")
+        );
+    }
+
     @Override
     public String getLang() {
         return "js";
