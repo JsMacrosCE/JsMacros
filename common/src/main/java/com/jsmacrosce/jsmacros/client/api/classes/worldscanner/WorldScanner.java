@@ -2,7 +2,6 @@ package com.jsmacrosce.jsmacros.client.api.classes.worldscanner;
 
 import com.jsmacrosce.doclet.DocletCategory;
 
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
@@ -31,6 +30,8 @@ import com.jsmacrosce.jsmacros.util.ChunkPosCompat;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -746,24 +747,23 @@ public class WorldScanner {
     }
 
     private Map<String, Integer> getBlocksInChunksInternal(List<ChunkPos> chunkPositions, boolean ignoreState) {
-        Object2IntOpenHashMap<String> result = new Object2IntOpenHashMap<>();
-
-        getBestStream(chunkPositions).flatMap(pos -> {
+        return getBestStream(chunkPositions).flatMap(pos -> {
             int posX = ChunkPosCompat.x(pos);
             int posZ = ChunkPosCompat.z(pos);
             if (!world.getChunkSource().hasChunk(posX, posZ)) {
                 return Stream.empty();
             }
 
-            Object2IntOpenHashMap<BlockState> blocks = new Object2IntOpenHashMap<>();
-
-            streamChunkSections(world.getChunk(posX, posZ), (section, yOffset, isInFilter) -> count(section.getStates(), isInFilter, blocks::addTo));
-            return blocks.object2IntEntrySet().stream();
-        }).forEach(blockStateEntry -> {
-            BlockState state = blockStateEntry.getKey();
-            result.addTo(ignoreState ? state.getBlock().toString() : state.toString(), blockStateEntry.getIntValue());
-        });
-        return result;
+            Map<BlockState, Integer> blocks = new HashMap<>();
+            streamChunkSections(world.getChunk(posX, posZ), (section, yOffset, isInFilter) ->
+                    count(section.getStates(), isInFilter, (state, amount) -> blocks.merge(state, amount, Integer::sum)));
+            return blocks.entrySet().stream();
+        }).collect(Collectors.toMap(
+                entry -> ignoreState ? entry.getKey().getBlock().toString() : entry.getKey().toString(),
+                Map.Entry::getValue,
+                Integer::sum,
+                LinkedHashMap::new
+        ));
     }
 
     private boolean getFilterResult(BlockState state) {

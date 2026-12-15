@@ -49,7 +49,6 @@ dependencies {
     implementation(libs.guava.extension)
     implementation(libs.gson)
     implementation(libs.slf4j)
-    implementation(libs.fastutil)
 
     // Embed GraalVM dependencies
     add(embedDeps.name, libs.graal.sdk)

@@ -4,9 +4,6 @@ import com.jsmacrosce.jsmacros.client.util.ComponentPathCompat;
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.jsmacrosce.jsmacros.client.util.ScreenNarration;
 import com.jsmacrosce.jsmacros.client.util.WidgetCompat;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -32,6 +29,7 @@ import com.jsmacrosce.jsmacros.client.api.library.impl.FClient;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -344,8 +342,8 @@ public class Inventory<T extends Screen> {
      */
     @DocletReplaceReturn("JavaMap<ItemId, number>")
     public Map<String, Integer> getItemCount() {
-        Object2IntOpenHashMap<String> itemMap = new Object2IntOpenHashMap<>();
-        getItems().stream().filter(i -> !i.isEmpty()).forEach(item -> itemMap.addTo(item.getItemId(), item.getCount()));
+        Map<String, Integer> itemMap = new LinkedHashMap<>();
+        getItems().stream().filter(i -> !i.isEmpty()).forEach(item -> itemMap.merge(item.getItemId(), item.getCount(), Integer::sum));
         return itemMap;
     }
 
@@ -373,13 +371,15 @@ public class Inventory<T extends Screen> {
      * @since 1.8.4
      */
     public int[] findItem(ItemStackHelper item) {
-        IntList slots = new IntArrayList();
-        for (int i = 0; i < getTotalSlots(); i++) {
+        int totalSlots = getTotalSlots();
+        int[] slots = new int[totalSlots];
+        int count = 0;
+        for (int i = 0; i < totalSlots; i++) {
             if (getSlot(i).equals(item)) {
-                slots.add(i);
+                slots[count++] = i;
             }
         }
-        return slots.toIntArray();
+        return Arrays.copyOf(slots, count);
     }
 
     /**
@@ -389,13 +389,15 @@ public class Inventory<T extends Screen> {
      */
     @DocletReplaceParams("item: ItemId")
     public int[] findItem(String item) {
-        IntList slots = new IntArrayList();
-        for (int i = 0; i < getTotalSlots(); i++) {
+        int totalSlots = getTotalSlots();
+        int[] slots = new int[totalSlots];
+        int count = 0;
+        for (int i = 0; i < totalSlots; i++) {
             if (getSlot(i).getItemId().equals(item)) {
-                slots.add(i);
+                slots[count++] = i;
             }
         }
-        return slots.toIntArray();
+        return Arrays.copyOf(slots, count);
     }
 
     /**
@@ -406,13 +408,15 @@ public class Inventory<T extends Screen> {
     @DocletReplaceParams("...mapIdentifiers: JavaVarArgs<InvMapId>")
     public int[] getSlots(String... mapIdentifiers) {
         Map<String, int[]> map = getMap();
-        IntList slots = new IntArrayList();
+        List<Integer> slots = new ArrayList<>();
         for (String key : mapIdentifiers) {
             if (map.containsKey(key)) {
-                slots.addAll(IntList.of(map.get(key)));
+                for (int slot : map.get(key)) {
+                    slots.add(slot);
+                }
             }
         }
-        return slots.toIntArray();
+        return slots.stream().mapToInt(Integer::intValue).toArray();
     }
 
     /**

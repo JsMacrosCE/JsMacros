@@ -10,8 +10,6 @@ import com.google.common.reflect.ClassPath;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
@@ -578,7 +576,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
      * @since 1.8.4
      */
     public PacketByteBufferHelper writeIntList(Collection<Integer> list) {
-        PacketBufferCompat.writeIntList(base, new IntArrayList(list));
+        PacketBufferCompat.writeIntList(base, list);
         return this;
     }
 
@@ -588,7 +586,7 @@ public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
      * @return the decoded list
      * @since 1.8.4
      */
-    public IntList readIntList() {
+    public List<Integer> readIntList() {
         return PacketBufferCompat.readIntList(base);
     }
 

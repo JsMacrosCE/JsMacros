@@ -2,7 +2,6 @@ package com.jsmacrosce;
 
 import com.jsmacrosce.jsmacros.client.util.PacketBufferCompat;
 import io.netty.buffer.Unpooled;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -39,8 +38,8 @@ public final class PacketBufferCompatTest {
             check(Arrays.equals(bytes(buf), new byte[]{2, 2, 4, 1, 3}), "map preserves iteration order on wire");
             check(PacketBufferCompat.readMap(buf, FriendlyByteBuf::readVarInt, FriendlyByteBuf::readVarInt).equals(map), "map roundtrip");
             buf.clear();
-            PacketBufferCompat.writeIntList(buf, new IntArrayList(new int[]{-1, 0, 128}));
-            check(PacketBufferCompat.readIntList(buf).equals(new IntArrayList(new int[]{-1, 0, 128})), "signed integer list");
+            PacketBufferCompat.writeIntList(buf, List.of(-1, 0, 128));
+            check(PacketBufferCompat.readIntList(buf).equals(List.of(-1, 0, 128)), "signed integer list");
             buf.clear();
             buf.writeVarInt(-1);
             check(PacketBufferCompat.readIntList(buf).isEmpty(), "legacy negative int-list count");

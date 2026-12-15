@@ -3,8 +3,6 @@ package com.jsmacrosce.jsmacros.core.service;
 import com.jsmacrosce.doclet.DocletCategory;
 
 import com.google.common.collect.ImmutableSet;
-import it.unimi.dsi.fastutil.objects.Object2LongArrayMap;
-import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import com.jsmacrosce.doclet.DocletIgnore;
@@ -20,6 +18,7 @@ import com.jsmacrosce.jsmacros.core.language.EventContainer;
 import com.jsmacrosce.jsmacros.core.library.impl.FJsMacros;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -32,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ServiceManager {
     private static final Set<Object> autoUnregisterKeepAlive = new HashSet<>();
     protected boolean reloadOnModify;
-    protected final Object2LongMap<String> lastModifiedMap = new Object2LongArrayMap<>();
+    protected final Map<String, Long> lastModifiedMap = new HashMap<>();
     protected final Set<String> crashedServices = new HashSet<>();
 
     protected final Core<?, ?> runner;
@@ -102,7 +101,7 @@ public class ServiceManager {
             return;
         }
         crashedServices.remove(serviceName);
-        lastModifiedMap.removeLong(service.getT().file);
+        lastModifiedMap.remove(serviceFilePathKey(service.getT().file));
     }
 
     /**
@@ -118,9 +117,6 @@ public class ServiceManager {
         if (crashedServices.contains(oldName)) {
             crashedServices.remove(oldName);
             crashedServices.add(newName);
-        }
-        if (lastModifiedMap.containsKey(oldName)) {
-            lastModifiedMap.put(newName, lastModifiedMap.removeLong(oldName));
         }
         Pair<ServiceTrigger, EventContainer<?>> service = registeredServices.remove(oldName);
         if (service == null) {
@@ -491,21 +487,27 @@ public class ServiceManager {
         }
         for (Map.Entry<String, Pair<ServiceTrigger, EventContainer<?>>> service : registeredServices.entrySet()) {
             File file = runner.config.macroFolder.toPath().resolve(service.getValue().getT().file).toFile();
+            String path = file.getPath();
             String name = service.getKey();
             // Only restart enabled and running services, i.e. services that are supposed to be running
             // If the service is not running because it crashed, try to restart it
             if (isEnabled(name) && (isRunning(name) || crashedServices.contains(name))) {
                 long lastModified = file.lastModified();
-                if (!lastModifiedMap.containsKey(file.getPath())) {
-                    lastModifiedMap.put(file.getPath(), lastModified);
+                Long previous = lastModifiedMap.get(path);
+                if (previous == null) {
+                    lastModifiedMap.put(path, lastModified);
                     // Just assume that if the file was changed so was its content. Otherwise, use Adler-32 or MD5 checksum
-                } else if (lastModifiedMap.getLong(file) != lastModified) {
-                    lastModifiedMap.put(file.getPath(), lastModified);
+                } else if (previous.longValue() != lastModified) {
+                    lastModifiedMap.put(path, lastModified);
                     crashedServices.remove(name);
                     restartService(name);
                 }
             }
         }
+    }
+
+    private String serviceFilePathKey(Path file) {
+        return runner.config.macroFolder.toPath().resolve(file).toFile().getPath();
     }
 
     /** Combined enabled/running state of a service; {@link #UNKNOWN} means it is not registered. */

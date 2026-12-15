@@ -5,8 +5,6 @@ import com.google.common.collect.Maps;
 import com.jsmacrosce.doclet.DocletIgnore;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -56,14 +54,14 @@ public final class PacketBufferCompat {
         return values;
     }
 
-    public static void writeIntList(FriendlyByteBuf buf, IntList values) {
+    public static void writeIntList(FriendlyByteBuf buf, Collection<Integer> values) {
         buf.writeVarInt(values.size());
         values.forEach(buf::writeVarInt);
     }
 
-    public static IntList readIntList(FriendlyByteBuf buf) {
+    public static List<Integer> readIntList(FriendlyByteBuf buf) {
         int count = buf.readVarInt();
-        IntList values = new IntArrayList();
+        List<Integer> values = Lists.newArrayListWithCapacity(Math.max(count, 0));
         for (int i = 0; i < count; i++) values.add(buf.readVarInt());
         return values;
     }

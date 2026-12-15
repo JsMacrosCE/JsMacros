@@ -2,7 +2,6 @@ package com.jsmacrosce;
 
 import com.jsmacrosce.doclet.DocletCategory;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -29,7 +28,7 @@ import java.util.function.Function;
 @DocletCategory("Scripting/Files and Utilities")
 public class PrioryFiFoTaskQueue<E> implements Queue<E> {
     volatile E currentTask;
-    final Int2ObjectOpenHashMap<List<E>> tasks = new Int2ObjectOpenHashMap<>();
+    final Map<Integer, List<E>> tasks = new HashMap<>();
     final Set<E> taskSet = new HashSet<>();
     final Function<E, Integer> priorityFunction;
 

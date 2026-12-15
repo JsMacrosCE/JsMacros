@@ -1,7 +1,5 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.ContainerData;
@@ -10,6 +8,7 @@ import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
 import com.jsmacrosce.jsmacros.client.mixin.access.MixinAbstractFurnaceScreenHandler;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 //? if >=26.3 {
 /*import com.jsmacrosce.jsmacros.client.util.LocalServerData;
@@ -140,7 +139,7 @@ public class FurnaceInventory extends RecipeInventory<AbstractFurnaceScreen<?>> 
         //? if >=26.3 {
         /*return LocalServerData.fuelValues(inventory.getMenu().containerId);
         *///?} else {
-        Object2IntMap<String> fuelMap = new Object2IntOpenHashMap<>();
+        Map<String, Integer> fuelMap = new LinkedHashMap<>();
         for (Map.Entry<Item, Integer> entry : mc.level.fuelValues().values.entrySet()) {
             fuelMap.put(BuiltInRegistries.ITEM.getKey(entry.getKey()).toString(), entry.getValue().intValue());
         }

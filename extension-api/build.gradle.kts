@@ -32,7 +32,6 @@ dependencies {
     // at runtime, so the publication exposes them only on the Gradle compile variant.
     compileOnlyApi(libs.gson)
     compileOnlyApi(libs.slf4j)
-    compileOnlyApi(libs.fastutil)
     compileOnlyApi(libs.jetbrains.annotations)
     compileOnlyApi(libs.javassist)
     compileOnlyApi(libs.joor)
