@@ -40,7 +40,7 @@ import java.util.Map;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/Shared")
 public class CustomImage {
 
     /**

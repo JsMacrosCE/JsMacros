@@ -82,6 +82,14 @@ and existing URLs are preserved. An otherwise unclassified index has no extra
 "Uncategorized" heading; mixed indexes use an "Other classes/libraries/events"
 section instead.
 
+Use slashes in `@DocletCategory` to create subcategories. For example,
+`@DocletCategory("Entities/Animals")` puts a class under **Entities** → **Animals**
+in the sidebar and both reference indexes. Entries can also sit directly under
+**Entities**. Category paths do not change page URLs. Nested types inherit their
+owner's category unless they declare their own. VitePress renders sidebar
+levels 0 through 5. Count the group (level 0), each category, and each type
+in the owner chain when adding deeper paths.
+
 The API sidebar keeps the full tree for the selected snapshot. Only the group,
 category and owner chain containing the current page is expanded; other groups
 stay collapsed, so the group headers do not move when the reader changes pages.

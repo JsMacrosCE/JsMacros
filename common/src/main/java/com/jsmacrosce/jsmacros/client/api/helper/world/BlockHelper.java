@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public class BlockHelper extends BaseHelper<Block> {
 
     /** Wraps the supplied block type.

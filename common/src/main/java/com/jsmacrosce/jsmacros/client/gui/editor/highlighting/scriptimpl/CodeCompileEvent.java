@@ -29,7 +29,7 @@ import java.util.Map;
  * @author Wagyourtail
  * @since 1.3.1
  */
-@DocletCategory("Render/UI")
+@DocletCategory("Rendering and UI")
 @Event("CodeRender")
 @SuppressWarnings("unused")
 public class CodeCompileEvent extends BaseEvent {

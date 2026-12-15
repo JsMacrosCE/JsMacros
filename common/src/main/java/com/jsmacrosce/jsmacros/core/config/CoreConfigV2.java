@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.config;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -18,6 +19,7 @@ import java.util.*;
  * Chat.log(`${config.getCurrentProfile()}: ${config.profileOptions()}`);
  * </pre>
  */
+@DocletCategory("Scripting/Configuration and Profiles")
 public class CoreConfigV2 {
     
     private transient Core<?, ?> runner;

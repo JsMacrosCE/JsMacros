@@ -33,7 +33,7 @@ import java.util.List;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Scripting/Core and Mod Loading")
 public abstract class ModContainerHelper<T> extends BaseHelper<T> {
 
     protected ModContainerHelper(T base) {

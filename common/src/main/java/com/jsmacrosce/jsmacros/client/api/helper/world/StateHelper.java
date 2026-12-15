@@ -26,7 +26,7 @@ import net.minecraft.Util;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public abstract class StateHelper<U extends StateHolder<?, ?>> extends BaseHelper<U> {
 
     /** Stores the supplied block or fluid state as the value wrapped by this helper.

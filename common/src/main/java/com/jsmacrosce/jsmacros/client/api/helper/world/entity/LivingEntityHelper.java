@@ -52,7 +52,7 @@ import java.util.function.Function;
  * @param <T> the living entity wrapped by this helper
  */
 @SuppressWarnings("unused")
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Base Types")
 public class LivingEntityHelper<T extends LivingEntity> extends EntityHelper<T> {
 
     /** Wraps a living entity for scripting.

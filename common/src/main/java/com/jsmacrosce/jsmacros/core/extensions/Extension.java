@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.extensions;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -30,6 +32,7 @@ import java.util.stream.Collectors;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public interface Extension {
 
     /** Returns the extension identifier used by the loader and default resource paths.

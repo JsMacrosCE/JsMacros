@@ -27,7 +27,7 @@ import net.minecraft.world.entity.projectile.windcharge.BreezeWindCharge;
  * @param <T> the wind charge type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class WindChargeEntityHelper<T extends AbstractWindCharge> extends HurtingProjectileEntityHelper<T> {
 

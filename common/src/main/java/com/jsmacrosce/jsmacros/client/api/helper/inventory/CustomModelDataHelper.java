@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Item Appearance and Fireworks")
+@DocletCategory("Items/Appearance and Fireworks")
 public final class CustomModelDataHelper extends BaseHelper<CustomModelData> {
     CustomModelDataHelper(CustomModelData modelData) {
         super(modelData);

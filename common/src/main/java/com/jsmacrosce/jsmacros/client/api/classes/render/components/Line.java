@@ -37,7 +37,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.render.components3d.SurfaceRen
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/2D")
 public class Line implements RenderElement, Alignable<Line> {
 
     /**
@@ -607,7 +607,7 @@ public class Line implements RenderElement, Alignable<Line> {
     * @author Etheradon
     * @since 1.8.4
     */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/2D")
     public static class Builder extends RenderElementBuilder<Line> implements Alignable<Builder> {
 
         private int x1 = 0;

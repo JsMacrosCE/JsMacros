@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class SliderWidgetHelper extends ClickableWidgetHelper<SliderWidgetHelper, Slider> {
 
     /**
@@ -130,7 +130,7 @@ public class SliderWidgetHelper extends ClickableWidgetHelper<SliderWidgetHelper
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Widgets")
     public static class SliderBuilder extends AbstractWidgetBuilder<SliderBuilder, Slider, SliderWidgetHelper> {
 
         private int steps = 2;

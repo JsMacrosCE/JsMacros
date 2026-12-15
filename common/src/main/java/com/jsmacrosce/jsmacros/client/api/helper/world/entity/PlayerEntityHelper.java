@@ -25,7 +25,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.specialized.projec
  * @param <T> the player entity type wrapped by this helper
  * @author Wagyourtail
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Players")
 @SuppressWarnings("unused")
 public class PlayerEntityHelper<T extends Player> extends LivingEntityHelper<T> {
 

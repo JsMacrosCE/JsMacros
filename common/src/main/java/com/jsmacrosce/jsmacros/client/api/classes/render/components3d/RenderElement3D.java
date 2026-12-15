@@ -25,7 +25,7 @@ import com.jsmacrosce.doclet.DocletIgnore;
  * @author Wagyourtail
  * @since 1.6.5
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/3D")
 public interface RenderElement3D<T extends RenderElement3D<?>> extends Comparable<RenderElement3D<?>> {
 
     /**

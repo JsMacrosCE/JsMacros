@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.graal.language.impl;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -13,6 +15,7 @@ import java.util.concurrent.locks.LockSupport;
  * </pre>
  * Do not block a script waiting for a notifier that has not been scheduled.
  */
+@DocletCategory("Scripting/Script Execution")
 public class WrappedThread {
     /** The Java thread represented by this task; this reference is not copied or started. */
     public final Thread thread;

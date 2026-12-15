@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
  * @since 1.2.9
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Scoreboards and Teams")
 public class ScoreboardsHelper extends BaseHelper<Scoreboard> {
 
     /**

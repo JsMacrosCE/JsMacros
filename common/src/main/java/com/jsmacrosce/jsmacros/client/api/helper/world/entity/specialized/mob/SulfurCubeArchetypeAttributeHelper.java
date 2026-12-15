@@ -12,7 +12,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 public final class SulfurCubeArchetypeAttributeHelper extends BaseHelper<SulfurCubeArchetype.AttributeEntry> {
     SulfurCubeArchetypeAttributeHelper(SulfurCubeArchetype.AttributeEntry base) {
         super(base);

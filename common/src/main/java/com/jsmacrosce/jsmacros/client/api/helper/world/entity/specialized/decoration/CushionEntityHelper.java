@@ -28,7 +28,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
  * @since 2.4.0
  */
 //? if >=26.3 {
-/*@DocletCategory("Entity Helpers")
+/*@DocletCategory("Entities/Displays and Decorations")
 *///?} else {
 @DocletIgnore
 //?}

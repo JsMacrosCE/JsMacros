@@ -24,7 +24,7 @@ import java.util.List;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Item Behaviors")
+@DocletCategory("Items/Behaviors")
 public final class BlockTransformHelper extends BaseHelper<BlockTransformer.BlockTransformData> {
     BlockTransformHelper(BlockTransformer.BlockTransformData base) {
         super(base);

@@ -36,7 +36,7 @@ import java.util.List;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public class BlockStateHelper extends StateHelper<BlockState> {
 
     /**

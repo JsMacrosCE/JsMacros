@@ -17,7 +17,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author aMelonRind
  * @since 1.9.1
  */
-@DocletCategory("Network/Chat")
+@DocletCategory("Network and Chat")
 @Event(value = "NameChange", cancellable = true)
 public class EventNameChange extends BaseEvent {
     /**

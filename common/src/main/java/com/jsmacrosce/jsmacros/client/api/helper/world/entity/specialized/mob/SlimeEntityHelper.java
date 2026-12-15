@@ -29,7 +29,7 @@ import org.jetbrains.annotations.ApiStatus;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 //? if >=26.2 {
 /*public class SlimeEntityHelper extends MobEntityHelper<AbstractCubeMob> {

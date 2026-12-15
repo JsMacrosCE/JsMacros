@@ -25,7 +25,7 @@ import com.jsmacrosce.jsmacros.client.mixin.access.MixinAbstractPiglinEntity;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 @SuppressWarnings("unused")
 public class AbstractPiglinEntityHelper<T extends AbstractPiglin> extends MobEntityHelper<T> {
 

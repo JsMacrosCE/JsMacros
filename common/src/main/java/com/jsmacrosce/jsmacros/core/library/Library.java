@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.library;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.language.BaseLanguage;
 
 import java.lang.annotation.*;
@@ -12,6 +13,7 @@ import java.lang.annotation.*;
 @Documented
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
+@DocletCategory("Scripting/Libraries and Extensions")
 public @interface Library {
     /** @return the script-global name for this library */
     String value();

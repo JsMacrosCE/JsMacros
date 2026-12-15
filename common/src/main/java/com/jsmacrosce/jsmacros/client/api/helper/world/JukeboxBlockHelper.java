@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 2.4.0
  */
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 @SuppressWarnings("unused")
 public class JukeboxBlockHelper extends BaseHelper<BlockState> {
     private final BlockPos pos;

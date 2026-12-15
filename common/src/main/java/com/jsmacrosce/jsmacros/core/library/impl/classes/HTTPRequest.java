@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import org.apache.commons.io.IOUtils;
@@ -45,6 +47,7 @@ import java.util.stream.Collectors;
  * @since 1.1.8
  */
 @SuppressWarnings("unused")
+@DocletCategory("Networking/HTTP and WebSockets")
 public class HTTPRequest {
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     /**

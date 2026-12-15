@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("UI/Text and Formatting")
 public class StyleHelper extends BaseHelper<Style> {
     /** Wraps the supplied raw text style reference without copying or parsing it.
      * @param base raw text style to wrap

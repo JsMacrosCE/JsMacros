@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.tick;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /**
  * Holds a recorded timestamp and TPS sample.
  * <pre>
@@ -7,6 +9,7 @@ package com.jsmacrosce.jsmacros.client.tick;
  * const sample = new TPSData(Date.now(), 20);
  * </pre>
  */
+@DocletCategory("World/Chunks and Timing")
 public class TPSData {
     /** Timestamp in milliseconds since the Unix epoch when the sample was recorded. */
     public final long recvTime;

@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes.render.components;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.util.Locale;
 
  /**
@@ -19,6 +21,7 @@ import java.util.Locale;
  * @param <B> the builder class
  * @since 1.8.4
  */
+@DocletCategory("Rendering/Shared")
 public interface Alignable<B extends Alignable<B>> {
 
     /**

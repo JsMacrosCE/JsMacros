@@ -32,7 +32,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
  * @since 2.4.0
  */
 //? if >=1.21.10 {
-/*@DocletCategory("Entity Helpers")
+/*@DocletCategory("Entities/Other Mobs")
 *///? } else {
 @DocletIgnore
 //?}

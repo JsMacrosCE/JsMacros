@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.extensions;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.library.BaseLibrary;
 
 import java.util.Set;
@@ -16,6 +17,7 @@ import java.util.Set;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public interface LibraryExtension extends Extension {
 
     /**

@@ -21,7 +21,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * }))
  * </pre>
  */
-@DocletCategory("Player/Stats")
+@DocletCategory("Player and Stats")
 @Event("FallFlying")
 public class EventFallFlying extends BaseEvent {
     /**

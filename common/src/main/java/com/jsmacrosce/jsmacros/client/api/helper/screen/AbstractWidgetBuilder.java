@@ -43,7 +43,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.TextHelper;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public abstract class AbstractWidgetBuilder<B extends AbstractWidgetBuilder<B, T, U>, T extends AbstractWidget, U extends ClickableWidgetHelper<U, T>> implements Alignable<B> {
 
     protected final IScreen screen;

@@ -20,7 +20,7 @@ import com.jsmacrosce.wagyourgui.overlays.OverlayContainer;
  * </pre>
  * Here {@code parent}, {@code font}, and {@code text} are caller-supplied overlay parent, native font, and native text component.
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public class TextOverlay extends OverlayContainer {
     private final Component text;
     /** Whether to horizontally offset the text toward the center of the overlay; defaults to {@code true}.

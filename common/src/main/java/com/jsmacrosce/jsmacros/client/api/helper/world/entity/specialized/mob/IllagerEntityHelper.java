@@ -26,7 +26,7 @@ import net.minecraft.world.entity.monster.AbstractIllager;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class IllagerEntityHelper<T extends AbstractIllager> extends MobEntityHelper<T> {
 

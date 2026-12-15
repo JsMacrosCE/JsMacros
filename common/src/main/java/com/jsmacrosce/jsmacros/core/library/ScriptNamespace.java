@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.library;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -19,6 +21,7 @@ import java.lang.annotation.Target;
 @Documented
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
+@DocletCategory("Scripting/Libraries and Extensions")
 public @interface ScriptNamespace {
     /** @return the name scripts use for the group, such as {@code EntityHelpers} */
     String value();

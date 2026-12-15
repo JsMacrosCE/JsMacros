@@ -26,7 +26,7 @@ import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Vehicles")
 @SuppressWarnings("unused")
 public class CommandBlockMinecartEntityHelper extends AbstractMinecartEntityHelper<MinecartCommandBlock> {
 

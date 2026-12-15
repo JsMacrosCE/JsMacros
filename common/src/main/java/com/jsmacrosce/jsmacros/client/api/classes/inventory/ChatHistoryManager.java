@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes.inventory;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import com.jsmacrosce.jsmacros.client.JsMacrosClient;
@@ -32,6 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * </pre>
  * @since 1.6.0
  */
+@DocletCategory("UI/Text and Formatting")
 public class ChatHistoryManager {
     private static final Minecraft mc = Minecraft.getInstance();
     private final ChatComponent hud;

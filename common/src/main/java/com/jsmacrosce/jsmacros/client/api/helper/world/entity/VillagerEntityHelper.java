@@ -27,7 +27,7 @@ import net.minecraft.world.entity.npc.Villager;
  *
  * @since 1.6.3
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Villagers and Traders")
 @SuppressWarnings("unused")
 public class VillagerEntityHelper extends MerchantEntityHelper<Villager> {
 

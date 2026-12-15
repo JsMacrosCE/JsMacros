@@ -41,7 +41,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 @SuppressWarnings("unused")
 public class CheckBoxWidgetHelper extends ClickableWidgetHelper<CheckBoxWidgetHelper, Checkbox> {
 
@@ -125,7 +125,7 @@ public class CheckBoxWidgetHelper extends ClickableWidgetHelper<CheckBoxWidgetHe
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Widgets")
     public static class CheckBoxBuilder extends AbstractWidgetBuilder<CheckBoxBuilder, Checkbox, CheckBoxWidgetHelper> {
 
         private boolean checked = false;

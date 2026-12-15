@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.api.math;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
@@ -29,6 +31,7 @@ import java.util.Objects;
  * @author Wagyourtail
  * @since 1.2.6
  */
+@DocletCategory("World/Positions and Vectors")
 public class Vec3D extends Vec2D {
     /**
      * The z coordinate of the segment's start.

@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.event;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
@@ -8,6 +9,7 @@ import com.jsmacrosce.jsmacros.core.language.EventContainer;
  * Runs a profile macro trigger in response to its registered event. The trigger's enabled and
  * joined-handling request are read when dispatch occurs.
  */
+@DocletCategory("Scripting/Events and Event Handling")
 public class EventListener extends BaseListener {
 
     /**

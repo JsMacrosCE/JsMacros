@@ -17,7 +17,7 @@ import java.util.function.Function;
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public interface IFilter<T> extends Function<T, Boolean> {
 

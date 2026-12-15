@@ -27,7 +27,7 @@ import net.minecraft.world.entity.animal.horse.Horse;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class HorseEntityHelper extends AbstractHorseEntityHelper<Horse> {
 

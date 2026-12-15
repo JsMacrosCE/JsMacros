@@ -23,7 +23,7 @@ import net.minecraft.world.entity.animal.Salmon;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class SalmonEntityHelper extends FishEntityHelper<Salmon> {
 

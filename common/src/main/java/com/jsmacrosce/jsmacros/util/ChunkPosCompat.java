@@ -1,8 +1,11 @@
 package com.jsmacrosce.jsmacros.util;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.world.level.ChunkPos;
 
 /** Provides cross-version access to {@link ChunkPos} coordinates. */
+@DocletCategory("World/Chunks and Timing")
 public final class ChunkPosCompat {
 
     private ChunkPosCompat() {

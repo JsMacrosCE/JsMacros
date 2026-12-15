@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.io.*;
 import java.lang.ref.Cleaner;
 import java.nio.charset.Charset;
@@ -38,6 +40,7 @@ import java.util.Objects;
  * @since 1.1.8
  */
 @SuppressWarnings("unused")
+@DocletCategory("Scripting/Files and Utilities")
 public class FileHandler {
     private final File f;
     private final Charset charset;

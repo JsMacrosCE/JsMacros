@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -43,6 +44,7 @@ import java.lang.reflect.InvocationTargetException;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Core and Mod Loading")
 public class JsMacrosClient extends JsMacros {
     /** Menu-key category registered at class initialization as {@code jsmacrosce:jsmacrosce.title}; replacing this field does not update the existing menu binding's category. */
     //? if >1.21.8 {

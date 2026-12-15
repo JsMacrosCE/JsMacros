@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.gui.settings;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.wagyourgui.containers.IContainerParent;
 
 /**
@@ -12,6 +13,7 @@ import com.jsmacrosce.wagyourgui.containers.IContainerParent;
  * </pre>
  * Here, {@code parent} is an {@code ICategoryTreeParent} supplied by the editor or container.
  */
+@DocletCategory("UI/Widgets")
 public interface ICategoryTreeParent extends IContainerParent {
     /**
      * Requests selection of a category path. Implementations determine how the path is handled; tree nodes prepend their own segment when forwarding the request.

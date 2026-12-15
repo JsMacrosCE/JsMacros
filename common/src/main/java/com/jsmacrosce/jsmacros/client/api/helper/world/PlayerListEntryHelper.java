@@ -44,7 +44,7 @@ import net.minecraft.client.resources.PlayerSkin;
  * @since 1.0.2
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Networking/Servers and Packets")
 public class PlayerListEntryHelper extends BaseHelper<PlayerInfo> {
 
     /** Wraps the supplied player-list entry, retaining its reference.

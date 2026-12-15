@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.extensions;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.net.URL;
 import java.net.URLClassLoader;
 
@@ -25,6 +27,7 @@ import java.net.URLClassLoader;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public class ExtensionClassLoader extends URLClassLoader {
 
     /**

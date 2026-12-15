@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.gui.components.EditBox;
@@ -29,6 +30,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayId;
  * }
  * </pre>
  */
+@DocletCategory("UI/Screens")
 public interface IRecipeBookWidget {
 
     /** Returns the component's stored results page, not a list of recipes.

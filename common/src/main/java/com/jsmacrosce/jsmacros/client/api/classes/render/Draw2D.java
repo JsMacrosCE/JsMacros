@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
  * @see IDraw2D
  * @since 1.0.5
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/2D")
 @SuppressWarnings("deprecation")
 public class Draw2D implements IDraw2D<Draw2D>, Registrable<Draw2D> {
     /**

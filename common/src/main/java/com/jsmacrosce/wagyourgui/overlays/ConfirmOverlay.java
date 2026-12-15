@@ -23,7 +23,7 @@ import java.util.function.Consumer;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public class ConfirmOverlay extends OverlayContainer {
     private final Consumer<ConfirmOverlay> accept;
     private List<FormattedCharSequence> text;

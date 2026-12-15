@@ -73,7 +73,7 @@ import java.util.stream.Stream;
  *
  * @since 2.3.0
  */
-@DocletCategory("Items and Stacks")
+@DocletCategory("Items/Items and Stacks")
 public final class ItemStackComponentsHelper {
     private final ItemStack stack;
 

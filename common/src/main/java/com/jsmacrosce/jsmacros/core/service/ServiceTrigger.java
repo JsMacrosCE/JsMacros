@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.service;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.event.Event;
 
@@ -17,6 +18,7 @@ import java.util.Objects;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Services and Triggers")
 public class ServiceTrigger {
     /** Script path as stored in the trigger configuration. */
     public Path file;

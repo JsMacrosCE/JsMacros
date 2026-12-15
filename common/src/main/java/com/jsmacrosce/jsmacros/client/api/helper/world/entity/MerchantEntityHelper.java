@@ -38,7 +38,7 @@ import java.util.List;
  * @param <T> the merchant entity type wrapped by this helper
  */
 @SuppressWarnings("unused")
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Villagers and Traders")
 public class MerchantEntityHelper<T extends AbstractVillager> extends LivingEntityHelper<T> {
 
     /** Wraps the supplied merchant entity, retaining the same reference.

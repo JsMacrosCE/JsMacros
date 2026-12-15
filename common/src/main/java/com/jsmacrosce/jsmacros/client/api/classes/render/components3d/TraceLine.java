@@ -45,7 +45,7 @@ import java.util.Objects;
  * @since 1.9.0
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/3D")
 public class TraceLine implements RenderElement3D<TraceLine> {
     private final Line3D render;
 
@@ -372,7 +372,7 @@ public class TraceLine implements RenderElement3D<TraceLine> {
      * @author aMelonRind
      * @since 1.9.0
      */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/3D")
     public static class Builder {
         private final Draw3D parent;
 

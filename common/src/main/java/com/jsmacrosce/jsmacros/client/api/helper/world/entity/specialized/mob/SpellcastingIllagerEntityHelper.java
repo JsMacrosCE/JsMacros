@@ -34,7 +34,7 @@ import net.minecraft.world.entity.monster.SpellcasterIllager;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class SpellcastingIllagerEntityHelper<T extends SpellcasterIllager> extends IllagerEntityHelper<T> {
 

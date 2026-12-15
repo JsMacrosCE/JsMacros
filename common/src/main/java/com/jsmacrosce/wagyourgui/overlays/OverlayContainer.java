@@ -22,7 +22,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** A container that hosts nested overlays and delegates overlay operations through its parent. */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public abstract class OverlayContainer extends MultiElementContainer<IOverlayParent> implements IOverlayParent {
     /** Mutable, replaceable map of hosting widgets to their saved active states, populated by standard hosts when opening this overlay with button disabling enabled.
      * Opening merges entries; initialization and closing do not clear them. Keep the map and stored Boolean values non-null for restoration.

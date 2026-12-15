@@ -12,7 +12,7 @@ import java.util.List;
  * @param <T> associated script-context type
  * @since 1.4.0
  */
-@DocletCategory("Events and Event Handling")
+@DocletCategory("Scripting/Events and Event Handling")
 public class EventContainer<T extends BaseScriptContext<?>> {
     private final T ctx;
     private Thread lockThread;

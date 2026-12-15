@@ -23,7 +23,7 @@ import com.jsmacrosce.jsmacros.client.mixin.access.MixinFishingBobberEntity;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class FishingBobberEntityHelper extends ProjectileEntityHelper<FishingHook> {
 

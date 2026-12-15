@@ -17,7 +17,7 @@ import java.lang.annotation.*;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
-@DocletCategory("Events and Event Handling")
+@DocletCategory("Scripting/Events and Event Handling")
 public @interface Event {
     /** Returns the declared current event name used during registration.
      * @return the declared event name

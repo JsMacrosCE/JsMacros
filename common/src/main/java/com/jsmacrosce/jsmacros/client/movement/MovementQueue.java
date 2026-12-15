@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.movement;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +27,7 @@ import static com.jsmacrosce.jsmacros.client.JsMacros.LOGGER;
  * }
  * </pre>
  */
+@DocletCategory("Player/Abilities and Stats")
 public class MovementQueue {
     private static final List<PlayerInput> queue = new ArrayList<>();
     private static final List<Vec3> predictions = new ArrayList<>();

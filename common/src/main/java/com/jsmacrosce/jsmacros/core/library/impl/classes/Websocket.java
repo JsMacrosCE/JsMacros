@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.neovisionaries.ws.client.*;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
@@ -30,6 +32,7 @@ import java.util.Map;
  * @author Wagyourtail, R3alCl0ud
  */
 @SuppressWarnings("unused")
+@DocletCategory("Networking/HTTP and WebSockets")
 public class Websocket {
 
     private final WebSocket ws;

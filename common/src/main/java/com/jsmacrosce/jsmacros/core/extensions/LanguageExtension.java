@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.extensions;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.language.BaseLanguage;
 import com.jsmacrosce.jsmacros.core.language.BaseWrappedException;
@@ -16,6 +17,7 @@ import java.io.File;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public interface LanguageExtension extends Extension {
 
     /**

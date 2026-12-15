@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.graal;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,6 +21,7 @@ import java.util.Map;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Configuration and Profiles")
 public class GraalConfig {
 
     // TODO: Make these language keys dynamic, ex. "Extra {language} Language Options"

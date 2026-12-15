@@ -30,7 +30,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Food and Potions")
+@DocletCategory("Items/Food and Potions")
 public final class ConsumeEffectHelper extends BaseHelper<ConsumeEffect> {
     ConsumeEffectHelper(ConsumeEffect effect) {
         super(effect);

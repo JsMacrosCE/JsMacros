@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.event;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.api.event.impl.EventKey;
 import com.jsmacrosce.jsmacros.client.listeners.KeyListener;
 import com.jsmacrosce.jsmacros.core.Core;
@@ -19,6 +20,7 @@ import java.util.Set;
  * Chat.log(registry.getScriptTriggers().size());
  * </pre>
  */
+@DocletCategory("Scripting/Events and Event Handling")
 public class EventRegistry extends BaseEventRegistry {
 
     /**

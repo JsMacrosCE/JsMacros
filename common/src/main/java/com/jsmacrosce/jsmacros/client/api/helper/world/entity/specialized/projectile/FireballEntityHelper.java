@@ -25,7 +25,7 @@ import net.minecraft.world.entity.projectile.Fireball;
  * @param <T> the fireball type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class FireballEntityHelper<T extends Fireball> extends HurtingProjectileEntityHelper<T> {
 

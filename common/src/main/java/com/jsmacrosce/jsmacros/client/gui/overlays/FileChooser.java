@@ -39,7 +39,7 @@ import net.minecraft.Util;
  * </pre>
  * The caller supplies a listable native Java directory, native font, overlay parent and JavaScript callback functions.
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public class FileChooser extends OverlayContainer {
     private File directory;
     private Component dirname;
@@ -334,7 +334,7 @@ public class FileChooser extends OverlayContainer {
      * }
      * </pre>
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Overlays")
     public static class fileObj {
         /** Native Java file reference used for row lookup and deletion; reassigning it does not rewire an existing row button's callback. */
         public File file;
@@ -360,7 +360,7 @@ public class FileChooser extends OverlayContainer {
      * }
      * </pre>
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Overlays")
     public static class sortFile implements Comparator<File> {
         /** Compares entries by directory status and then case-sensitive basename; it does not compare full paths.
          * @param a first native Java file entry

@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @since 2.4.0
  */
-@DocletCategory("Item Appearance and Fireworks")
+@DocletCategory("Items/Appearance and Fireworks")
 public final class TooltipDisplayHelper extends BaseHelper<TooltipDisplay> {
     TooltipDisplayHelper(TooltipDisplay base) {
         super(base);

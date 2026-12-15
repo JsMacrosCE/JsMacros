@@ -24,7 +24,7 @@ import net.minecraft.world.entity.animal.SnowGolem;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 @SuppressWarnings("unused")
 public class SnowGolemEntityHelper extends MobEntityHelper<SnowGolem> {
 

@@ -35,7 +35,7 @@ import net.minecraft.client.input.MouseButtonEvent;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public class SelectorDropdownOverlay extends OverlayContainer {
     private final int lineHeight;
     private final Collection<Component> choices;

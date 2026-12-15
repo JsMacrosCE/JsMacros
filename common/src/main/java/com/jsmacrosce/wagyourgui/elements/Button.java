@@ -28,7 +28,7 @@ import java.util.function.Consumer;
  * </pre>
  * The factory takes a native font, component label, and JavaScript callback; add the result to your existing host separately.
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class Button extends AbstractButton {
     protected final Font textRenderer;
     protected int color;

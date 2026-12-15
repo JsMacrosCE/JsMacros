@@ -28,7 +28,7 @@ import com.jsmacrosce.jsmacros.client.mixin.access.MixinDisplayEntity;
  * @author aMelonRind
  * @since 1.9.1
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Displays and Decorations")
 @SuppressWarnings("unused")
 public class DisplayEntityHelper<T extends Display> extends EntityHelper<T> {
 

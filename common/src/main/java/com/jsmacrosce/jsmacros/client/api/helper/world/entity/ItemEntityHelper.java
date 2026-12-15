@@ -19,7 +19,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
  * </pre>
  */
 @SuppressWarnings("unused")
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other")
 public class ItemEntityHelper extends EntityHelper<ItemEntity> {
     /**
      * Wraps the supplied item entity.

@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.ChatFormatting;
 import com.jsmacrosce.jsmacros.client.util.FormattingCompat;
 import net.minecraft.client.Minecraft;
@@ -41,6 +43,7 @@ import java.util.*;
  * @since 1.3.0
  */
 @SuppressWarnings("unused")
+@DocletCategory("UI/Text and Formatting")
 public class TextBuilder {
     private final MutableComponent head = Component.literal("");
     private MutableComponent self = head;

@@ -19,7 +19,7 @@ import com.jsmacrosce.doclet.DocletCategory;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class ArmadilloEntityHelper extends AnimalEntityHelper<Armadillo> {
 

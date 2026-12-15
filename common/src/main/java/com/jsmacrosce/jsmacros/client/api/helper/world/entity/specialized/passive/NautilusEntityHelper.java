@@ -32,7 +32,7 @@ import net.minecraft.world.entity.animal.nautilus.ZombieNautilus;
  * @since 2.4.0
  */
 //? if >=1.21.11 {
-/*@DocletCategory("Entity Helpers")
+/*@DocletCategory("Entities/Animals")
 *///? } else {
 @DocletIgnore
 //?}

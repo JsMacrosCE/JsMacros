@@ -40,7 +40,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Screens")
 public abstract class BaseScreen extends Screen implements IOverlayParent {
     protected Screen parent;
     protected OverlayContainer overlay;

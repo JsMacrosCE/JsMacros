@@ -26,7 +26,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @since 1.0.3
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Abilities and Stats")
 public class PlayerAbilitiesHelper extends BaseHelper<Abilities> {
 
     /**

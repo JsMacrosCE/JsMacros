@@ -28,7 +28,7 @@ import net.minecraft.world.item.enchantment.effects.EnchantmentLocationBasedEffe
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 public final class SulfurCubeArchetypeEffectHelper extends BaseHelper<ConditionalEffect<EnchantmentLocationBasedEffect>> {
     SulfurCubeArchetypeEffectHelper(ConditionalEffect<EnchantmentLocationBasedEffect> base) {
         super(base);

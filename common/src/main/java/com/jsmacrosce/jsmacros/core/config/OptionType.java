@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.config;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /**
  * Describes editor metadata attached to an {@link Option}; it is not a setting value or a global script API.
  * <pre>
@@ -9,6 +11,7 @@ package com.jsmacrosce.jsmacros.core.config;
  * Chat.log(type.value());
  * </pre>
  */
+@DocletCategory("Scripting/Configuration and Profiles")
 public @interface OptionType {
     /** Identifies the setting editor kind; defaults to {@code "primitive"}.
      * @return editor-kind identifier

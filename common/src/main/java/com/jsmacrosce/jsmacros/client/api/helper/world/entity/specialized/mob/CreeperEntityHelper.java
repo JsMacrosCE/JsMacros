@@ -29,7 +29,7 @@ import com.jsmacrosce.jsmacros.client.mixin.access.MixinCreeperEntity;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class CreeperEntityHelper extends MobEntityHelper<Creeper> {
 

@@ -51,7 +51,7 @@ import net.minecraft.world.entity.vehicle.ChestRaft;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Vehicles")
 @SuppressWarnings("unused")
 public class BoatEntityHelper extends EntityHelper<AbstractBoat> {
 

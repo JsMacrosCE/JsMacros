@@ -14,7 +14,7 @@ import com.jsmacrosce.wagyourgui.containers.IContainerParent;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public interface IOverlayParent extends IContainerParent {
 
     /** Requests that the given overlay be closed through this hierarchy.

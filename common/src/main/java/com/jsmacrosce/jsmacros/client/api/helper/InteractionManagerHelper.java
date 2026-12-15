@@ -59,7 +59,7 @@ import java.util.concurrent.Semaphore;
  * @since 1.9.0
  */
 @SuppressWarnings({"unused", "UnusedReturnValue"})
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Abilities and Stats")
 public class InteractionManagerHelper extends BaseHelper<MultiPlayerGameMode> {
     protected final Minecraft mc = Minecraft.getInstance();
 

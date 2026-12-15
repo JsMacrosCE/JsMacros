@@ -16,7 +16,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.worldscanner.filter.api.IFilte
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public class StringCompareFilter implements IFilter<String> {
 
@@ -58,7 +58,7 @@ public class StringCompareFilter implements IFilter<String> {
      *
      * @since 1.6.5
      */
-    @DocletCategory("Filters/Predicates")
+    @DocletCategory("World/World Scanning")
     public enum FilterMethod {
         /**
          * Keeps a value containing the fixed text anywhere within it.

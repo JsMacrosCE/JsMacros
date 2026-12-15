@@ -21,7 +21,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author Wagyourtail
  * @since 1.8.0
  */
-@DocletCategory("Inputs/Interactions")
+@DocletCategory("Inputs and Interactions")
 @Event("InteractBlock")
 public class EventInteractBlock extends BaseEvent {
     /**

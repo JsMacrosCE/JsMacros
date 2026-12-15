@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes.worldscanner;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -69,6 +71,7 @@ import java.util.stream.Stream;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
+@DocletCategory("World/World Scanning")
 public class WorldScanner {
 
     private static final Minecraft mc = Minecraft.getInstance();

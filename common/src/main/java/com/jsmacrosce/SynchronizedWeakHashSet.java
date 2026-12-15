@@ -1,5 +1,7 @@
 package com.jsmacrosce;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.google.common.collect.ImmutableSet;
 
 import java.io.Serializable;
@@ -25,6 +27,7 @@ import java.util.WeakHashMap;
  * </pre>
  * @param <E> the element type
  */
+@DocletCategory("Scripting/Files and Utilities")
 public class SynchronizedWeakHashSet<E> extends AbstractSet<E> implements Serializable {
 
     private final Map<E, Boolean> map;

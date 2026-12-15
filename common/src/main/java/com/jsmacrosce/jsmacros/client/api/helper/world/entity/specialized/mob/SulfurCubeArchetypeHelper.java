@@ -31,7 +31,7 @@ import net.minecraft.world.entity.SulfurCubeArchetype;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 public final class SulfurCubeArchetypeHelper extends BaseHelper<SulfurCubeArchetype> {
     @Nullable
     private final String id;

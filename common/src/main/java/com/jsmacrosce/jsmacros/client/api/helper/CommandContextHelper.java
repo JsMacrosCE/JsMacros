@@ -74,7 +74,7 @@ import net.minecraft.world.scores.TeamColor;
  * </pre>
  * @since 1.4.2
  */
-@DocletCategory("System/Lifecycle")
+@DocletCategory("System and Lifecycle")
 @Event("CommandContext")
 @SuppressWarnings("unused")
 public class CommandContextHelper extends BaseEvent {

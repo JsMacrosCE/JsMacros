@@ -21,7 +21,7 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
  *
  * @since 1.9.1
  */
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public class StatePredicateHelper extends BaseHelper<StatePropertiesPredicate> {
 
     /** Wraps the supplied state-properties predicate.

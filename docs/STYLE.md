@@ -331,8 +331,8 @@ runtime behavior; do not use them to conceal an implementation mismatch.
   whether scripts are intended to assign the field before annotating it.
 - `@DocletDeclareType(name = ..., type = ...)`: declare a script typing alias
   where required. Confirm the generated declaration and its use sites.
-- `@DocletCategory("...")`: organize generated reference indexes; it does not
-  describe runtime behavior.
+- `@DocletCategory("...")`: organize reference indexes and sidebar dropdowns.
+  Use a slash for each level, as in `@DocletCategory("Entities/Animals")`.
 - `@Library` and `@Event`: define script API grouping/aliases. Do not change
   them as a prose edit.
 

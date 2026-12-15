@@ -12,7 +12,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.worldscanner.filter.api.IFilte
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public class CharCompareFilter implements IFilter<Character> {
 

@@ -47,7 +47,7 @@ import com.jsmacrosce.doclet.DocletCategory;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 @SuppressWarnings("unused")
 public class PiglinEntityHelper extends AbstractPiglinEntityHelper<Piglin> {
 

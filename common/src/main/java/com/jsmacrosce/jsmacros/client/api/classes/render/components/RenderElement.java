@@ -35,7 +35,7 @@ import com.jsmacrosce.doclet.DocletIgnore;
  *
  * @author Wagyourtail
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/Shared")
 public interface RenderElement extends Renderable {
 
     /**

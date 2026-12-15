@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.api.math;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.util.Objects;
 
 /**
@@ -19,6 +21,7 @@ import java.util.Objects;
  * @author Wagyourtail
  * @since 1.2.6
  */
+@DocletCategory("World/Positions and Vectors")
 public class Vec2D {
     /**
      * The x coordinate of the segment's start.

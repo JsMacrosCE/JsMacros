@@ -44,7 +44,7 @@ import net.minecraft.Util;
  * @author Wagyourtail
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public class BlockDataHelper extends BaseHelper<BlockState> {
     private static final Minecraft mc = Minecraft.getInstance();
 

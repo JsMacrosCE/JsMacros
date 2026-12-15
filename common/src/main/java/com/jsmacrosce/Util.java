@@ -1,5 +1,7 @@
 package com.jsmacrosce;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /** Provides numeric-value conversion for reflective calls and proxy argument or return values.
  * <pre>
  * const Util = Java.type("com.jsmacrosce.Util");
@@ -8,6 +10,7 @@ package com.jsmacrosce;
  * Chat.log(Util.tryAutoCastNumber(Integer.TYPE, Double.valueOf(3.75)));
  * </pre>
  */
+@DocletCategory("Scripting/Files and Utilities")
 public class Util {
 
     /** Converts a {@link Number} to the wrapper for a supported primitive or boxed target.

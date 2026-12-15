@@ -35,7 +35,7 @@ import net.minecraft.world.entity.monster.cubemob.SulfurCube;
  * @since 2.4.0
  */
 //? if >=26.2 {
-/*@DocletCategory("Entity Helpers")
+/*@DocletCategory("Entities/Other Mobs")
 *///?} else {
 @DocletIgnore
 //?}

@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.graal;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.google.common.collect.Sets;
 import com.jsmacrosce.doclet.DocletIgnore;
 import org.graalvm.polyglot.PolyglotException;
@@ -36,6 +38,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public class GraalExtension implements LanguageExtension, LibraryExtension {
     private Core<?, ?> runner;
     private static GraalLanguageDefinition languageDefinition;

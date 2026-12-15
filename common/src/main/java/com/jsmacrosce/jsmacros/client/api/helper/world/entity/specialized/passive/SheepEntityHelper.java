@@ -22,7 +22,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.DyeColorHelper;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class SheepEntityHelper extends AnimalEntityHelper<Sheep> {
 

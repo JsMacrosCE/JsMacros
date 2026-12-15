@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.graal.language.impl;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.graalvm.polyglot.Context;
 import org.graalvm.polyglot.PolyglotException;
 import com.jsmacrosce.PrioryFiFoTaskQueue;
@@ -15,6 +17,7 @@ import java.io.File;
  * Chat.log(ctx.isMultiThreaded());
  * </pre>
  */
+@DocletCategory("Scripting/Script Execution")
 public class GraalScriptContext extends BaseScriptContext<Context> {
     /** Live per-context queue of wrapped threads, ordered using their stored priorities. */
     public final PrioryFiFoTaskQueue<WrappedThread> tasks = new PrioryFiFoTaskQueue<>(GraalScriptContext::getThreadPriority);

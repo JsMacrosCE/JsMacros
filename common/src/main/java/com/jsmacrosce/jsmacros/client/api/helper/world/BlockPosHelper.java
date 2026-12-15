@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.helper.world;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import com.jsmacrosce.jsmacros.api.math.Pos3D;
@@ -26,6 +28,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @since 1.2.6
  */
 @SuppressWarnings("unused")
+@DocletCategory("World/Positions and Vectors")
 public class BlockPosHelper extends BaseHelper<BlockPos> {
 
     /**

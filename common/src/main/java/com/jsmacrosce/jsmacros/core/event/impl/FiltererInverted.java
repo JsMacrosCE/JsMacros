@@ -22,7 +22,7 @@ import com.jsmacrosce.jsmacros.core.event.EventFilterer;
  * @author aMelonRind
  * @since 1.9.1
  */
-@DocletCategory("Event Filterers")
+@DocletCategory("Scripting/Event Filterers")
 public class FiltererInverted implements EventFilterer.Compound {
     /**
      * The filterer whose test result is negated. When an inverted filterer is inverted, this

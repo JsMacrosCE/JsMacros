@@ -23,7 +23,7 @@ import com.jsmacrosce.jsmacros.core.library.impl.FReflection;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Network/Chat")
+@DocletCategory("Network and Chat")
 @Event(value = "SendPacket", cancellable = true, filterer = FiltererSendPacket.class)
 @SuppressWarnings("unused")
 public class EventSendPacket extends BaseEvent {

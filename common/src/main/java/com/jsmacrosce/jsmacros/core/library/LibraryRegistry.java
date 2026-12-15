@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.library;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.language.BaseLanguage;
 import com.jsmacrosce.jsmacros.core.language.BaseScriptContext;
@@ -16,6 +17,7 @@ import java.util.Map;
  * Instances are shared, created per language, per execution, or per execution and language,
  * according to the library superclass.
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public class LibraryRegistry {
     private final Core<?, ?> runner;
 

@@ -33,7 +33,7 @@ import net.minecraft.world.entity.decoration.Mannequin;
  * @since 2.4.0
  */
 //? if >=1.21.10 {
-/*@DocletCategory("Entity Helpers")
+/*@DocletCategory("Entities/Displays and Decorations")
 *///? } else {
 @DocletIgnore
 //?}

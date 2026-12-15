@@ -19,7 +19,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other")
 @SuppressWarnings("unused")
 public class ExperienceOrbEntityHelper extends EntityHelper<ExperienceOrb> {
 

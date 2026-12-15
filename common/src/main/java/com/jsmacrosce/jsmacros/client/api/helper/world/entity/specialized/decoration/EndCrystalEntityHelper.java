@@ -23,7 +23,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other")
 @SuppressWarnings("unused")
 public class EndCrystalEntityHelper extends EntityHelper<EndCrystal> {
 

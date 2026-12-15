@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletIgnore;
@@ -17,6 +19,7 @@ import java.util.function.*;
  * @param <R> the result type
  * @param <C> the associated script-context type
  */
+@DocletCategory("Scripting/Script Execution")
 public abstract class MethodWrapper<T, U, R, C extends BaseScriptContext<?>> implements Consumer<T>, BiConsumer<T, U>, Function<T, R>, BiFunction<T, U, R>, Predicate<T>, BiPredicate<T, U>, Runnable, Supplier<R>, Comparator<T> {
 
     private final Object syncObject;

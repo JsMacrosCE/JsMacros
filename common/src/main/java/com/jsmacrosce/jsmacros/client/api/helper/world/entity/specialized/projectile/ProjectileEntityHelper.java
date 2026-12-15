@@ -23,7 +23,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.EntityHelper;
  * @param <T> the projectile type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class ProjectileEntityHelper<T extends Projectile> extends EntityHelper<T> {
 

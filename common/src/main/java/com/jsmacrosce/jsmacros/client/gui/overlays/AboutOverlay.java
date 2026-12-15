@@ -29,7 +29,7 @@ import net.minecraft.Util;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public class AboutOverlay extends OverlayContainer {
     private List<FormattedCharSequence> text;
     private int lines;

@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.gui.editor.highlighting;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.network.chat.Component;
 import com.jsmacrosce.jsmacros.client.gui.screens.EditorScreen;
@@ -11,6 +12,7 @@ import com.jsmacrosce.jsmacros.client.gui.screens.EditorScreen;
  * const item = new Suggestion(0, "Chat.log");
  * </pre>
  */
+@DocletCategory("UI/Widgets")
 public class AutoCompleteSuggestion {
     /** Zero-based UTF-16 index where replacement begins; acceptance replaces through the cursor index. */
     public final int startIndex;

@@ -34,7 +34,7 @@ import java.util.function.Supplier;
  * }));
  * </pre>
  */
-@DocletCategory("Events and Event Handling")
+@DocletCategory("Scripting/Events and Event Handling")
 public class BaseEvent {
     /**
      * The core through which this event is dispatched.

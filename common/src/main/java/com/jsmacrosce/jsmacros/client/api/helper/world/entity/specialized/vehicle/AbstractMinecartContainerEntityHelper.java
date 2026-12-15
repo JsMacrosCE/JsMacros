@@ -30,7 +30,7 @@ import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
  * @param <T> the container minecart type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Vehicles")
 @SuppressWarnings("unused")
 public class AbstractMinecartContainerEntityHelper<T extends AbstractMinecartContainer> extends AbstractMinecartEntityHelper<T> {
 

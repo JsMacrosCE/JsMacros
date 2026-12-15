@@ -37,7 +37,7 @@ import net.minecraft.world.entity.animal.Parrot;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class ParrotEntityHelper extends TameableEntityHelper<Parrot> {
 

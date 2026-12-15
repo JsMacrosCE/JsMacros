@@ -46,7 +46,7 @@ import java.util.regex.Pattern;
  * @since 1.0.8
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("UI/Text and Formatting")
 public class TextHelper extends BaseHelper<Component> {
     private static final Minecraft mc = Minecraft.getInstance();
 

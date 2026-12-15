@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes.render.components3d;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.pipeline.BlendFunction;
@@ -43,6 +45,7 @@ import java.util.Map;
  *
  * @since 2.1.0
  */
+@DocletCategory("Rendering/3D")
 public final class SurfaceRenderTypes {
 
     private SurfaceRenderTypes() {

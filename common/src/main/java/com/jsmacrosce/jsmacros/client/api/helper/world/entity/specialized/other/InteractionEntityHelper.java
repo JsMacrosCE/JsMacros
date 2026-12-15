@@ -25,7 +25,7 @@ import com.jsmacrosce.jsmacros.client.mixin.access.MixinInteractionEntity2;
  * @author aMelonRind
  * @since 1.9.1
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Displays and Decorations")
 @SuppressWarnings("unused")
 public class InteractionEntityHelper extends EntityHelper<Interaction> {
 

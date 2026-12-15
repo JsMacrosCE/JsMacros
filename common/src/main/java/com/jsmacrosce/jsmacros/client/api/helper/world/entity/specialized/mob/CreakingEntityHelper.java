@@ -25,7 +25,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
  * @author Etheradon
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class CreakingEntityHelper extends MobEntityHelper<Creaking> {
 

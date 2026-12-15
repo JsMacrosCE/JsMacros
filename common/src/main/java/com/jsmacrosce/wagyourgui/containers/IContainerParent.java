@@ -1,5 +1,7 @@
 package com.jsmacrosce.wagyourgui.containers;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -16,6 +18,7 @@ import com.jsmacrosce.wagyourgui.overlays.OverlayContainer;
  * }
  * </pre>
  */
+@DocletCategory("UI/Widgets")
 public interface IContainerParent {
 
     /** Registers a widget with this parent for GUI input, rendering, and narration.

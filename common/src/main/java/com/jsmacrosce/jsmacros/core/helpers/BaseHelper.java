@@ -11,7 +11,7 @@ import com.jsmacrosce.doclet.DocletCategory;
  * </pre>
  * @param <T> type of the wrapped value
  */
-@DocletCategory("Misc Helpers")
+@DocletCategory("Scripting/Files and Utilities")
 public abstract class BaseHelper<T> {
     protected T base;
 

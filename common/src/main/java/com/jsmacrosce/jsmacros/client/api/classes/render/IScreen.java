@@ -40,7 +40,7 @@ import java.util.function.Consumer;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Screens")
 public interface IScreen extends IDraw2D<IScreen> {
 
     /**

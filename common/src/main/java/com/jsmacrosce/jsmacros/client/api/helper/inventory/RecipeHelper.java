@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
  * @author Wagyourtail
  * @since 1.3.1
  */
-@DocletCategory("Recipes and Fuels")
+@DocletCategory("Items/Recipes and Fuels")
 @SuppressWarnings("unused")
 public class RecipeHelper extends BaseHelper<RecipeDisplayEntry> {
     private static final Minecraft mc = Minecraft.getInstance();

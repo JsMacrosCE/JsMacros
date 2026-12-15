@@ -27,7 +27,7 @@ import net.minecraft.world.entity.monster.Pillager;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class PillagerEntityHelper extends IllagerEntityHelper<Pillager> {
 

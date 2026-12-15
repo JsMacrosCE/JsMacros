@@ -26,7 +26,7 @@ import net.minecraft.world.entity.monster.Spider;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class SpiderEntityHelper extends MobEntityHelper<Spider> {
 

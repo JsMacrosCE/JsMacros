@@ -19,7 +19,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author FlareStormGaming
  * @since 1.6.5
  */
-@DocletCategory("Player/Stats")
+@DocletCategory("Player and Stats")
 @Event("Heal")
 public class EventHeal extends BaseEvent {
     /**

@@ -24,7 +24,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class CheckBoxContainer extends MultiElementContainer<IContainerParent> {
     private boolean state;
     private Button checkBox;

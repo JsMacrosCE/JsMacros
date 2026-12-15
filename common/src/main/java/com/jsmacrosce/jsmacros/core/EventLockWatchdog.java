@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.jsmacros.core.event.IEventListener;
@@ -12,6 +14,7 @@ import com.jsmacrosce.jsmacros.core.language.EventContainer;
  * Watchdog.startWatchdog(run, null, 1000);
  * </pre>
  */
+@DocletCategory("Scripting/Events and Event Handling")
 public class EventLockWatchdog {
 
     /** Starts a lock monitor using the container's context and runner.

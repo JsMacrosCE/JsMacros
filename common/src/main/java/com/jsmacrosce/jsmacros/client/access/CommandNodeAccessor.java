@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
@@ -18,6 +20,7 @@ import java.util.Map;
  * }
  * </pre>
  */
+@DocletCategory("Commands")
 public class CommandNodeAccessor {
     static Field children;
     static Field literals;

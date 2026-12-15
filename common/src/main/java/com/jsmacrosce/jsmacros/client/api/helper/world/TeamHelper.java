@@ -44,7 +44,7 @@ import java.util.List;
  * @since 1.3.0
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Scoreboards and Teams")
 public class TeamHelper extends BaseHelper<PlayerTeam> {
     /** Wraps the supplied raw scoreboard team without changing it.
      * @param t raw scoreboard team to wrap

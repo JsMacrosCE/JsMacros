@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.event;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
 
 /**
@@ -13,6 +14,7 @@ import com.jsmacrosce.jsmacros.core.language.EventContainer;
  * does not request joining receives a read-only delivery and must treat the event as read-only;
  * see {@link BaseEvent#canModify()}.
  */
+@DocletCategory("Scripting/Events and Event Handling")
 public interface IEventListener {
     /**
      * Listener whose {@link #trigger(BaseEvent)} always returns {@code null}.

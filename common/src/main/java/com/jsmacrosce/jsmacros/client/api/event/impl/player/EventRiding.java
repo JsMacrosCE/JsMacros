@@ -24,7 +24,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * </pre>
  * @since 1.5.0
  */
-@DocletCategory("Player/Stats")
+@DocletCategory("Player and Stats")
 @Event("Riding")
 public class EventRiding extends BaseEvent {
     /**

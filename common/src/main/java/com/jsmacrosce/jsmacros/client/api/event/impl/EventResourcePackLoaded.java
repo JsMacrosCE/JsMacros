@@ -25,7 +25,7 @@ import java.util.List;
  * </pre>
  * @since 1.5.1
  */
-@DocletCategory("System/Lifecycle")
+@DocletCategory("System and Lifecycle")
 @Event("ResourcePackLoaded")
 public class EventResourcePackLoaded extends BaseEvent {
     /**

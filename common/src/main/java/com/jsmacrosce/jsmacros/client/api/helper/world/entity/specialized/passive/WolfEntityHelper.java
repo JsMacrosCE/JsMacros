@@ -32,7 +32,7 @@ import java.util.Map;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class WolfEntityHelper extends TameableEntityHelper<Wolf> {
 

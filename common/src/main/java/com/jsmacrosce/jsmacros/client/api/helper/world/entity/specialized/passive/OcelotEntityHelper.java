@@ -25,7 +25,7 @@ import net.minecraft.world.entity.animal.Ocelot;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class OcelotEntityHelper extends AnimalEntityHelper<Ocelot> {
 

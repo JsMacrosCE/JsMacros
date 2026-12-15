@@ -28,7 +28,7 @@ import net.minecraft.world.entity.animal.HappyGhast;
  * @since 2.4.0
  */
 //? if >=1.21.6 {
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 //?} else {
 /*@DocletIgnore
 *///?}

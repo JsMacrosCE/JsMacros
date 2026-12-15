@@ -28,7 +28,7 @@ import java.util.function.Consumer;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/2D")
 public interface IDraw2D<T> {
 
     /**

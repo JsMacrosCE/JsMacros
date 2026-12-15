@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Networking/Servers and Packets")
 public class ServerInfoHelper extends BaseHelper<ServerData> {
 
     /** Wraps the supplied server-list data without performing a ping or lookup.

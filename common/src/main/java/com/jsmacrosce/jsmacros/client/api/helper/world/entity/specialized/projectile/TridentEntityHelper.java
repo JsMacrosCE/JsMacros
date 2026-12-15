@@ -25,7 +25,7 @@ import net.minecraft.world.entity.projectile.ThrownTrident;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class TridentEntityHelper extends AbstractArrowEntityHelper<ThrownTrident> {
 

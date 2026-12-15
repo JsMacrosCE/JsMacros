@@ -24,7 +24,7 @@ import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
  * @param <T> the hurting projectile type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class HurtingProjectileEntityHelper<T extends AbstractHurtingProjectile> extends ProjectileEntityHelper<T> {
 

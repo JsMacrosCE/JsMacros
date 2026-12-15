@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  * @since 2.4.0
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Status Effects and Damage")
 public class DamageTypeHelper extends BaseHelper<Holder<DamageType>> {
 
     /**

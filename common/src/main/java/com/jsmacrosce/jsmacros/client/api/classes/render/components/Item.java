@@ -78,7 +78,7 @@ import java.util.List;
  * @since 1.0.5
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/2D")
 public class Item implements RenderElement, Alignable<Item> {
 
     private static final int DEFAULT_ITEM_SIZE = 16;
@@ -779,7 +779,7 @@ public class Item implements RenderElement, Alignable<Item> {
     * @author Etheradon
     * @since 1.8.4
     */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/2D")
     public static final class Builder extends RenderElementBuilder<Item> implements Alignable<Builder> {
         private int x = 0;
         private int y = 0;

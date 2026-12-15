@@ -19,7 +19,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Equipment and Enchantments")
+@DocletCategory("Items/Equipment and Enchantments")
 public final class ToolComponentHelper extends BaseHelper<Tool> {
     ToolComponentHelper(Tool tool) {
         super(tool);

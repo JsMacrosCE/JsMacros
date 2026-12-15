@@ -55,7 +55,7 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
  * Chat.log(profile.getCurrentProfileName());
  * </pre>
  */
-@DocletCategory("Configuration/Profiles")
+@DocletCategory("Scripting/Configuration and Profiles")
 public class ClientProfile extends BaseProfile {
     private static final Minecraft mc = Minecraft.getInstance();
 

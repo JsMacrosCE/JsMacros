@@ -27,7 +27,7 @@ import net.minecraft.world.entity.vehicle.MinecartSpawner;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Vehicles")
 @SuppressWarnings("unused")
 public class SpawnerMinecartEntityHelper extends AbstractMinecartEntityHelper<MinecartSpawner> {
 

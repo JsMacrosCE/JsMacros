@@ -29,7 +29,7 @@ import com.jsmacrosce.jsmacros.core.event.EventFilterer;
  * @author aMelonRind
  * @since 1.9.1
  */
-@DocletCategory("Event Filterers")
+@DocletCategory("Scripting/Event Filterers")
 @SuppressWarnings("unused")
 public class FiltererSendPacket implements EventFilterer {
     /**

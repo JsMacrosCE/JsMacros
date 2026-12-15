@@ -30,7 +30,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 @SuppressWarnings("unused")
 public class EndermanEntityHelper extends MobEntityHelper<EnderMan> {
 

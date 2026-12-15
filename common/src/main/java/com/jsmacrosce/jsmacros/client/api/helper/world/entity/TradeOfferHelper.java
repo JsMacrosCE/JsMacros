@@ -44,7 +44,7 @@ import java.util.List;
  * </pre>
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Entities/Villagers and Traders")
 public class TradeOfferHelper extends BaseHelper<MerchantOffer> {
     private final VillagerInventory inv;
     private final int index;

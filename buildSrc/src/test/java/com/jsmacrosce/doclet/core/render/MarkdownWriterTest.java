@@ -61,7 +61,7 @@ public final class MarkdownWriterTest {
             clz("FExample.Result", ClassGroup.Library, null, null,
                 new DocComment(List.of(), links.body(), classSince.tags()), List.of(constructor)),
             clz("FExample.Result.Details", ClassGroup.Library, null, null, empty, List.of()),
-            clz("OptionsHelper", ClassGroup.Class, null, "Helpers", empty, List.of()),
+            clz("OptionsHelper", ClassGroup.Class, null, "Helpers/Settings/Display", empty, List.of()),
             clz("OptionsHelper.Controls", ClassGroup.Class, null, null, empty, List.of()),
             clz("SummaryHelper", ClassGroup.Class, null, "Helpers", summaryComment, List.of()),
             clz("PricedHelper", ClassGroup.Class, null, "Helpers", entitySummary, List.of()),
@@ -96,6 +96,10 @@ public final class MarkdownWriterTest {
         excludes(libraries, "Uncategorized");
         excludes(libraries, "example.FExample");
         String index = Files.readString(out.resolve("classes.md"));
+        for (String page : List.of(index, Files.readString(plainOut.resolve("classes.md")))) {
+            contains(page, "#### Settings\n\n##### Display");
+            excludes(page, "Helpers/Settings");
+        }
         contains(index, "- [OptionsHelper](./classes/example/OptionsHelper.md)\n  - [Controls]");
         contains(index, "- [SummaryHelper](./classes/example/SummaryHelper.md) — A short helper.");
         contains(index, "### Other classes");
@@ -144,6 +148,9 @@ public final class MarkdownWriterTest {
             .orElseThrow(() -> new AssertionError("No legacy member rendered: " + retired));
         excludes(legacyLine, "Deprecated:");
         String sidebar = Files.readString(out.resolve("sidebar-data.json"));
+        contains(sidebar, "\"name\": \"Settings\"");
+        contains(sidebar, "\"name\": \"Display\"");
+        excludes(sidebar, "Helpers/Settings");
         contains(sidebar, "\"name\": \"Example\"");
         contains(sidebar, "\"name\": \"Result\"");
         contains(sidebar, "\"text\": \"Details\"");

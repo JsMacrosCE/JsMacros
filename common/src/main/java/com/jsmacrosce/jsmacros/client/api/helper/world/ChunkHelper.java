@@ -47,7 +47,7 @@ import java.util.stream.StreamSupport;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Chunks and Timing")
 public class ChunkHelper extends BaseHelper<ChunkAccess> {
 
     /** Wraps the supplied chunk access reference without loading or looking up a chunk.

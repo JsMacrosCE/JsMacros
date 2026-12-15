@@ -56,7 +56,7 @@ import java.util.stream.StreamSupport;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Advancements")
 public class AdvancementHelper extends BaseHelper<AdvancementNode> {
     private static final Minecraft mc = Minecraft.getInstance();
 

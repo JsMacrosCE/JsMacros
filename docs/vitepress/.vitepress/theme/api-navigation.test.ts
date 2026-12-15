@@ -138,3 +138,25 @@ test('failed loads and invalid metadata are evicted for a later retry', async ()
   assert.equal((await load(summary)).prefix, summary.prefix)
   assert.equal(calls, 3)
 })
+
+test('opening a nested class expands its category path and owner, leaving siblings closed', () => {
+  const data = fixture()
+  const controls = entity + '.Controls'
+  data.classes = [{ name: 'World', items: [
+    { name: 'Entities', items: [
+      { name: 'EntityHelper', link: entity, items: [{ text: 'Controls', link: controls }] }
+    ] },
+    { name: 'Blocks', items: [{ text: 'Other', link: other }] }
+  ] }]
+  const nav = createSnapshotNavigation(data, summary)
+  const world = group(group(nav.sidebar(controls), 'Classes').items, 'World')
+  assert.equal(world.collapsed, false)
+  const entities = group(world.items, 'Entities')
+  assert.equal(entities.collapsed, false)
+  assert.equal(group(entities.items, 'EntityHelper').collapsed, false)
+  assert.equal(group(world.items, 'Blocks').collapsed, true)
+
+  const next = group(group(nav.sidebar(other), 'Classes').items, 'World')
+  assert.equal(group(next.items, 'Entities').collapsed, true)
+  assert.equal(group(next.items, 'Blocks').collapsed, false)
+})

@@ -25,7 +25,7 @@ import java.util.Set;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Configuration/Profiles")
+@DocletCategory("Scripting/Configuration and Profiles")
 public abstract class BaseProfile {
     /** Core associated with this profile. */
     public final Core<?, ?> runner;

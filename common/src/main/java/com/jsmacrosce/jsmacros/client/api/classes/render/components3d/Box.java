@@ -53,7 +53,7 @@ import com.mojang.blaze3d.platform.DepthTestFunction;
  * @since 1.0.6
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/3D")
 public class Box implements RenderElement3D<Box> {
     //? if <1.21.11 {
     private static final Field lineDepthTestFunction;
@@ -451,7 +451,7 @@ public class Box implements RenderElement3D<Box> {
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/3D")
     public static class Builder {
 
         private final Draw3D parent;

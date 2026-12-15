@@ -27,7 +27,7 @@ import java.util.Map;
  * Chat.log(config.configFile.getPath());
  * </pre>
  */
-@DocletCategory("Configuration/Profiles")
+@DocletCategory("Scripting/Configuration and Profiles")
 public class ConfigManager {
     protected final static Gson gson = new GsonBuilder()
         .registerTypeAdapter(File.class, new TypeAdapter<File>() {

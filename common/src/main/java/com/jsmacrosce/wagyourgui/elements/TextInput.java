@@ -31,7 +31,7 @@ import com.jsmacrosce.doclet.DocletIgnore;
  * </pre>
  * Supply a native font and JavaScript function for {@code onChanged}; {@code onClick} may be null.
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class TextInput extends Button {
     //? if >=26.3 {
     /*@DocletIgnore

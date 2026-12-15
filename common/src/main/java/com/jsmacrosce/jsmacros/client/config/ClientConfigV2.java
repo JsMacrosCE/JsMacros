@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.config;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
  * </pre>
  * The options object is not the global configuration itself; assigning fields does not by itself save the config or rebuild an open editor.
  */
+@DocletCategory("Scripting/Configuration and Profiles")
 public class ClientConfigV2 {
     /** Controls the ordering of macros in the GUI macro list; defaults to {@code Enabled}.
      * {@code getSortComparator()} resets a null value to {@code Enabled} when called. */

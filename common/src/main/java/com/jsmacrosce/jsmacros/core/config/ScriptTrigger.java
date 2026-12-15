@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.config;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.google.gson.annotations.SerializedName;
 
@@ -15,6 +16,7 @@ import java.nio.file.Path;
  * Chat.log(trigger.getEvent());
  * </pre>
  */
+@DocletCategory("Scripting/Services and Triggers")
 public class ScriptTrigger {
     /** Selects event-name dispatch or a key-event mode. */
     @SerializedName(value = "triggerType", alternate = "type")

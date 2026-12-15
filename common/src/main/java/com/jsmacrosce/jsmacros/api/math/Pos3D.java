@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.api.math;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -29,6 +31,7 @@ import java.util.Objects;
  * @author Wagyourtail
  * @since 1.2.6
  */
+@DocletCategory("World/Positions and Vectors")
 public class Pos3D extends Pos2D {
     /**
      * Mutable origin used by no-argument vector conversions; changes affect later conversions.

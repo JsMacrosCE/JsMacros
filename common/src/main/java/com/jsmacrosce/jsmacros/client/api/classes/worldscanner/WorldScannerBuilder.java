@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes.worldscanner;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.doclet.DocletIgnore;
@@ -43,6 +45,7 @@ import com.jsmacrosce.jsmacros.core.MethodWrapper;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
+@DocletCategory("World/World Scanning")
 public final class WorldScannerBuilder {
 
     @Nullable

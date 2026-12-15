@@ -36,7 +36,7 @@ import net.minecraft.advancements.critereon.NbtPredicate;
  *
  * @since 1.9.1
  */
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Data and Registries")
 public class NbtPredicateHelper extends BaseHelper<NbtPredicate> {
 
     /** Wraps the supplied predicate without copying it; a {@code null} value can be retrieved with

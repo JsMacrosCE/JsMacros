@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import javassist.CannotCompileException;
 import javassist.NotFoundException;
 import com.jsmacrosce.jsmacros.core.Core;
@@ -25,6 +27,7 @@ import java.util.List;
  * @author Wagyourtail
  * @since 1.6.5
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public class LibraryBuilder extends ClassBuilder<BaseLibrary> {
     final Core<?, ?> runner;
     final boolean languages;

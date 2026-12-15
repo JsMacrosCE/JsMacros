@@ -48,7 +48,7 @@ import java.util.stream.Collectors;
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public abstract class ClassWrapperFilter<T> extends BasicFilter<T> {
 

@@ -18,7 +18,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Network/Chat")
+@DocletCategory("Network and Chat")
 @Event(value = "Disconnect", oldName = "DISCONNECT")
 public class EventDisconnect extends BaseEvent {
     /**

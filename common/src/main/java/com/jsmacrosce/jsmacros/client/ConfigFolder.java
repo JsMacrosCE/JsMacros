@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.io.File;
 
 /**
@@ -13,6 +15,7 @@ import java.io.File;
  * if (provider.isPresent()) Chat.log(provider.get().getFolder());
  * </pre>
  */
+@DocletCategory("Scripting/Configuration and Profiles")
 public interface ConfigFolder {
     /**
      * Returns the provider's JsMacros configuration directory.

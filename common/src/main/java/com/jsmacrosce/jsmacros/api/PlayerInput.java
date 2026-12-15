@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.api;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.google.gson.Gson;
 
 import java.lang.reflect.Field;
@@ -29,6 +31,7 @@ import java.util.Map;
  * @since 1.4.0
  */
 @SuppressWarnings("unused")
+@DocletCategory("Player/Abilities and Stats")
 public class PlayerInput {
     private static final Gson gson = new Gson();
     /**

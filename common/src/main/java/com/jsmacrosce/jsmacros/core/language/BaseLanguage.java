@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.language;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
@@ -20,6 +21,7 @@ import java.util.function.Consumer;
  * @param <T> script context type used by this language implementation
  * @since 1.1.3
  */
+@DocletCategory("Scripting/Script Execution")
 public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
     protected final Core<?, ?> runner;
     /** The extension associated with this language implementation. */

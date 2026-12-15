@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.graal;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.graalvm.polyglot.Value;
 
 import java.lang.invoke.MethodHandle;
@@ -16,6 +18,7 @@ import java.util.Arrays;
  * const receiver = Accessor.getReceiver(Value.asValue("sample"));
  * </pre>
  */
+@DocletCategory("Scripting/Files and Utilities")
 public class ValueAccessor {
 
     private static final MethodHandle GET_RECEIVER;

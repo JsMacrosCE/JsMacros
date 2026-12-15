@@ -75,7 +75,7 @@ import java.util.stream.Collectors;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Data and Registries")
 public class RegistryHelper {
 
     private final Minecraft mc = Minecraft.getInstance();

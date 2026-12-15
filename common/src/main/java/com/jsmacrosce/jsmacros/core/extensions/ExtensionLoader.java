@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.extensions;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import com.jsmacrosce.Pair;
@@ -34,6 +36,7 @@ import java.util.stream.Stream;
  * Chat.log(Client.clientCore.extensions.getAllLanguageExtensions().size());
  * </pre>
  */
+@DocletCategory("Scripting/Libraries and Extensions")
 public class ExtensionLoader {
     private final Set<Extension> extensions = new LinkedHashSet<>();
     private final Set<LanguageExtension> languageExtensions = new LinkedHashSet<>();

@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.language;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.io.File;
 
 /**
@@ -12,6 +14,7 @@ import java.io.File;
  * </pre>
  * @param <T> type of the wrapped exception or stack-frame object
  */
+@DocletCategory("Scripting/Script Execution")
 public class BaseWrappedException<T> {
     /** The supplied exception or stack-frame object. */
     public final T stackFrame;

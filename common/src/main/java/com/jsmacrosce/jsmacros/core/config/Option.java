@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.config;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.lang.annotation.*;
 
 /** Configures how an annotated configuration field or method is presented in the settings editor.
@@ -13,6 +15,7 @@ import java.lang.annotation.*;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.FIELD, ElementType.METHOD})
+@DocletCategory("Scripting/Configuration and Profiles")
 public @interface Option {
     /** Returns the translation key used for the setting's label.
      * @return the label translation key

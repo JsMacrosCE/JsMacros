@@ -38,7 +38,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class Slider extends AbstractWidget {
     private static final ResourceLocation TEXTURE = ResourceLocation.parse("widget/slider");
     private static final ResourceLocation HIGHLIGHTED_TEXTURE = ResourceLocation.parse("widget/slider_highlighted");

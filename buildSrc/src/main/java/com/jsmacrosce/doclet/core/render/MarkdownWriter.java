@@ -63,33 +63,62 @@ public class MarkdownWriter {
 
     /** One-line orientation shown under a generated category heading. */
     private static final Map<String, String> CLASS_CATEGORY_COPY = Map.ofEntries(
-        Map.entry("Commands", "Builders for client-side commands and argument suggestions."),
-        Map.entry("Configuration/Profiles", "Profiles, options, and the configuration objects behind them."),
-        Map.entry("Entity Helpers", "Typed wrappers for entities and their attributes."),
-        Map.entry("Event Filterers", "Reusable conditions that decide whether a listener receives an event."),
-        Map.entry("Events and Event Handling", "The base types and handles used to receive and control events."),
-        Map.entry("Filters/Predicates", "Comparison and grouping filters used to build world scanners."),
+        Map.entry("Commands", "Client commands, argument suggestions, and command sources."),
+        Map.entry("Entities/Animals", "Animal behavior, taming, breeding, and mounts."),
+        Map.entry("Entities/Base Types", "Properties shared by entities, living creatures, and mobs."),
+        Map.entry("Entities/Displays and Decorations", "Displays, paintings, item frames, and other placed entities."),
+        Map.entry("Entities/Hostile Mobs", "Monsters, raiders, bosses, and their attacks."),
+        Map.entry("Entities/Other Mobs", "Golems, piglins, endermen, and other creatures."),
+        Map.entry("Entities/Other", "Dropped items, experience orbs, falling blocks, and other world entities."),
+        Map.entry("Entities/Players", "The local player and other players in the world."),
+        Map.entry("Entities/Projectiles", "Arrows, thrown items, fireballs, and other projectiles."),
+        Map.entry("Entities/Vehicles", "Boats, minecarts, and their specialized variants."),
+        Map.entry("Entities/Villagers and Traders", "Trading partners and villager properties."),
         Map.entry("Inventory", "Views of the player's inventory and open containers."),
-        Map.entry("Equipment and Enchantments", "Equipment rules, armor trims, attribute modifiers, tool properties, and enchantments."),
-        Map.entry("Food and Potions", "Nutrition, potion contents, and the effects of consuming items."),
-        Map.entry("Item Appearance and Fireworks", "Item models, tooltips, and firework flight and explosion settings."),
-        Map.entry("Item Behaviors", "Item cooldowns, block transformations, and dispenser actions."),
-        Map.entry("Item Contents and Data", "Bundle contents, book pages, jukebox songs, lodestone targets, and stored entity data."),
-        Map.entry("Items and Stacks", "Item types, stacks, and access to their components."),
-        Map.entry("Recipes and Fuels", "Recipe inputs and outputs, crafting requests, and fuel properties."),
-        Map.entry("Misc Helpers", "Small wrappers and utilities shared by other APIs."),
-        Map.entry("Rendering/Graphics", "2D overlays, 3D world rendering, and drawing primitives."),
-        Map.entry("Screen and UI Elements", "Script-created screens, widgets, and input controls.")
+        Map.entry("Items/Appearance and Fireworks", "Item models, tooltips, and firework flight and explosion settings."),
+        Map.entry("Items/Behaviors", "Item cooldowns, block transformations, and dispenser actions."),
+        Map.entry("Items/Contents and Data", "Bundle contents, book pages, jukebox songs, lodestone targets, and stored entity data."),
+        Map.entry("Items/Equipment and Enchantments", "Equipment rules, armor trims, attribute modifiers, tool properties, and enchantments."),
+        Map.entry("Items/Food and Potions", "Nutrition, potion contents, and the effects of consuming items."),
+        Map.entry("Items/Items and Stacks", "Item types, stacks, and access to their components."),
+        Map.entry("Items/Recipes and Fuels", "Recipe inputs and outputs, crafting requests, and fuel properties."),
+        Map.entry("Networking/HTTP and WebSockets", "HTTP requests and WebSocket connections."),
+        Map.entry("Networking/Servers and Packets", "Server details, player lists, social settings, and packet data."),
+        Map.entry("Player/Abilities and Stats", "Player abilities, statistics, movement, and interactions."),
+        Map.entry("Player/Advancements", "Advancement definitions, criteria, and player progress."),
+        Map.entry("Player/Scoreboards and Teams", "Scoreboard objectives, teams, and scores."),
+        Map.entry("Player/Status Effects and Damage", "Status effects, effect tags, and damage types."),
+        Map.entry("Rendering/2D", "Draw shapes, images, items, and text on screen."),
+        Map.entry("Rendering/3D", "Draw boxes, lines, and surfaces in the world."),
+        Map.entry("Rendering/Shared", "Image data, alignment, and render element builders."),
+        Map.entry("Scripting/Configuration and Profiles", "Profiles, options, and the configuration objects behind them."),
+        Map.entry("Scripting/Core and Mod Loading", "JsMacros startup, mod information, and loader integration."),
+        Map.entry("Scripting/Event Filterers", "Reusable conditions that decide whether a listener receives an event."),
+        Map.entry("Scripting/Events and Event Handling", "Event registration, listeners, and dispatch."),
+        Map.entry("Scripting/Files and Utilities", "File access, shared data structures, and utility classes."),
+        Map.entry("Scripting/Libraries and Extensions", "Library registration, language extensions, and extension loading."),
+        Map.entry("Scripting/Reflection and Java Interop", "Build Java classes and proxies or compile code from scripts."),
+        Map.entry("Scripting/Script Execution", "Script contexts, callbacks, threads, and exceptions."),
+        Map.entry("Scripting/Services and Triggers", "Background services and the triggers that launch scripts."),
+        Map.entry("UI/Overlays", "Confirmation dialogs, prompts, and selection menus."),
+        Map.entry("UI/Screens", "Script screens, screen controls, and interfaces for Minecraft screens."),
+        Map.entry("UI/Text and Formatting", "Chat lines, styled text, colors, and click actions."),
+        Map.entry("UI/Widgets", "Buttons, sliders, text inputs, and containers for grouping controls."),
+        Map.entry("World/Blocks and Block States", "Block properties, sounds, states, and matching rules."),
+        Map.entry("World/Chunks and Timing", "Chunks, fluid states, directions, and world timing."),
+        Map.entry("World/Data and Registries", "Registry entries, NBT values, and NBT matching rules."),
+        Map.entry("World/Positions and Vectors", "Coordinates, vectors, and planes in two or three dimensions."),
+        Map.entry("World/World Scanning", "Search for blocks with scanners, filters, and comparisons.")
     );
 
     private static final Map<String, String> EVENT_CATEGORY_COPY = Map.ofEntries(
         Map.entry("Core", "Events raised by JsMacros itself rather than by the game."),
-        Map.entry("Inputs/Interactions", "Keyboard, mouse, block, entity, and sign interactions."),
+        Map.entry("Inputs and Interactions", "Keyboard, mouse, block, entity, and sign interactions."),
         Map.entry("Inventory", "Container contents, slot changes, pickups, and item damage."),
-        Map.entry("Network/Chat", "Chat, packets, server joins, disconnects, and player-list changes."),
-        Map.entry("Player/Stats", "Health, hunger, air, armor, effects, death, and riding changes."),
-        Map.entry("Render/UI", "Titles, boss bars, opened screens, and editor code-render hooks."),
-        Map.entry("System/Lifecycle", "Game launch and quit, resource packs, and command context."),
+        Map.entry("Network and Chat", "Chat, packets, server joins, disconnects, and player-list changes."),
+        Map.entry("Player and Stats", "Health, hunger, air, armor, effects, death, and riding changes."),
+        Map.entry("Rendering and UI", "Titles, boss bars, opened screens, and editor code-render hooks."),
+        Map.entry("System and Lifecycle", "Game launch and quit, resource packs, and command context."),
         Map.entry("World", "Blocks, chunks, dimensions, entities, sounds, and ticks.")
     );
     private final Map<String, ClassDoc> classByQualifiedName = new HashMap<>();
@@ -130,9 +159,9 @@ public class MarkdownWriter {
         this.routePrefix = mcVersion;
         this.scriptNamespaces = model.scriptNamespaces();
         indexClasses(model);
-        Map<String, List<ClassDoc>> classCategories = groupByCategory(model, ClassGroup.Class);
-        Map<String, List<ClassDoc>> eventCategories = groupByCategory(model, ClassGroup.Event);
-        Map<String, List<ClassDoc>> libraryCategories = groupByCategory(model, ClassGroup.Library);
+        Category classCategories = groupByCategory(model, ClassGroup.Class);
+        Category eventCategories = groupByCategory(model, ClassGroup.Event);
+        Category libraryCategories = groupByCategory(model, ClassGroup.Library);
         List<SidebarEntry> typeEntries = new ArrayList<>();
         for (var namespace : scriptNamespaces) {
             typeEntries.add(new SidebarItem(namespace.name(), "/" + routePrefix + "/types/" + namespace.name()));
@@ -234,9 +263,9 @@ public class MarkdownWriter {
         File outDir,
         String version,
         String mcVersion,
-        Map<String, List<ClassDoc>> classCategories,
-        Map<String, List<ClassDoc>> eventCategories,
-        Map<String, List<ClassDoc>> libraryCategories
+        Category classCategories,
+        Category eventCategories,
+        Category libraryCategories
     ) throws IOException {
         Map<ClassGroup, List<ClassDoc>> grouped = new java.util.HashMap<>();
         for (PackageDoc pkg : model.packages()) {
@@ -323,30 +352,31 @@ public class MarkdownWriter {
         return md.toString();
     }
 
-    private String renderGroupPage(String title, List<ClassDoc> classes, Map<String, List<ClassDoc>> categories) {
+    private String renderGroupPage(String title, List<ClassDoc> classes, Category categories) {
         MarkdownBuilder md = new MarkdownBuilder();
         siteFrontmatter(md, "false", groupDescription(title));
         md.heading(1, title);
         md.paragraph(groupIntro(title));
-        if ((categories == null || categories.isEmpty()) && classes.isEmpty()) {
+        if (classes.isEmpty()) {
             md.paragraph("No entries found.");
-            return md.toString();
+        } else {
+            renderCategories(md, title, categories, "", 3);
         }
-        if (categories != null && !categories.isEmpty()) {
-            for (Map.Entry<String, List<ClassDoc>> entry : categories.entrySet()) {
-                if (!entry.getKey().equals(DEFAULT_CATEGORY) || categories.size() > 1) {
-                    md.heading(3, entry.getKey().equals(DEFAULT_CATEGORY) ? "Other " + title.toLowerCase(Locale.ROOT) : entry.getKey());
-                }
-                String copy = categoryCopy(title, entry.getKey());
-                if (copy != null) {
-                    md.paragraph(copy);
-                }
-                renderGroupEntries(entry.getValue(), md);
-            }
-            return md.toString();
-        }
-        renderGroupEntries(classes, md);
         return md.toString();
+    }
+
+    private void renderCategories(MarkdownBuilder md, String title, Category parent, String prefix, int level) {
+        parent.children.forEach((name, category) -> {
+            boolean fallback = prefix.isEmpty() && name.equals(DEFAULT_CATEGORY);
+            if (!fallback || parent.children.size() > 1) {
+                md.heading(Math.min(level, 6), fallback ? "Other " + title.toLowerCase(Locale.ROOT) : name);
+            }
+            String path = prefix + name;
+            String copy = categoryCopy(title, path);
+            if (copy != null) md.paragraph(copy);
+            if (!category.entries.isEmpty()) renderGroupEntries(category.entries, md);
+            renderCategories(md, title, category, path + "/", level + 1);
+        });
     }
 
     private String groupIntro(String title) {
@@ -398,21 +428,30 @@ public class MarkdownWriter {
         return clz.alias() != null && !clz.alias().isBlank();
     }
 
-    private Map<String, List<ClassDoc>> groupByCategory(DocletModel model, ClassGroup targetGroup) {
-        Map<String, List<ClassDoc>> categories = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    // A category can contain both its own classes and more specific subcategories.
+    private static final class Category {
+        final Map<String, Category> children = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        final List<ClassDoc> entries = new ArrayList<>();
+    }
+
+    private Category groupByCategory(DocletModel model, ClassGroup targetGroup) {
+        Category root = new Category();
         for (PackageDoc pkg : model.packages()) {
             for (ClassDoc clz : pkg.classes()) {
-                if (clz.group() != targetGroup) {
-                    continue;
+                if (clz.group() != targetGroup) continue;
+                Category current = root;
+                for (String part : resolveCategory(clz, targetGroup).split("/")) {
+                    if (!part.isBlank()) {
+                        current = current.children.computeIfAbsent(part.strip(), key -> new Category());
+                    }
                 }
-                String category = resolveCategory(clz, targetGroup);
-                categories.computeIfAbsent(category, key -> new ArrayList<>()).add(clz);
+                if (current == root) {
+                    current = root.children.computeIfAbsent(DEFAULT_CATEGORY, key -> new Category());
+                }
+                current.entries.add(clz);
             }
         }
-        for (List<ClassDoc> list : categories.values()) {
-            list.sort(Comparator.comparing(this::sidebarSortKey, String.CASE_INSENSITIVE_ORDER));
-        }
-        return categories;
+        return root;
     }
 
     private String resolveCategory(ClassDoc clz, ClassGroup targetGroup) {
@@ -444,12 +483,13 @@ public class MarkdownWriter {
         return hasAlias(clz) ? clz.alias() : clz.name();
     }
 
-    private List<SidebarCategory> mapToSidebarCategories(Map<String, List<ClassDoc>> categories, String routePrefix) {
+    private List<SidebarCategory> mapToSidebarCategories(Category categories, String routePrefix) {
         List<SidebarCategory> sections = new ArrayList<>();
-        for (Map.Entry<String, List<ClassDoc>> entry : categories.entrySet()) {
-            List<SidebarEntry> items = buildSidebarEntries(entry.getValue(), routePrefix);
-            sections.add(new SidebarCategory(entry.getKey(), items));
-        }
+        categories.children.forEach((name, category) -> {
+            List<SidebarEntry> items = buildSidebarEntries(category.entries, routePrefix);
+            items.addAll(mapToSidebarCategories(category, routePrefix));
+            sections.add(new SidebarCategory(name, items));
+        });
         return sections;
     }
 
@@ -537,7 +577,7 @@ public class MarkdownWriter {
             this(classDoc, new ArrayList<>());
         }
     }
-    private record SidebarCategory(String name, List<SidebarEntry> items) {}
+    private record SidebarCategory(String name, List<SidebarEntry> items) implements SidebarEntry {}
     private record SidebarData(String version, String minecraftVersion, List<SidebarCategory> classes, List<SidebarCategory> events, List<SidebarCategory> libraries, List<SidebarEntry> types) {}
 
     private String renderClass(ClassDoc clz) {

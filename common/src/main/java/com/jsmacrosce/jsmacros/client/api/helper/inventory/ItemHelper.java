@@ -49,7 +49,7 @@ import java.util.stream.Stream;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Items and Stacks")
+@DocletCategory("Items/Items and Stacks")
 @SuppressWarnings("unused")
 public class ItemHelper extends BaseHelper<Item> {
     private static final Minecraft mc = Minecraft.getInstance();

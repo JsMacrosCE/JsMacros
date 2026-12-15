@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class ButtonWidgetHelper<T extends Button> extends ClickableWidgetHelper<ButtonWidgetHelper<T>, T> {
 
     /**
@@ -77,7 +77,7 @@ public class ButtonWidgetHelper<T extends Button> extends ClickableWidgetHelper<
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Widgets")
     public static class ButtonBuilder extends AbstractWidgetBuilder<ButtonBuilder, Button, ButtonWidgetHelper<Button>> {
 
         @Nullable
@@ -176,7 +176,7 @@ public class ButtonWidgetHelper<T extends Button> extends ClickableWidgetHelper<
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Widgets")
     public static class TexturedButtonBuilder extends AbstractWidgetBuilder<TexturedButtonBuilder, ImageButton, ButtonWidgetHelper<ImageButton>> {
 
         @Nullable

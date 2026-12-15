@@ -24,7 +24,7 @@ import net.minecraft.world.item.component.FireworkExplosion;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("UI/Text and Formatting")
 public class DyeColorHelper extends BaseHelper<DyeColor> {
 
     /** Wraps the supplied raw dye color.

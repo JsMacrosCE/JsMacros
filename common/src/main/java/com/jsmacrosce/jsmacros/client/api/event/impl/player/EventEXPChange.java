@@ -25,7 +25,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Player/Stats")
+@DocletCategory("Player and Stats")
 @Event(value = "EXPChange", oldName = "EXP_CHANGE")
 public class EventEXPChange extends BaseEvent {
     /**

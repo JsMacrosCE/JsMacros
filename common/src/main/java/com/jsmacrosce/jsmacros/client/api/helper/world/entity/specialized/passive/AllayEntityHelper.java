@@ -22,7 +22,7 @@ import com.jsmacrosce.jsmacros.client.mixin.access.MixinAllayEntity;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 @SuppressWarnings("unused")
 public class AllayEntityHelper extends MobEntityHelper<Allay> {
 

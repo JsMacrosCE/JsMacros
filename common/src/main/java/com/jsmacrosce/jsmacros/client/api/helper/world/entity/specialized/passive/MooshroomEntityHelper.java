@@ -24,7 +24,7 @@ import net.minecraft.world.entity.animal.MushroomCow;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class MooshroomEntityHelper extends AnimalEntityHelper<MushroomCow> {
 

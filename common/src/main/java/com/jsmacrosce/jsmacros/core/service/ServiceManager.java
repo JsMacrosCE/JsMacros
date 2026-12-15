@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.service;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.google.common.collect.ImmutableSet;
 import it.unimi.dsi.fastutil.objects.Object2LongArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
@@ -26,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author Wagyourtail
  * @since 1.6.3
  */
+@DocletCategory("Scripting/Services and Triggers")
 public class ServiceManager {
     private static final Set<Object> autoUnregisterKeepAlive = new HashSet<>();
     protected boolean reloadOnModify;

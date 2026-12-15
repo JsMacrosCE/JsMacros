@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 @SuppressWarnings("unused")
 public class CyclingButtonWidgetHelper<T> extends ClickableWidgetHelper<CyclingButtonWidgetHelper<T>, CycleButton<T>> {
 
@@ -165,7 +165,7 @@ public class CyclingButtonWidgetHelper<T> extends ClickableWidgetHelper<CyclingB
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Widgets")
     public static class CyclicButtonBuilder<T> extends AbstractWidgetBuilder<CyclicButtonBuilder<T>, CycleButton<T>, CyclingButtonWidgetHelper<T>> {
 
         private T value = null;

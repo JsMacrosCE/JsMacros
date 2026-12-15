@@ -26,7 +26,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public class TextPrompt extends OverlayContainer {
     private final Component message;
     private final Consumer<String> accept;

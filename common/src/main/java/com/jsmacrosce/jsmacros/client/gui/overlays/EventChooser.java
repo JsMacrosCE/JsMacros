@@ -35,7 +35,7 @@ import java.util.function.Consumer;
  * selection can be confirmed, whether or not it is in the registered event list. Confirmation closes the
  * overlay only after the callback returns normally; a missing callback leaves the Select button without this action.
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Overlays")
 public class EventChooser extends OverlayContainer {
     private String selected;
     private final List<EventObj> events = new ArrayList<>();

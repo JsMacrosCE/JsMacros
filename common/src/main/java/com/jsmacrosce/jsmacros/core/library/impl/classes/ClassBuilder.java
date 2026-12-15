@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import javassist.*;
 import javassist.bytecode.AnnotationsAttribute;
 import javassist.bytecode.ConstPool;
@@ -66,6 +68,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
+@DocletCategory("Scripting/Reflection and Java Interop")
 public class ClassBuilder<T> {
     /**
      * Handlers called by generated guest-body code, indexed by generated class name, method name,

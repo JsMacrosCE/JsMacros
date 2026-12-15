@@ -9,7 +9,7 @@ import com.jsmacrosce.doclet.DocletIgnore;
  * @since 1.6.5
  */
 @FunctionalInterface
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public interface ICompare<T> {
 

@@ -29,7 +29,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
  * @param <T> the arrow type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class AbstractArrowEntityHelper<T extends AbstractArrow> extends ProjectileEntityHelper<T> {
 

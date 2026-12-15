@@ -57,7 +57,7 @@ import java.util.Set;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public class UniversalBlockStateHelper extends BlockStateHelper {
 
     /**

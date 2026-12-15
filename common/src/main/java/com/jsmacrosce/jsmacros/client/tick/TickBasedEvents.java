@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.tick;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.client.util.GuiCompat;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.client.gui.screens.MacroScreen;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.ApiStatus;
  * }
  * </pre>
  */
+@DocletCategory("Scripting/Events and Event Handling")
 public class TickBasedEvents {
     private static ItemStack mainHand = ItemStack.EMPTY;
     private static ItemStack offHand = ItemStack.EMPTY;

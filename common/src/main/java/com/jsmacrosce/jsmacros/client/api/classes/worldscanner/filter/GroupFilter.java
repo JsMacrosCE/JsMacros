@@ -20,7 +20,7 @@ import java.util.List;
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public abstract class GroupFilter<T> implements IFilter<T> {
 
@@ -101,7 +101,7 @@ public abstract class GroupFilter<T> implements IFilter<T> {
      * @param <T> the value type tested by the group's filters
      * @since 1.6.5
      */
-    @DocletCategory("Filters/Predicates")
+    @DocletCategory("World/World Scanning")
     public static class AllMatchFilter<T> extends GroupFilter<T> {
 
         /**
@@ -132,7 +132,7 @@ public abstract class GroupFilter<T> implements IFilter<T> {
      * @param <T> the value type tested by the group's filters
      * @since 1.6.5
      */
-    @DocletCategory("Filters/Predicates")
+    @DocletCategory("World/World Scanning")
     public static class AnyMatchFilter<T> extends GroupFilter<T> {
 
         /**
@@ -163,7 +163,7 @@ public abstract class GroupFilter<T> implements IFilter<T> {
      * @param <T> the value type tested by the group's filters
      * @since 1.6.5
      */
-    @DocletCategory("Filters/Predicates")
+    @DocletCategory("World/World Scanning")
     public static class NoneMatchFilter<T> extends GroupFilter<T> {
 
         /**
@@ -194,7 +194,7 @@ public abstract class GroupFilter<T> implements IFilter<T> {
      * @param <T> the value type tested by the group's filters
      * @since 1.6.5
      */
-    @DocletCategory("Filters/Predicates")
+    @DocletCategory("World/World Scanning")
     public static class CountMatchFilter<T> extends GroupFilter<T> {
 
         private final IFilter<Number> filter;

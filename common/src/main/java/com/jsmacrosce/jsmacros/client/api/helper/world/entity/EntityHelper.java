@@ -235,7 +235,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * @param <T> the Minecraft entity wrapped by this helper
  * @author Wagyourtail
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Base Types")
 @SuppressWarnings("unused")
 public class EntityHelper<T extends Entity> extends BaseHelper<T> {
 

@@ -29,7 +29,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Chunks and Timing")
 public class DirectionHelper extends BaseHelper<Direction> {
 
     /**

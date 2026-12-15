@@ -15,7 +15,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.render.IDraw2D;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/Shared")
 public abstract class RenderElementBuilder<T extends RenderElement> {
 
     /**

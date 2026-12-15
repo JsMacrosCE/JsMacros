@@ -75,7 +75,7 @@ import java.util.stream.Collectors;
  * @author Wagyourtail
  * @since 1.0.3
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Players")
 @SuppressWarnings("unused")
 public class ClientPlayerEntityHelper<T extends LocalPlayer> extends PlayerEntityHelper<T> {
     protected final Minecraft mc = Minecraft.getInstance();

@@ -24,7 +24,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class AnnotatedCheckBox extends Button {
     /** Mutable checked state used by the next visible contents hook; direct assignment does not invoke the press callback or refresh label layout. */
     public boolean value;

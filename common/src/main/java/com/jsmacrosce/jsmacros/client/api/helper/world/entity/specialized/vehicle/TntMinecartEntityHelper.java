@@ -25,7 +25,7 @@ import net.minecraft.world.entity.vehicle.MinecartTNT;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Vehicles")
 @SuppressWarnings("unused")
 public class TntMinecartEntityHelper extends AbstractMinecartEntityHelper<MinecartTNT> {
 

@@ -28,7 +28,7 @@ import net.minecraft.world.entity.projectile.Arrow;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class ArrowEntityHelper extends AbstractArrowEntityHelper<AbstractArrow> {
 

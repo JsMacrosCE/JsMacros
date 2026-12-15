@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.gui.settings;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -26,6 +28,7 @@ import java.util.Map;
  * </pre>
  * Here, {@code parent} and {@code font} are supplied by the caller.
  */
+@DocletCategory("UI/Widgets")
 public class CategoryTreeContainer extends MultiElementContainer<ICategoryTreeParent> implements ICategoryTreeParent {
     /** Path segment for this node; the public head uses the {@code "HEAD"} sentinel, which is not forwarded as a path segment. */
     public final String category;

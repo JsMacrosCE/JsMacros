@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class EnderDragonEntityHelper extends MobEntityHelper<EnderDragon> {
 

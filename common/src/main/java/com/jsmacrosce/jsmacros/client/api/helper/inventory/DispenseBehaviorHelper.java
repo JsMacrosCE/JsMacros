@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Item Behaviors")
+@DocletCategory("Items/Behaviors")
 public final class DispenseBehaviorHelper extends BaseHelper<DispenseBehavior> {
     DispenseBehaviorHelper(DispenseBehavior behavior) {
         super(behavior);

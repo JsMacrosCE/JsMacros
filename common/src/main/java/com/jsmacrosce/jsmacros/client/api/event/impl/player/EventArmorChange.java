@@ -23,7 +23,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Player/Stats")
+@DocletCategory("Player and Stats")
 @Event(value = "ArmorChange", oldName = "ARMOR_CHANGE")
 public class EventArmorChange extends BaseEvent {
     /**

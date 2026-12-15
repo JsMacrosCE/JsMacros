@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.util;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
@@ -13,6 +15,7 @@ import java.util.regex.Pattern;
  * @author Etheradon
  * @since 1.8.4
  */
+@DocletCategory("Scripting/Files and Utilities")
 public final class NameUtil {
 
     private static final String VALID_NAME = "[A-Za-z0-9_]+";

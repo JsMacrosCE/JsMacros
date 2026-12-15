@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.util;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.FormattedText;
@@ -20,6 +22,7 @@ import java.util.Optional;
  * }
  * </pre>
  */
+@DocletCategory("UI/Text and Formatting")
 public final class TextUtil {
     private TextUtil() {}
 

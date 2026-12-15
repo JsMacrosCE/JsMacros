@@ -24,7 +24,7 @@ import java.util.List;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Item Behaviors")
+@DocletCategory("Items/Behaviors")
 public final class BlockTransformerHelper extends BaseHelper<Holder<BlockTransformer>> {
     /^* Wraps a holder.
      * @param base the holder to wrap

@@ -64,7 +64,7 @@ import java.util.stream.Stream;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Configuration/Profiles")
+@DocletCategory("Scripting/Configuration and Profiles")
 @SuppressWarnings("unused")
 public class OptionsHelper extends BaseHelper<Options> {
 
@@ -458,7 +458,7 @@ public class OptionsHelper extends BaseHelper<Options> {
      * options.skin.isCapeActivated();
      * </pre>
      */
-    @DocletCategory("Configuration/Profiles")
+    @DocletCategory("Scripting/Configuration and Profiles")
     public class SkinOptionsHelper {
 
         /**
@@ -655,7 +655,7 @@ public class OptionsHelper extends BaseHelper<Options> {
      * options.video.getGraphicsMode();
      * </pre>
      */
-    @DocletCategory("Configuration/Profiles")
+    @DocletCategory("Scripting/Configuration and Profiles")
     public class VideoOptionsHelper {
 
         /**
@@ -1415,7 +1415,7 @@ public class OptionsHelper extends BaseHelper<Options> {
      * options.music.getMasterVolume();
      * </pre>
      */
-    @DocletCategory("Configuration/Profiles")
+    @DocletCategory("Scripting/Configuration and Profiles")
     public class MusicOptionsHelper {
 
         /**
@@ -1723,7 +1723,7 @@ public class OptionsHelper extends BaseHelper<Options> {
      * options.control.getMouseSensitivity();
      * </pre>
      */
-    @DocletCategory("Configuration/Profiles")
+    @DocletCategory("Scripting/Configuration and Profiles")
     public class ControlOptionsHelper {
 
         /**
@@ -2058,7 +2058,7 @@ public class OptionsHelper extends BaseHelper<Options> {
      * Chat.log(options.chat.getChatVisibility());
      * </pre>
      */
-    @DocletCategory("Configuration/Profiles")
+    @DocletCategory("Scripting/Configuration and Profiles")
     public class ChatOptionsHelper {
 
         /**
@@ -2465,7 +2465,7 @@ public class OptionsHelper extends BaseHelper<Options> {
      * Chat.log(accessibility.getNarratorMode());
      * </pre>
      */
-    @DocletCategory("Configuration/Profiles")
+    @DocletCategory("Scripting/Configuration and Profiles")
     public class AccessibilityOptionsHelper {
 
         /**

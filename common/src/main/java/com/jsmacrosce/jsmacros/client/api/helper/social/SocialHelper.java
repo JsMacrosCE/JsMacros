@@ -60,7 +60,7 @@ import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
  *
  * @since 2.4.0
  */
-@DocletCategory("Misc Helpers")
+@DocletCategory("Networking/Servers and Packets")
 @SuppressWarnings("unused")
 public final class SocialHelper {
 

@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client.gui.editor.highlighting.scriptimpl;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,6 +22,7 @@ import java.io.StringWriter;
 import java.util.*;
 
 /** Compiles editor text and autocomplete/context-menu data by executing its configured code-compile script trigger. */
+@DocletCategory("Scripting/Reflection and Java Interop")
 public class ScriptCodeCompiler extends AbstractRenderCodeCompiler {
     private final ScriptTrigger scriptTrigger;
     private Component[] compiledText = new Component[]{Component.literal("")};

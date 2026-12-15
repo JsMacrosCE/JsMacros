@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.EventLockWatchdog;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
@@ -34,6 +35,7 @@ import java.util.function.Function;
  *            passed as a two argument interface
  * @param <V> the type of the value the script returns to the caller
  */
+@DocletCategory("Scripting/Script Execution")
 public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptContext<?>> {
     private final Core<?, ?> runner;
     /**

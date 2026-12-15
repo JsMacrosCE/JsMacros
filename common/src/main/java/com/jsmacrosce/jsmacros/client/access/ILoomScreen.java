@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /**
  * Mixin-backed access to a loom screen's stored pattern-list display state, used by loom pattern selection.
  * This is an access interface, not a global library or a type to construct directly.
@@ -15,6 +17,7 @@ package com.jsmacrosce.jsmacros.client.access;
  * }
  * </pre>
  */
+@DocletCategory("UI/Screens")
 public interface ILoomScreen {
 
     /**

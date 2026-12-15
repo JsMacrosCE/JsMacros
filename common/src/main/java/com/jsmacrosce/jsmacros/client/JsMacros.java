@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,6 +18,7 @@ import java.util.ServiceLoader;
  * Chat.log(values[2]);
  * </pre>
  */
+@DocletCategory("Scripting/Core and Mod Loading")
 public class JsMacros {
     /** The mod identifier {@code jsmacrosce}. */
     public static final String MOD_ID = "jsmacrosce";

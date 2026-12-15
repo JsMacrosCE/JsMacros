@@ -31,7 +31,7 @@ import static com.jsmacrosce.jsmacros.client.api.classes.render.components.Rende
  * @since 1.9.0
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/3D")
 public class EntityTraceLine extends TraceLine {
     /**
      * Whether an entity trace line has requested removal; overlays use this class-wide
@@ -190,7 +190,7 @@ public class EntityTraceLine extends TraceLine {
      * @author aMelonRind
      * @since 1.9.0
      */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/3D")
     public static class Builder {
         private final Draw3D parent;
 

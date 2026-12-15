@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.core.event;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
@@ -8,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Base implementation for listeners backed by a {@link ScriptTrigger}.
  */
+@DocletCategory("Scripting/Events and Event Handling")
 public abstract class BaseListener implements IEventListener {
     protected final ScriptTrigger trigger;
     protected final Core runner;

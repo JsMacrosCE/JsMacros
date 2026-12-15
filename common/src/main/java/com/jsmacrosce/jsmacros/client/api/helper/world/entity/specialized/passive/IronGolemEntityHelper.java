@@ -26,7 +26,7 @@ import net.minecraft.world.entity.animal.IronGolem;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Other Mobs")
 @SuppressWarnings("unused")
 public class IronGolemEntityHelper extends MobEntityHelper<IronGolem> {
 

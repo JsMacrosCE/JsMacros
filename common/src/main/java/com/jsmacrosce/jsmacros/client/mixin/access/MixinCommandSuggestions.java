@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.mixin.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.components.CommandSuggestions;
@@ -16,6 +18,7 @@ import com.mojang.brigadier.CommandDispatcher;
 //?}
 
 @Mixin(CommandSuggestions.class)
+@DocletCategory("Commands")
 public class MixinCommandSuggestions {
     // Keep the replacement view local to autocomplete. Network sends still see the server's definition.
     //? if >=26.4 {

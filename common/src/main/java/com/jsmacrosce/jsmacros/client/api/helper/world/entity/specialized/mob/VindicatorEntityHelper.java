@@ -28,7 +28,7 @@ import net.minecraft.world.entity.monster.Vindicator;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class VindicatorEntityHelper extends IllagerEntityHelper<Vindicator> {
 

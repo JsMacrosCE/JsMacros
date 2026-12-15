@@ -19,7 +19,7 @@ import java.util.Map;
  *
  * @since 2.4.0
  */
-@DocletCategory("Network/Chat")
+@DocletCategory("Network and Chat")
 @Event(value = "ServerTransfer")
 public class EventServerTransfer extends BaseEvent {
 

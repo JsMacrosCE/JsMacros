@@ -25,7 +25,7 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
  * @param <T> the throwable item projectile type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class ThrowableItemProjectileEntityHelper<T extends ThrowableItemProjectile> extends ProjectileEntityHelper<T> {
 

@@ -27,7 +27,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * </pre>
  * @since 1.2.7
  */
-@DocletCategory("Network/Chat")
+@DocletCategory("Network and Chat")
 @Event(value = "SendMessage", oldName = "SEND_MESSAGE", cancellable = true)
 public class EventSendMessage extends BaseEvent {
     /**

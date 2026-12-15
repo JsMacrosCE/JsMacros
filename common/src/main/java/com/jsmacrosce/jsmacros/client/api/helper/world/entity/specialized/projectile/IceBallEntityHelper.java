@@ -20,7 +20,7 @@ import com.jsmacrosce.doclet.DocletCategory;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class IceBallEntityHelper extends ThrowableItemProjectileEntityHelper<IceBall> {
 

@@ -1,5 +1,7 @@
 package com.jsmacrosce;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -7,6 +9,7 @@ import java.util.stream.Collectors;
 
 /** Stores strings in a prefix trie and provides collection operations and prefix searches. */
 @SuppressWarnings("unused")
+@DocletCategory("Scripting/Files and Utilities")
 public class StringHashTrie implements Collection<String> {
     private Map<String, StringHashTrie> children = new HashMap<>();
     private final Set<String> leafs = new HashSet<>();

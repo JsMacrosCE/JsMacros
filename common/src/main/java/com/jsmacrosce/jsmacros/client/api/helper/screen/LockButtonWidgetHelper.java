@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 @SuppressWarnings("unused")
 public class LockButtonWidgetHelper extends ClickableWidgetHelper<LockButtonWidgetHelper, LockIconButton> {
 
@@ -96,7 +96,7 @@ public class LockButtonWidgetHelper extends ClickableWidgetHelper<LockButtonWidg
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Widgets")
     public static class LockButtonBuilder extends AbstractWidgetBuilder<LockButtonBuilder, LockIconButton, LockButtonWidgetHelper> {
 
         private boolean locked = false;

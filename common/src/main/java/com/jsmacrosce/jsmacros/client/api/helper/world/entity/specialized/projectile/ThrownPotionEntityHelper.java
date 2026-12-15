@@ -34,7 +34,7 @@ import net.minecraft.world.entity.projectile.ThrownSplashPotion;
  * @param <T> the thrown potion type wrapped by this helper
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Projectiles")
 @SuppressWarnings("unused")
 public class ThrownPotionEntityHelper<T extends AbstractThrownPotion> extends ThrowableItemProjectileEntityHelper<T> {
 

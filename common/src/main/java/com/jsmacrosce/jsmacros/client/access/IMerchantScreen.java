@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /**
  * Mixin-backed access to the selected trade in an open merchant screen. Scripts normally select
  * offers through {@code VillagerInventory.selectTrade(index)} instead of constructing or globally
@@ -20,6 +22,7 @@ package com.jsmacrosce.jsmacros.client.access;
  * }
  * </pre>
  */
+@DocletCategory("UI/Screens")
 public interface IMerchantScreen {
     /**
      * Selects the offer at the given position, then invokes the screen's selection handler. This

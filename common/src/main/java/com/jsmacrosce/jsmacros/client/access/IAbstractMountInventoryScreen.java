@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.Entity;
  * }
  * </pre>
  */
+@DocletCategory("UI/Screens")
 public interface IAbstractMountInventoryScreen {
     /**
      * Returns the raw mount entity reference stored by this screen, without copying, wrapping,

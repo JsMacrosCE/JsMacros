@@ -72,7 +72,7 @@ import org.joml.Matrix4f;
  * @author Wagyourtail
  * @since 1.6.5
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/3D")
 @SuppressWarnings("unused")
 public class Surface extends Draw2D implements RenderElement, RenderElement3D<Surface> {
     /**
@@ -887,7 +887,7 @@ public class Surface extends Draw2D implements RenderElement, RenderElement3D<Su
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/3D")
     public static class Builder {
         private final Draw3D parent;
 

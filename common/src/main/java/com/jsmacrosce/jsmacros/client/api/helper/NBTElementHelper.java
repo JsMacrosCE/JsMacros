@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  * @since 1.5.1
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Data and Registries")
 public class NBTElementHelper<T extends Tag> extends BaseHelper<T> {
     private static final LinkedHashMap<String, NbtPathArgument.NbtPath> nbtPaths = new LinkedHashMap<>(32, 0.75f, true) {
 

@@ -22,7 +22,7 @@ import net.minecraft.world.entity.vehicle.MinecartHopper;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Vehicles")
 @SuppressWarnings("unused")
 public class HopperMinecartEntityHelper extends AbstractMinecartContainerEntityHelper<MinecartHopper> {
 

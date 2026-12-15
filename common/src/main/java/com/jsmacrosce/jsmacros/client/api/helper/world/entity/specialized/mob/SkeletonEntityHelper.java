@@ -27,7 +27,7 @@ import net.minecraft.world.entity.monster.Skeleton;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class SkeletonEntityHelper extends MobEntityHelper<AbstractSkeleton> {
 

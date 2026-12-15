@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import javassist.util.proxy.ProxyFactory;
 import org.jetbrains.annotations.Nullable;
 import com.jsmacrosce.Util;
@@ -55,6 +57,7 @@ import java.util.regex.Pattern;
  * @author Wagyourtail
  * @since 1.6.0
  */
+@DocletCategory("Scripting/Reflection and Java Interop")
 public class ProxyBuilder<T> {
     /**
      * Javassist factory configured with this builder's superclass, interfaces, and method filter.

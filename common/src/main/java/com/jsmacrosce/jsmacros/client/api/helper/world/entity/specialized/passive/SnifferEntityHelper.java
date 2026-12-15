@@ -22,7 +22,7 @@ import java.util.Locale;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class SnifferEntityHelper extends AnimalEntityHelper<Sniffer> {
 

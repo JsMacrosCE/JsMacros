@@ -28,7 +28,7 @@ import net.minecraft.client.GuiMessage;
  * </pre>
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("UI/Text and Formatting")
 public class ChatHudLineHelper extends BaseHelper<GuiMessage> {
     private ChatComponent hud;
 

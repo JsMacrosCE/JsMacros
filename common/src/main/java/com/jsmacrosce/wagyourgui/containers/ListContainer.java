@@ -32,7 +32,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class ListContainer extends MultiElementContainer<IContainerParent> {
     private final List<Component> list;
     private final List<Button> listItems = new LinkedList<>();

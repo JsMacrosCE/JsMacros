@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @since 2.3.0
  */
-@DocletCategory("Item Behaviors")
+@DocletCategory("Items/Behaviors")
 public final class UseCooldownHelper extends BaseHelper<UseCooldown> {
     UseCooldownHelper(UseCooldown cooldown) {
         super(cooldown);

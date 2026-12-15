@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import net.minecraft.client.Minecraft;
@@ -51,6 +53,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
  * @author Etheradon
  * @since 1.8.4
  */
+@DocletCategory("Commands")
 public class FakeServerCommandSource extends CommandSourceStack {
 
     private final ClientSuggestionProvider source;

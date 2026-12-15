@@ -23,7 +23,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.LivingEntityHelper
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Displays and Decorations")
 @SuppressWarnings("unused")
 public class ArmorStandEntityHelper extends LivingEntityHelper<ArmorStand> {
 

@@ -4,7 +4,7 @@ import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletReplaceParams;
 
 /** Determines whether an event name is supported and whether an event instance passes a filter. */
-@DocletCategory("Events and Event Handling")
+@DocletCategory("Scripting/Events and Event Handling")
 public interface EventFilterer {
 
     /** Reports whether this filterer supports the given event name.
@@ -31,7 +31,7 @@ public interface EventFilterer {
      * const composed = JsMacros.createComposedEventFilterer(filterer);
      * </pre>
      */
-    @DocletCategory("Events and Event Handling")
+    @DocletCategory("Scripting/Events and Event Handling")
     interface Compound extends EventFilterer {
 
         /** Checks whether {@code base} is this filterer; throws {@link IllegalArgumentException} if so.

@@ -28,7 +28,7 @@ import java.util.UUID;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Render/UI")
+@DocletCategory("Rendering and UI")
 @Event(value = "Bossbar", oldName = "BOSSBAR_UPDATE")
 public class EventBossbar extends BaseEvent {
     /**

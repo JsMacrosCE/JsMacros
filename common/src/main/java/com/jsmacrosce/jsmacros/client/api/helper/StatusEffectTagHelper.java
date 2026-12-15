@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
  *
  * @since 2.4.0
  */
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Status Effects and Damage")
 @SuppressWarnings("unused")
 public class StatusEffectTagHelper extends BaseHelper<HolderSet.Named<MobEffect>> {
 

@@ -31,7 +31,7 @@ import java.util.Map;
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public class BlockFilter extends ClassWrapperFilter<BlockHelper> {
 

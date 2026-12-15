@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.language;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import org.jetbrains.annotations.ApiStatus;
@@ -26,6 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @param <T> language-specific runtime context type
  * @since 1.4.0
  */
+@DocletCategory("Scripting/Script Execution")
 public abstract class BaseScriptContext<T> {
     /** The {@code Core} that owns this context; the reference is fixed, but the runner itself is not immutable. */
     public final Core<?, ?> runner;

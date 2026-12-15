@@ -22,7 +22,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author aMelonRind
  * @since 1.9.0
  */
-@DocletCategory("Inputs/Interactions")
+@DocletCategory("Inputs and Interactions")
 @Event(value = "MouseScroll", cancellable = true)
 public class EventMouseScroll extends BaseEvent {
     /**

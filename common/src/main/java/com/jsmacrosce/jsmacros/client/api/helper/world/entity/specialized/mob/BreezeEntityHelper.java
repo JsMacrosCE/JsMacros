@@ -22,7 +22,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.world.entity.MobEntityHelper;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class BreezeEntityHelper extends MobEntityHelper<Breeze> {
 

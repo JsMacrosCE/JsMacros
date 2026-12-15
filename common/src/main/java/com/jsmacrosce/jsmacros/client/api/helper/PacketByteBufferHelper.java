@@ -104,7 +104,7 @@ import java.util.stream.Stream;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Networking/Servers and Packets")
 public class PacketByteBufferHelper extends BaseHelper<FriendlyByteBuf> {
     private static final Minecraft mc = Minecraft.getInstance();
 

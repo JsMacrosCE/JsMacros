@@ -12,7 +12,8 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 public @interface DocletCategory {
     /**
-     * The category name used for organizing classes or events.
+     * Groups entries in reference indexes and the sidebar. Separate nested categories
+     * with slashes, as in {@code "Entities/Animals"}.
      */
     String value();
 }

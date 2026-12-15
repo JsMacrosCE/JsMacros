@@ -18,7 +18,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * }))
  * </pre>
  */
-@DocletCategory("Inputs/Interactions")
+@DocletCategory("Inputs and Interactions")
 @Event("AttackEntity")
 public class EventAttackEntity extends BaseEvent {
     /**

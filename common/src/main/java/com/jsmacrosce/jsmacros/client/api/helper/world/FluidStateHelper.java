@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Chunks and Timing")
 public class FluidStateHelper extends StateHelper<FluidState> {
 
     /**

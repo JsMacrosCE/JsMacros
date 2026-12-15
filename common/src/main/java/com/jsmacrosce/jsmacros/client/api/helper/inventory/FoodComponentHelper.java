@@ -17,7 +17,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Food and Potions")
+@DocletCategory("Items/Food and Potions")
 @SuppressWarnings("unused")
 public class FoodComponentHelper extends BaseHelper<FoodProperties> {
 

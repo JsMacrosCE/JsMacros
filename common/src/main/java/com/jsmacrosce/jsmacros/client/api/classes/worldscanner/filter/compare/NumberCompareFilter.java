@@ -21,7 +21,7 @@ import java.util.Locale;
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public class NumberCompareFilter implements IFilter<Number> {
 

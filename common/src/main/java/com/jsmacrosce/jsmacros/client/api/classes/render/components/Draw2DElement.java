@@ -30,7 +30,7 @@ import java.util.function.IntSupplier;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/2D")
 @SuppressWarnings("unused")
 public class Draw2DElement implements RenderElement, Alignable<Draw2DElement> {
 

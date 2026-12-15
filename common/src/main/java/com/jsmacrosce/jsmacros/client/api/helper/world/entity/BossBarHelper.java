@@ -36,7 +36,7 @@ import java.util.Locale;
  * @since 1.2.1
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Rendering/2D")
 public class BossBarHelper extends BaseHelper<BossEvent> {
 
     /** Wraps the supplied boss-bar event.

@@ -30,7 +30,7 @@ import java.util.Optional;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public final class BlockSoundSetHelper extends BaseHelper<Holder<BlockSoundSet>> {
     /^* Wraps a holder.
      * @param base the holder to wrap

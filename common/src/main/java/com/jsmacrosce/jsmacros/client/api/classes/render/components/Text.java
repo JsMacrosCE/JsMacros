@@ -45,7 +45,7 @@ import java.nio.FloatBuffer;
  * @since 1.0.5
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/2D")
 public class Text implements RenderElement, Alignable<Text> {
 
     /**
@@ -628,7 +628,7 @@ public class Text implements RenderElement, Alignable<Text> {
     * @author Etheradon
     * @since 1.8.4
     */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/2D")
     public static class Builder extends RenderElementBuilder<Text> implements Alignable<Builder> {
         private int x = 0;
         private int y = 0;

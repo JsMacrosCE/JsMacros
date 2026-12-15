@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @since 2.3.0
  */
-@DocletCategory("Item Contents and Data")
+@DocletCategory("Items/Contents and Data")
 public final class WritableBookContentsHelper extends BaseHelper<WritableBookContent> {
     WritableBookContentsHelper(WritableBookContent book) {
         super(book);

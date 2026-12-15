@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.graal.language.impl;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.core.library.Library;
 import com.oracle.truffle.api.exception.AbstractTruffleException;
 import com.oracle.truffle.api.interop.ArityException;
@@ -19,6 +20,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Simplifies selected Graal guest arity and overload errors into diagnostic messages. */
+@DocletCategory("Scripting/Script Execution")
 public final class GuestExceptionSimplifier {
 
     private static final String QUALIFIER = "[\\w.$]+";

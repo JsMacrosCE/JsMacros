@@ -1,6 +1,9 @@
 package com.jsmacrosce.jsmacros.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /** Provides a platform-independent view of a custom click event. */
+@DocletCategory("UI/Text and Formatting")
 public interface ICustomClickEvent {
 
     /** Returns the callback associated with this custom click event.

@@ -1,5 +1,7 @@
 package com.jsmacrosce;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /** Stores two mutable values in positional order: {@code T} is first and {@code U} is second.
  * <pre>
  * const Pair = Java.type("com.jsmacrosce.Pair");
@@ -10,6 +12,7 @@ package com.jsmacrosce;
  * @param <T> the type of the first value
  * @param <U> the type of the second value
  */
+@DocletCategory("Scripting/Files and Utilities")
 public class Pair<T, U> {
     private T t;
     private U u;

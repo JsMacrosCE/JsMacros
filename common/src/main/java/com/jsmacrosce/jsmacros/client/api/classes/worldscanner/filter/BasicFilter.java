@@ -17,7 +17,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.worldscanner.filter.logical.Xo
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public abstract class BasicFilter<T> implements IAdvancedFilter<T> {
 

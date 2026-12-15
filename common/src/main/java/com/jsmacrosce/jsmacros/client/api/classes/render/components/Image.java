@@ -49,7 +49,7 @@ import com.jsmacrosce.jsmacros.client.api.classes.render.components3d.SurfaceRen
  * @since 1.2.3
  */
 @SuppressWarnings("unused")
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/2D")
 public class Image implements RenderElement, Alignable<Image> {
 
     private static final Minecraft mc = Minecraft.getInstance();
@@ -691,7 +691,7 @@ public class Image implements RenderElement, Alignable<Image> {
     * @author Etheradon
     * @since 1.8.4
     */
-    @DocletCategory("Rendering/Graphics")
+    @DocletCategory("Rendering/2D")
     public static final class Builder extends RenderElementBuilder<Image> implements Alignable<Builder> {
         private String identifier;
         private int x = 0;

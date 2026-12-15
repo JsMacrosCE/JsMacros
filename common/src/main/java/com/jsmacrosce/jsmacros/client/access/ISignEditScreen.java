@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.access;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 /**
  * Mixin-backed access to text and cursor operations on an open sign-edit screen; this is not a
  * screen type to construct or a global API.
@@ -15,6 +17,7 @@ package com.jsmacrosce.jsmacros.client.access;
  * }
  * </pre>
  */
+@DocletCategory("UI/Screens")
 public interface ISignEditScreen {
 
     /**

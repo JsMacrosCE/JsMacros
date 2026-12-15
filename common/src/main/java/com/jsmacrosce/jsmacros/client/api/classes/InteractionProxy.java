@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.client.api.classes;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +36,7 @@ import java.util.function.Consumer;
  * @author aMelonRind
  * @since 1.9.0
  */
+@DocletCategory("Player/Abilities and Stats")
 public class InteractionProxy {
     private static final Minecraft mc = Minecraft.getInstance();
 

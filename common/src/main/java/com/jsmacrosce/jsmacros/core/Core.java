@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import org.slf4j.Logger;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.SynchronizedWeakHashSet;
@@ -44,6 +46,7 @@ import java.util.function.Function;
  * @param <T> profile implementation type
  * @param <U> event registry factory result type
  */
+@DocletCategory("Scripting/Core and Mod Loading")
 public class Core<T extends BaseProfile, U extends BaseEventRegistry> {
     private static final MethodHandles.Lookup lookup = MethodHandles.lookup();
 

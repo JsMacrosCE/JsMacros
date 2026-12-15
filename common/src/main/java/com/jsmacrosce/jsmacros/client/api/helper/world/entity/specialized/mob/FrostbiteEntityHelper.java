@@ -20,7 +20,7 @@ import net.minecraft.world.entity.monster.zombie.Frostbite;
  *
  * @since 2.4.0
  ^/
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class FrostbiteEntityHelper extends ZombieEntityHelper<Frostbite> {
 

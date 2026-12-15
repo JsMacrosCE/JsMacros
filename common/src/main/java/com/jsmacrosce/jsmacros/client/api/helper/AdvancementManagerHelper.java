@@ -52,7 +52,7 @@ import java.util.stream.StreamSupport;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Advancements")
 public class AdvancementManagerHelper extends BaseHelper<AdvancementTree> {
 
     /**

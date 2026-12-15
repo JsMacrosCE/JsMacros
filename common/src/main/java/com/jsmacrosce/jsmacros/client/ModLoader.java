@@ -1,5 +1,6 @@
 package com.jsmacrosce.jsmacros.client;
 
+import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.jsmacros.api.helper.ModContainerHelper;
 
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.List;
  * @author Etheradon
  * @since 1.8.4
  */
+@DocletCategory("Scripting/Core and Mod Loading")
 public interface ModLoader {
 
     /**

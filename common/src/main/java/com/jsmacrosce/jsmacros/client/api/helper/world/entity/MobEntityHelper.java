@@ -24,7 +24,7 @@ import com.jsmacrosce.jsmacros.client.api.helper.inventory.ItemStackHelper;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Base Types")
 @SuppressWarnings("unused")
 public class MobEntityHelper<T extends Mob> extends LivingEntityHelper<T> {
 

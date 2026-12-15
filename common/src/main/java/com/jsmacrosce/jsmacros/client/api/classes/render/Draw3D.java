@@ -51,7 +51,7 @@ import java.util.List;
  * @author Wagyourtail
  * @since 1.0.6
  */
-@DocletCategory("Rendering/Graphics")
+@DocletCategory("Rendering/3D")
 @SuppressWarnings("unused")
 public class Draw3D implements Registrable<Draw3D> {
     /**

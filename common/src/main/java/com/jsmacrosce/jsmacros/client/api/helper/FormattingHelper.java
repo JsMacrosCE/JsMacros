@@ -32,7 +32,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("UI/Text and Formatting")
 public class FormattingHelper extends BaseHelper<ChatFormatting> {
 
     /**

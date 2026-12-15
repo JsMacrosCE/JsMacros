@@ -38,7 +38,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @since 1.2.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Status Effects and Damage")
 public class StatusEffectHelper extends BaseHelper<MobEffectInstance> {
 
     /** Wraps the supplied status-effect instance.

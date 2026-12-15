@@ -36,7 +36,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Render/UI")
+@DocletCategory("Rendering and UI")
 @Event(value = "Title", oldName = "TITLE", cancellable = true)
 public class EventTitle extends BaseEvent {
     /**

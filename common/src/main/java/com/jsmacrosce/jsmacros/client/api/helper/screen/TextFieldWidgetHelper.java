@@ -49,7 +49,7 @@ import java.util.function.Predicate;
  * @author Wagyourtail
  * @since 1.0.5
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 @SuppressWarnings("unused")
 public class TextFieldWidgetHelper extends ClickableWidgetHelper<TextFieldWidgetHelper, EditBox> {
     @Nullable
@@ -420,7 +420,7 @@ public class TextFieldWidgetHelper extends ClickableWidgetHelper<TextFieldWidget
      * @author Etheradon
      * @since 1.8.4
      */
-    @DocletCategory("Screen and UI Elements")
+    @DocletCategory("UI/Widgets")
     public static class TextFieldBuilder extends AbstractWidgetBuilder<TextFieldBuilder, EditBox, TextFieldWidgetHelper> {
 
         private String suggestion = "";

@@ -22,7 +22,7 @@ import java.util.*;
  * @author Wagyourtail
  * @since 1.2.7
  */
-@DocletCategory("Events and Event Handling")
+@DocletCategory("Scripting/Events and Event Handling")
 public abstract class BaseEventRegistry {
     protected final Core runner;
     /**

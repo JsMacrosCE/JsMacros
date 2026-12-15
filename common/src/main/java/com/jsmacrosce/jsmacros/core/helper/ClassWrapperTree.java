@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.helper;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.function.Function;
  * @param <K> the input type accepted by registered wrappers
  * @param <V> the wrapper result type
  */
+@DocletCategory("Scripting/Reflection and Java Interop")
 public class ClassWrapperTree<K, V> {
     final List<ClassWrapperTree<? super K, ? super V>> subTypes = new ArrayList<>();
     final Class<K> type;

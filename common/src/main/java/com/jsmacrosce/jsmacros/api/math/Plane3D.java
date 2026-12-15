@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.api.math;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.util.Objects;
 
 /**
@@ -9,6 +11,7 @@ import java.util.Objects;
  * its magnitude is twice the triangle's area. Collinear or repeated points yield a zero normal.
  * @since 1.6.5
  */
+@DocletCategory("World/Positions and Vectors")
 public class Plane3D {
     /**
      * The x coordinate of the first point.

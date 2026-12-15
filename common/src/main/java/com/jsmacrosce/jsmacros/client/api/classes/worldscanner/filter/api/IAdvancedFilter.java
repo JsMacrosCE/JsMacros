@@ -12,7 +12,7 @@ import com.jsmacrosce.doclet.DocletIgnore;
  * @author Etheradon
  * @since 1.6.5
  */
-@DocletCategory("Filters/Predicates")
+@DocletCategory("World/World Scanning")
 @DocletIgnore
 public interface IAdvancedFilter<T> extends IFilter<T> {
 

@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  * }
  * </pre>
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public class Scrollbar extends AbstractWidget {
     protected double scrollPages = 1;
     protected double scrollAmount = 0;

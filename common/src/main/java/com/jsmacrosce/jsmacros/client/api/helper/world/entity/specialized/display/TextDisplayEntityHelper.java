@@ -27,7 +27,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @author aMelonRind
  * @since 1.9.1
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Displays and Decorations")
 @SuppressWarnings("unused")
 public class TextDisplayEntityHelper extends DisplayEntityHelper<Display.TextDisplay> {
 

@@ -39,7 +39,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  * @since 1.9.1
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Abilities and Stats")
 public class HitResultHelper<T extends HitResult> extends BaseHelper<T> {
 
     /**

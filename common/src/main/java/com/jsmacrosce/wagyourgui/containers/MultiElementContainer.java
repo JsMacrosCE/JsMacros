@@ -27,7 +27,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * </pre>
  * @param <T> parent type implementing {@code IContainerParent}
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 public abstract class MultiElementContainer<T extends IContainerParent> implements IContainerParent {
     protected List<AbstractWidget> buttons = new ArrayList<>();
     protected Font textRenderer;

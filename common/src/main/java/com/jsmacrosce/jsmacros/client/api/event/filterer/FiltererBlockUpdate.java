@@ -38,7 +38,7 @@ import java.util.Objects;
  * @author aMelonRind
  * @since 1.9.1
  */
-@DocletCategory("Event Filterers")
+@DocletCategory("Scripting/Event Filterers")
 @SuppressWarnings("unused")
 public class FiltererBlockUpdate implements EventFilterer {
     /**

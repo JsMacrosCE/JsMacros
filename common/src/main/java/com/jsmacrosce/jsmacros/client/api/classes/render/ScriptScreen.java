@@ -30,7 +30,7 @@ import com.jsmacrosce.wagyourgui.BaseScreen;
  * @see IScreen
  * @since 1.0.5
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Screens")
 public class ScriptScreen extends BaseScreen {
     /**
      * Whether the screen title is drawn. Changing this field affects subsequent renders;

@@ -39,7 +39,7 @@ import net.minecraft.world.entity.animal.Fox;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class FoxEntityHelper extends AnimalEntityHelper<Fox> {
 

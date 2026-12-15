@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
  * @since 1.8.4
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Player/Abilities and Stats")
 public class StatsHelper extends BaseHelper<StatsCounter> {
     /**
      * Wraps the supplied statistics counter.

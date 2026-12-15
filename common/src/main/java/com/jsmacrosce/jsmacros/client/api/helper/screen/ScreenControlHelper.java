@@ -32,7 +32,7 @@ import com.jsmacrosce.jsmacros.core.helpers.BaseHelper;
  *
  * @since 2.4.0
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Screens")
 @SuppressWarnings("unused")
 public class ScreenControlHelper extends BaseHelper<GuiEventListener> {
 

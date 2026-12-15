@@ -46,7 +46,7 @@ import net.minecraft.advancements.critereon.BlockPredicate;
  *
  * @since 1.9.1
  */
-@DocletCategory("Misc Helpers")
+@DocletCategory("World/Blocks and Block States")
 public class BlockPredicateHelper extends BaseHelper<BlockPredicate> {
     private static final Minecraft mc = Minecraft.getInstance();
 

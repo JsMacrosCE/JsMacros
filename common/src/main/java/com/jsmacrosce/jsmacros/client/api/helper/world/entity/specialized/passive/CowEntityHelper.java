@@ -33,7 +33,7 @@ import net.minecraft.world.entity.animal.Cow;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Animals")
 @SuppressWarnings("unused")
 public class CowEntityHelper extends AnimalEntityHelper<Cow> {
 

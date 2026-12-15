@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  * @since 1.6.5
  */
 @SuppressWarnings("unused")
-@DocletCategory("Misc Helpers")
+@DocletCategory("Commands")
 public class SuggestionsBuilderHelper extends BaseHelper<SuggestionsBuilder> {
     /** Wraps the supplied Brigadier suggestion builder directly; it is retained, not copied.
      * Builder operations dereference it, so a {@code null} builder is not usable for those operations.

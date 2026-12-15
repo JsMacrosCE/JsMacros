@@ -56,7 +56,7 @@ import java.util.stream.Collectors;
  * @param <B> the concrete helper type, used for fluent method returns
  * @param <T> the wrapped Minecraft widget type
  */
-@DocletCategory("Screen and UI Elements")
+@DocletCategory("UI/Widgets")
 @SuppressWarnings("unused")
 public class ClickableWidgetHelper<B extends ClickableWidgetHelper<B, T>, T extends AbstractWidget> extends BaseHelper<T> implements RenderElement, Alignable<B> {
     /** The value used by this helper's screen for widget draw ordering. */

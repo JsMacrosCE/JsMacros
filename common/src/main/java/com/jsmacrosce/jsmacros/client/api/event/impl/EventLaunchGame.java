@@ -15,7 +15,7 @@ import com.jsmacrosce.jsmacros.core.event.Event;
  * @author Etheradon
  * @since 1.8.4
  */
-@DocletCategory("System/Lifecycle")
+@DocletCategory("System and Lifecycle")
 @Event(value = "LaunchGame")
 public class EventLaunchGame extends BaseEvent {
 

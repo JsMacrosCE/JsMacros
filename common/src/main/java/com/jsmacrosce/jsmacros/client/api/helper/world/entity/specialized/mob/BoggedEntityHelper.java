@@ -25,7 +25,7 @@ import net.minecraft.world.entity.monster.Bogged;
  *
  * @since 2.4.0
  */
-@DocletCategory("Entity Helpers")
+@DocletCategory("Entities/Hostile Mobs")
 @SuppressWarnings("unused")
 public class BoggedEntityHelper extends MobEntityHelper<Bogged> {
 

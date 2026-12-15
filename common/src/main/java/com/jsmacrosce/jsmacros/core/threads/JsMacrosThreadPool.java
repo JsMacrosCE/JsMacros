@@ -1,5 +1,7 @@
 package com.jsmacrosce.jsmacros.core.threads;
 
+import com.jsmacrosce.doclet.DocletCategory;
+
 import java.util.ArrayDeque;
 import java.util.function.Consumer;
 
@@ -12,6 +14,7 @@ import java.util.function.Consumer;
  * pool.runTask(JavaWrapper.methodToJava(function() { Chat.log("task"); }));
  * </pre>
  */
+@DocletCategory("Scripting/Script Execution")
 public class JsMacrosThreadPool {
     private final ArrayDeque<PoolThread> freeThreads = new ArrayDeque<>();
 
