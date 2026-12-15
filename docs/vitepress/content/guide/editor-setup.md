@@ -32,8 +32,7 @@ For Minecraft 26.4, use these settings.
     "target": "ES2022",
     "types": ["@jsmacrosce/types/26.4"],
     "lib": ["ES2022"],
-    "noEmit": true,
-    "skipLibCheck": true
+    "noEmit": true
   }
 }
 ```
@@ -189,7 +188,6 @@ For Minecraft 26.4, use this `tsconfig.json`.
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "types": ["@jsmacrosce/types/26.4"],
-    "skipLibCheck": true,
     "noEmit": true
   },
   "include": ["src/**/*.ts", "McIdsAndEnums.local.d.ts"]

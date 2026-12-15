@@ -6,7 +6,6 @@
     "lib": ["ES2022"],
     "outDir": "./build",
     "rootDir": "./scripts/",
-    "skipLibCheck": true,
     "typeRoots": []
   },
   "include": [
@@ -16,6 +15,5 @@
   "exclude": [
     "build/*"
   ],
-  "outDir": "./build",
-  "skipLibCheck": true
+  "outDir": "./build"
 }

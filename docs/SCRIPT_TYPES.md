@@ -111,4 +111,4 @@ python3 buildSrc/src/test/python/test_script_type_artifacts.py 1.21.8 26.1.2
 Minecraft targets. For script examples that use `Symbol.hasInstance` narrowing,
 use TypeScript 5.3 or newer and select one `@jsmacrosce/types/<Minecraft>`
 entry in `compilerOptions.types`. Keep `--strict --noEmit --target ES2022
---lib ES2022 --skipLibCheck` when checking the examples.
+--lib ES2022` when checking the examples.

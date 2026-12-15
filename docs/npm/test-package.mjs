@@ -26,7 +26,6 @@ try {
                 types: [`@jsmacrosce/types/${target}`],
                 allowJs: true,
                 checkJs: true,
-                skipLibCheck: true,
                 noEmit: true
             }
         }));

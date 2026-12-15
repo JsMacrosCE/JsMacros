@@ -19,7 +19,6 @@ For this release the available versions are TARGETS.
     "target": "ES2022",
     "lib": ["ES2022"],
     "types": ["@jsmacrosce/types/MINECRAFT"],
-    "skipLibCheck": true,
     "noEmit": true
   }
 }
