@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         # Keep in sync with `versions(...)` in settings.gradle.kts.
         mc_version:
@@ -51,10 +52,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
-        with:
-          # Dev Build warms the full matrix; avoid saving a Gradle cache for every version.
-          cache-read-only: true
+        uses: ./.github/actions/setup-gradle
 
       # `classes` runs stonecutterGenerate, resource processing and compilation.
       # The packaging task (registered in stonecutter.gradle.kts) picks remapJar or jar by
@@ -65,7 +63,7 @@ jobs:
       - name: Compile ${{ matrix.mc_version }}
         run: |
           mc_version='${{ matrix.mc_version }}'
-          ./gradlew --console=plain --stacktrace \
+          .github/scripts/retry-network ./gradlew --console=plain --stacktrace \
             :common:${{ matrix.mc_version }}:classes \
             :common:${{ matrix.mc_version }}:check \
             :fabric:${{ matrix.mc_version }}:classes \
@@ -103,7 +101,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: ./.github/actions/setup-gradle
 
       # These subprojects share a Java 21 binary and compile against the oldest
       # supported core (1.21.5), independently of stonecutter.active.
@@ -111,7 +109,7 @@ jobs:
       # need and the tests for the extension loader.
       - name: Test extension modules
         run: |
-          ./gradlew --console=plain --stacktrace \
+          .github/scripts/retry-network ./gradlew --console=plain --stacktrace \
             :extension:test \
             :extension:graal:test \
             :extension:graal:js:test \
@@ -142,7 +140,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: ./.github/actions/setup-gradle
 
       - name: Set up Node
         uses: actions/setup-node@v7
@@ -154,7 +152,7 @@ jobs:
       # The doclets write the shipped definitions and the website, so their own
       # checks belong here rather than only on a machine that has the artifacts.
       - name: Doclet checks
-        run: ./gradlew --console=plain --stacktrace -p buildSrc check
+        run: .github/scripts/retry-network ./gradlew --console=plain --stacktrace -p buildSrc check
 
       - name: Devkit preview server checks
         run: python3 buildSrc/src/test/python/test_devkit_server.py
@@ -163,7 +161,7 @@ jobs:
       # Two snapshots also exercise browser navigation and version switching.
       - name: Build the devkit for two targets
         run: |
-          ./gradlew --console=plain --stacktrace \
+          .github/scripts/retry-network ./gradlew --console=plain --stacktrace \
             -PdocsMinecraftVersions=1.21.5,26.4 \
             -PdistDirectory=build/ci-devkit \
             :packageDevkit
@@ -171,7 +169,7 @@ jobs:
       - name: Test the npm package against both Minecraft targets
         run: |
           python3 docs/npm/pack.py build/ci-devkit/jsmacrosce-devkit-*.zip
-          npm install --prefix build/types-test --ignore-scripts --no-audit --no-fund typescript@5.9.3
+          npm install --prefer-offline --prefix build/types-test --ignore-scripts --no-audit --no-fund typescript@5.9.3
           PATH="$PWD/build/types-test/node_modules/.bin:$PATH" node docs/npm/test-package.mjs build/npm/*.tgz
 
       - name: Test the site
@@ -179,7 +177,8 @@ jobs:
 
       - name: Install test browser
         working-directory: build/docs/vitepress
-        run: npx playwright-core install --with-deps chromium
+        run: |
+          "$GITHUB_WORKSPACE/.github/scripts/retry-network" ./node_modules/.bin/playwright-core install --with-deps --only-shell chromium
 
       - name: Test browser navigation
         run: npm --prefix build/docs/vitepress run test:browser

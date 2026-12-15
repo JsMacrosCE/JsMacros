@@ -34,7 +34,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: ./.github/actions/setup-gradle
 
       # createDist renders the VitePress site, so npm must be available.
       - name: Set up Node
@@ -52,8 +52,8 @@ jobs:
           if [ -n "${{ inputs.mod_version }}" ]; then
             ARGS="$ARGS -Pmod_version=${{ inputs.mod_version }}"
           fi
-          MOD_VERSION=$(./gradlew -q printVersion $ARGS | tail -1 | tr -d '\n\r')
-          MC_VERSIONS=$(./gradlew -q printMinecraftVersion $ARGS | tail -1 | tr -d '\n\r')
+          MOD_VERSION=$(.github/scripts/retry-network ./gradlew -q printVersion $ARGS | tail -1 | tr -d '\n\r')
+          MC_VERSIONS=$(.github/scripts/retry-network ./gradlew -q printMinecraftVersion $ARGS | tail -1 | tr -d '\n\r')
           MC_VERSIONS_LIST=$(printf '%s' "${MC_VERSIONS}" | tr ',' '\n')
           DELIM="EOF_MC_VERSIONS"
           {
@@ -66,7 +66,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Build distribution
-        run: ./gradlew createDist ${{ steps.versions.outputs.gradle_args }}
+        run: .github/scripts/retry-network ./gradlew createDist ${{ steps.versions.outputs.gradle_args }}
 
       - name: Publish to Modrinth and GitHub
         run: ./gradlew publishMods ${{ steps.versions.outputs.gradle_args }}
@@ -104,7 +104,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: ./.github/actions/setup-gradle
 
       - name: Publish extension API
         env:

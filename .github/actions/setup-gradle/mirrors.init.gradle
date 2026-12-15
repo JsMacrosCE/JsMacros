@@ -1,0 +1,26 @@
+// Preserve each repository's order and content filters. Publishing repositories
+// and loader-specific repositories must keep their original destinations.
+def mirror = { repositories ->
+    repositories.withType(MavenArtifactRepository).all { repo ->
+        switch (repo.url.toString().replaceAll('/+$', '')) {
+            case 'https://repo.maven.apache.org/maven2':
+                repo.url = 'https://maven.jsmacrosce.com/central/'
+                break
+            case 'https://plugins.gradle.org/m2':
+                repo.url = 'https://maven.jsmacrosce.com/gradle-plugins/'
+                break
+        }
+    }
+}
+
+beforeSettings { settings ->
+    mirror(settings.pluginManagement.repositories)
+    // buildSrc otherwise relies on the implicit plugin portal.
+    if (settings.settingsDir.name == 'buildSrc') {
+        settings.pluginManagement.repositories.gradlePluginPortal()
+    }
+}
+beforeProject { project ->
+    mirror(project.buildscript.repositories)
+    mirror(project.repositories)
+}

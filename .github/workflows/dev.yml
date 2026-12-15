@@ -30,7 +30,9 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: ./.github/actions/setup-gradle
+        with:
+          cache-read-only: 'false'
 
       # createDist renders the VitePress site, so npm must be available.
       - name: Set up Node
@@ -45,9 +47,16 @@ jobs:
         shell: bash
         run: |
           SHORT_SHA=${GITHUB_SHA::7}
-          MOD_VERSION=$(./gradlew -q printVersion -Pchannel=dev -Pbuild_sha=${SHORT_SHA} | tail -1 | tr -d '\n\r')
+          MOD_VERSION=$(.github/scripts/retry-network ./gradlew -q printVersion -Pchannel=dev -Pbuild_sha=${SHORT_SHA} | tail -1 | tr -d '\n\r')
           echo "mod_version=${MOD_VERSION}" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      # Warm the extension test dependencies alongside the full distribution.
+      - name: Build distribution and test extensions
+        run: |
+          .github/scripts/retry-network ./gradlew createDist :extension:test :extension:graal:test \
+            :extension:graal:js:test :extension:graal:python:test \
+            -Pchannel=dev -Pbuild_sha=${GITHUB_SHA::7}
 
       - name: Publish to GitHub
         run: |

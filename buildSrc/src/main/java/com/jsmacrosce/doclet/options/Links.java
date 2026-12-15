@@ -12,6 +12,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +26,19 @@ public class Links implements Doclet.Option {
 
     public static Map<String, String> externalPackages = new HashMap<>();
 
+    private final boolean offline;
+
+    public Links() {
+        this(false);
+    }
+
+    public Links(boolean offline) {
+        this.offline = offline;
+    }
+
     @Override
     public int getArgumentCount() {
-        return 1;
+        return offline ? 2 : 1;
     }
 
     @Override
@@ -42,12 +53,12 @@ public class Links implements Doclet.Option {
 
     @Override
     public List<String> getNames() {
-        return List.of("-link");
+        return List.of(offline ? "-linkoffline" : "-link");
     }
 
     @Override
     public String getParameters() {
-        return "<javadocurl: URL>";
+        return offline ? "<url> <index directory>" : "<url>";
     }
 
     @Override
@@ -57,10 +68,13 @@ public class Links implements Doclet.Option {
             baseUrl += "/";
         }
 
+        // Keep published links pointed at the upstream site even when the index is local.
+        String indexUrl = offline ? Path.of(arguments.get(1)).toUri().toString() : baseUrl;
+        if (!indexUrl.endsWith("/")) indexUrl += "/";
         Exception lastException = null;
         for (String listFile : new String[] { "element-list", "package-list" }) {
-            for (int attempt = 0; attempt <= FETCH_RETRIES; attempt++) {
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(open(baseUrl + listFile), StandardCharsets.UTF_8))) {
+            for (int attempt = 0; attempt <= (offline ? 0 : FETCH_RETRIES); attempt++) {
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(open(indexUrl + listFile), StandardCharsets.UTF_8))) {
                     String line;
                     String modulePath = "";
                     Map<String, String> packages = new HashMap<>();
@@ -96,14 +110,14 @@ public class Links implements Doclet.Option {
                 } catch (Exception e) {
                     lastException = e;
                     // Retry a momentary blip; a persistent failure still fails generation.
-                    if (attempt < FETCH_RETRIES) pauseBetweenAttempts();
+                    if (!offline && attempt < FETCH_RETRIES) pauseBetweenAttempts();
                 }
             }
         }
 
         // Javadoc reports a rejected option only as "an unknown error has occurred",
         // so name the index and the cause before returning false.
-        System.err.println("error: cannot read external Javadoc index " + baseUrl
+        System.err.println("error: cannot read external Javadoc index " + indexUrl
                 + " (" + (lastException == null ? "unknown error" : lastException) + ")");
         return false;
     }

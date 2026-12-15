@@ -1,0 +1,16 @@
+name: Set up Gradle
+description: Share the full Dev Build cache with CI and release jobs
+inputs:
+  cache-read-only:
+    description: Only Dev Build should save the multi-gigabyte Gradle home.
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - uses: gradle/actions/setup-gradle@v5
+      with:
+        cache-read-only: ${{ inputs.cache-read-only }}
+    - name: Use Reposilite mirrors
+      if: vars.USE_MAVEN_MIRRORS == 'true'
+      shell: bash
+      run: install -Dm644 "$GITHUB_ACTION_PATH/mirrors.init.gradle" "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/jsmacros-mirrors.gradle"

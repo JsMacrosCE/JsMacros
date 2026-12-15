@@ -30,6 +30,7 @@ public final class LinksTest {
             }
             run("missing both indexes", () -> checkFailure(404, 1, 0));
             run("bounded transient failures", () -> checkFailure(503, 4, 6));
+            run("offline module links", () -> checkOffline(Path.of(args[0])));
             run("legacy file URL", () -> checkFileFallback(Path.of(args[0])));
         } finally {
             Links.externalPackages.clear();
@@ -97,6 +98,18 @@ public final class LinksTest {
             String diagnostic = errors.toString(StandardCharsets.UTF_8);
             check(diagnostic.contains("cannot read external Javadoc index") && diagnostic.contains(fixture.baseUrl())
                 && diagnostic.contains("HTTP " + status), "Failure diagnostic lost the URL or cause");
+        }
+    }
+
+    private static void checkOffline(Path root) throws Exception {
+        Path index = Files.createTempDirectory(Files.createDirectories(root), "offline index ");
+        Files.writeString(index.resolve("element-list"), "module:java.base\njava.lang\n");
+        try (var fixture = new Fixture(attempt -> new Reply(404, ""), attempt -> new Reply(404, ""))) {
+            var links = new Links(true);
+            check(links.process("-linkoffline", List.of(fixture.baseUrl(), index.toString())), "Offline index failed");
+            check((fixture.baseUrl() + "/java.base/java/lang/").equals(Links.externalPackages.get("java.lang")),
+                "Offline index lost the remote URL or module");
+            check(fixture.elementRequests.get() == 0 && fixture.packageRequests.get() == 0, "Offline lookup used HTTP");
         }
     }
 

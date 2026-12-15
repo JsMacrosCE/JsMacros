@@ -1,3 +1,4 @@
+import com.jsmacrosce.doclet.options.Links
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
 import org.gradle.api.GradleException
 import org.gradle.api.Project
@@ -15,6 +16,7 @@ import org.gradle.external.javadoc.StandardJavadocDocletOptions
 import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.kotlin.dsl.*
 import java.io.File
+import java.net.URI
 
 /** Called after evaluation: one source/classpath/toolchain tuple per Minecraft snapshot. */
 fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultTargets: List<String>): List<String> {
@@ -31,6 +33,33 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
     }
     if (targets.isEmpty() || targets.any { it !in supportedVersions }) {
         throw GradleException("Unsupported documentation targets $targets; choose from $supportedVersions")
+    }
+    val indexes = file("docs/external-javadoc")
+    val indexUrls = mapOf(
+        "java-21" to "https://docs.oracle.com/en/java/javase/21/docs/api/",
+        "java-25" to "https://docs.oracle.com/en/java/javase/25/docs/api/",
+        "slf4j-2.0.17" to "https://www.slf4j.org/apidocs-2.0.17/",
+        "nv-websocket-client" to "https://takahikokawasaki.github.io/nv-websocket-client/"
+    )
+    tasks.register("refreshExternalJavadoc") {
+        group = "documentation"
+        description = "Refreshes the package indexes used to link to external Javadoc"
+        doLast {
+            check(!gradle.startParameter.isOffline) { "Refreshing Javadoc indexes requires network access" }
+            // Validate all downloads before replacing any checked-in snapshot.
+            val downloads = indexUrls.map { (name, url) ->
+                val list = if (name == "nv-websocket-client") "package-list" else "element-list"
+                val target = temporaryDir.resolve(name).apply { mkdirs() }.resolve(list)
+                val connection = URI.create(url + list).toURL().openConnection()
+                connection.connectTimeout = 10_000
+                connection.readTimeout = 30_000
+                target.writeText(connection.getInputStream().bufferedReader().use { it.readText() }
+                    .replace("\r\n", "\n").trimEnd() + "\n")
+                check(Links(true).process("-linkoffline", listOf(url, target.parent))) { "Invalid index from $url" }
+                target to indexes.resolve(name).resolve(list)
+            }
+            downloads.forEach { (source, destination) -> source.copyTo(destination, overwrite = true) }
+        }
     }
     val docsRoot = layout.buildDirectory.dir("docs").get().asFile
     val modVersion = version.toString()
@@ -94,11 +123,12 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                 (options as CoreJavadocOptions).addStringOption("v", modVersion)
                 if (kind == "Web" || kind == "Vitepress") {
                     (options as CoreJavadocOptions).addStringOption("mcv", minecraft)
-                    (options as StandardJavadocDocletOptions).links(
-                        "https://docs.oracle.com/en/java/javase/${java.toolchain.languageVersion.get().asInt()}/docs/api/",
-                        "https://www.slf4j.org/apidocs-2.0.17/",
-                        "https://takahikokawasaki.github.io/nv-websocket-client/"
-                    )
+                    val jdk = "java-${java.toolchain.languageVersion.get().asInt()}"
+                    for (name in listOf(jdk, "slf4j-2.0.17", "nv-websocket-client")) {
+                        val directory = indexes.resolve(name)
+                        inputs.dir(directory)
+                        (options as StandardJavadocDocletOptions).linksOffline(indexUrls.getValue(name), directory.path)
+                    }
                 }
                 // This destination contains only this task's generated artifacts. Removed
                 // classes must not survive a successful regeneration as stale API pages.
@@ -290,7 +320,7 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
         description = "Installs the assembled VitePress site dependencies"
         dependsOn("copyVitepressDoc")
         workingDir = siteDir
-        commandLine(npmCommand, "ci")
+        commandLine(npmCommand, "ci", "--prefer-offline", "--no-audit", "--no-fund")
         inputs.files(File(siteDir, "package.json"), File(siteDir, "package-lock.json"))
         outputs.dir(File(siteDir, "node_modules"))
     }

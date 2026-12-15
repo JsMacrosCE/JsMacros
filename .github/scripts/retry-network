@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Only use for repeatable build steps. A publish may have succeeded remotely
+# even when the runner never received the response.
+set -eu
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+transient='(Received status code|HTTP|Server returned code|response code:) (408|429|5[0-9]{2})'
+transient+='|java[.]net[.](SocketTimeoutException|UnknownHostException)|Connection reset'
+transient+='|[Cc]onnect(ion)? timed out|Read timed out|Temporary failure in name resolution'
+transient+='|ECONNRESET|ETIMEDOUT|EAI_AGAIN'
+for attempt in 1 2 3; do
+    # Keep stderr out of version strings captured by the release workflows.
+    set +e
+    { "$@" 2>&1 1>&3 | tee "$log" >&2; status=${PIPESTATUS[0]}; } 3>&1
+    set -e
+    if (( status == 0 || attempt == 3 )) || ! grep -Eq "$transient" "$log"; then
+        exit "$status"
+    fi
+    delay=$((15 * attempt + RANDOM % 10))
+    echo "::warning::Network error. Retrying in ${delay}s (attempt $((attempt + 1)) of 3)." >&2
+    sleep "$delay"
+done

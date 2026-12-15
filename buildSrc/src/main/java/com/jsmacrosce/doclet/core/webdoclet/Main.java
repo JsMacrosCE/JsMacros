@@ -59,6 +59,7 @@ public class Main implements Doclet {
                 new McVersion(),
                 new OutputDirectory(),
                 new Links(),
+                new Links(true),
                 new IgnoredItem("-doctitle", 1),
                 new IgnoredItem("-notimestamp", 0),
                 new IgnoredItem("-windowtitle", 1)

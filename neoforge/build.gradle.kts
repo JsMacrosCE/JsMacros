@@ -80,6 +80,18 @@ neoForge {
     }
 }
 
+// Resolve fixed artifacts without polling Maven for every version in each range.
+// NeoForge still needs the ranges below to negotiate shared dependencies at runtime.
+// The distribution already bundles jOOR 0.9.17 against the 0.9.15 API baseline.
+configurations.named("jarJar") {
+    resolutionStrategy.force(
+        libs.prism4j.get().toString(),
+        "org.jooq:joor:0.9.17",
+        libs.nv.websocket.get().toString(),
+        libs.javassist.get().toString()
+    )
+}
+
 dependencies {
     // Common library dependencies - implementation for dev, jarJar for bundling in production
     implementation(libs.prism4j)

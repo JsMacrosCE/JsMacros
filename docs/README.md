@@ -343,12 +343,12 @@ fallback; Authlib, Brigadier and DataFixerUpper are separate libraries.
 JDK Javadoc is selected using the target's Java toolchain version, and external
 `element-list` module prefixes are preserved rather than using legacy framed URLs.
 
-Configured external Javadoc indexes are fetched while generating with bounded
-timeouts and retries. Missing, malformed and permanent HTTP-error indexes fall
-back immediately from `element-list` to `package-list`; timeouts, HTTP 408/429 and
-server errors retain bounded retries. If neither format provides a valid index,
-generation fails and names the URL and cause, so a release does not publish
-documentation whose external links silently went missing.
+Web and VitePress generation read package indexes from `docs/external-javadoc/`
+with `-linkoffline`. Links still point to the upstream sites. A missing or invalid
+index fails generation. When updating a library or JDK, check the URLs and
+index filenames in `DocumentationTasks.kt`, run `./gradlew refreshExternalJavadoc`
+with network access, and review the snapshot changes before committing them.
+The task validates all downloads before replacing the snapshots.
 
 The provider rule currently accepts release versions. An unknown/snapshot version
 does not acquire a guessed Minecraft URL. New supported targets should verify
