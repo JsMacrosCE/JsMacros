@@ -16,6 +16,7 @@ import com.jsmacrosce.jsmacros.core.language.EventContainer;
 import com.jsmacrosce.jsmacros.core.library.impl.*;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,7 +36,7 @@ public abstract class BaseProfile {
      * Threads joined during joined-main event dispatch, removed after their callbacks are awaited or interrupted.
      * This mutable set is neither a thread stack nor a record of all running threads.
      */
-    public final Set<Thread> joinedThreadStack = new HashSet<>();
+    public final Set<Thread> joinedThreadStack = Collections.synchronizedSet(new HashSet<>());
 
     /** Current profile name, or {@code null} until one is assigned; this name is used as the save key. */
     public String profileName;
@@ -204,15 +205,22 @@ public abstract class BaseProfile {
         if (t == null) {
             return;
         }
-        t.setJoined(true);
         try {
-            if (joinedMain) {
-                joinedThreadStack.add(t.getLockThread());
+            synchronized (t) {
+                if (!t.isLocked()) return;
+                t.setJoined(true);
+                // A queued wait binds its thread when filtering begins. An earlier
+                // delivery may still own the thread until then.
+                if (joinedMain && t.getLockThread() != null) {
+                    joinedThreadStack.add(t.getLockThread());
+                }
+                EventLockWatchdog.startWatchdog(t, macroListener, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
+                while (t.isLocked()) t.awaitLock(null);
             }
-            EventLockWatchdog.startWatchdog(t, macroListener, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-            t.awaitLock(() -> joinedThreadStack.remove(t.getLockThread()));
-        } catch (InterruptedException ignored) {
-            joinedThreadStack.remove(t.getLockThread());
+        } catch (InterruptedException interrupted) {
+            // Once dispatch resumes, the listener must lose write access to this event.
+            t.releaseLock();
+            Thread.currentThread().interrupt();
         }
     }
 

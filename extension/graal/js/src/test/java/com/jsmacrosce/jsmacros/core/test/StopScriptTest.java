@@ -5,7 +5,9 @@ import com.jsmacrosce.jsmacros.core.classes.Registrable;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.event.IEventListener;
 import com.jsmacrosce.jsmacros.core.event.impl.EventCustom;
+import com.jsmacrosce.jsmacros.core.language.BaseScriptContext.ScriptContextClosedException;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
+import com.jsmacrosce.jsmacros.graal.language.impl.GraalScriptContext;
 import com.jsmacrosce.jsmacros.core.library.impl.FJsMacros;
 import com.jsmacrosce.jsmacros.core.service.EventService;
 import com.jsmacrosce.jsmacros.core.service.ServiceTrigger;
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -59,6 +62,20 @@ class StopScriptTest extends BaseTest {
         assertNotNull(thread);
         thread.join(10000);
         assertFalse(thread.isAlive(), "script did not finish");
+    }
+
+    private void stopExternally(EventContainer<?> run) throws Exception {
+        // stopScript aborts its caller even when invoked from a test thread.
+        FutureTask<?> stop = new FutureTask<>(() -> assertThrows(ScriptContextClosedException.class,
+                () -> new FJsMacros(run.getCtx()).stopScript()));
+        Thread.ofPlatform().daemon().start(stop);
+        stop.get(10, TimeUnit.SECONDS);
+    }
+
+    private void awaitSleep(Thread thread) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (thread.getState() != Thread.State.TIMED_WAITING && System.nanoTime() < deadline) Thread.sleep(5);
+        assertEquals(Thread.State.TIMED_WAITING, thread.getState());
     }
 
     @Test
@@ -238,6 +255,98 @@ class StopScriptTest extends BaseTest {
         }
         assertTrue(core.eventRegistry.getListeners(name).isEmpty());
         assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
+    }
+
+    @Test
+    void selfStopReleasesSleepingTasksBehindTheCaller() throws InterruptedException {
+        core.profile.errors.clear();
+        EventCustom event = new EventCustom(core, "test");
+        EventContainer<?> run = core.exec("js", """
+                for (let i = 0; i < 3; i++) {
+                    JavaWrapper.methodToJavaAsync(() => {
+                        event.putObject("worker" + i, Java.type("java.lang.Thread").currentThread());
+                        Time.sleep(60000);
+                        event.putString("after", "unexpected");
+                    }).run();
+                }
+                while (!event.getObject("worker0") || !event.getObject("worker1") || !event.getObject("worker2")) {
+                    JavaWrapper.deferCurrentTask();
+                }
+                JsMacros.stopScript();
+                """, null, event, null, null);
+        awaitThread(run.getCtx().getMainThread());
+        for (int i = 0; i < 3; i++) awaitThread((Thread) event.getObject("worker" + i));
+        assertNull(event.getString("after"));
+        assertTrue(run.getCtx().isContextClosed());
+        assertTrue(((GraalScriptContext) run.getCtx()).tasks.isEmpty());
+        assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
+    }
+
+    @Test
+    void anOrdinaryInterruptOnlyEndsOneSleep() throws InterruptedException {
+        EventCustom event = new EventCustom(core, "test");
+        CountDownLatch ready = new CountDownLatch(1);
+        event.putObject("ready", ready);
+        EventContainer<?> run = core.exec("js", """
+                event.getObject("ready").countDown();
+                try { Time.sleep(60000); } catch (e) { event.putString("caught", String(e)); }
+                Time.sleep(1);
+                event.putString("resumed", "yes");
+                """, null, event, null, null);
+        Thread main = run.getCtx().getMainThread();
+        assertTrue(ready.await(10, TimeUnit.SECONDS));
+        awaitSleep(main);
+        main.interrupt();
+        awaitThread(main);
+        assertEquals("java.lang.InterruptedException", event.getString("caught"));
+        assertEquals("yes", event.getString("resumed"));
+    }
+
+    @Test
+    void catchingAnInterruptedSleepCannotPreventExternalStop() throws Exception {
+        core.profile.errors.clear();
+        EventCustom event = new EventCustom(core, "test");
+        CountDownLatch ready = new CountDownLatch(1);
+        event.putObject("ready", ready);
+        EventContainer<?> run = core.exec("js", """
+                event.getObject("ready").countDown();
+                try { Time.sleep(60000); } catch (e) { while (true) {} }
+                event.putString("after", "unexpected");
+                """, null, event, null, null);
+        assertTrue(ready.await(10, TimeUnit.SECONDS));
+        awaitSleep(run.getCtx().getMainThread());
+        stopExternally(run);
+        awaitThread(run.getCtx().getMainThread());
+        assertNull(event.getString("after"));
+        assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
+    }
+
+    @Test
+    void sleepingCallbackReturnsBorrowedThreadWithoutInterruptStatus() throws Exception {
+        EventCustom event = new EventCustom(core, "test");
+        CountDownLatch ready = new CountDownLatch(1);
+        event.putObject("ready", ready);
+        EventContainer<?> run = core.exec("js", """
+                event.putObject("callback", JavaWrapper.methodToJava(() => {
+                    event.getObject("ready").countDown();
+                    Time.sleep(60000);
+                    event.putString("after", "unexpected");
+                }));
+                """, null, event, null, null);
+        awaitThread(run.getCtx().getMainThread());
+        Runnable callback = (Runnable) event.getObject("callback");
+        FutureTask<Boolean> borrowed = new FutureTask<>(() -> {
+            Throwable failure = assertThrows(Throwable.class, callback::run);
+            assertTrue(run.getCtx().isScriptStopException(failure), failure::toString);
+            return Thread.currentThread().isInterrupted();
+        });
+        Thread thread = Thread.ofPlatform().daemon().start(borrowed);
+        assertTrue(ready.await(10, TimeUnit.SECONDS));
+        awaitSleep(thread);
+        stopExternally(run);
+        assertFalse(borrowed.get(10, TimeUnit.SECONDS));
+        assertNull(event.getString("after"));
+        assertFalse(run.getCtx().getBoundThreads().contains(thread));
     }
 
     @Test

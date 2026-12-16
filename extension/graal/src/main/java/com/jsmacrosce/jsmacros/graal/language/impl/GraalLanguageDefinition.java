@@ -202,21 +202,16 @@ public class GraalLanguageDefinition extends BaseLanguage<Context, GraalScriptCo
             }
         }
         final Context con = buildContext(ctx.getCtx().getContainedFolder(), lang, conf.extraLangOptions.getOrDefault(lang, new LinkedHashMap<>()), globals, lib);
-        ctx.getCtx().setContext(con);
-        con.enter();
         try {
+            ctx.getCtx().setContext(con);
+            ctx.getCtx().enterRuntime();
             assert ctx.getCtx().getFile() != null;
             con.eval(Source.newBuilder(lang, ctx.getCtx().getFile()).build());
         } finally {
             try {
-                con.leave();
-                ctx.getCtx().tasks.poll();
-                WrappedThread next = ctx.getCtx().tasks.peek();
-                if (next != null) {
-                    next.notifyReady();
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+                ctx.getCtx().leaveRuntime();
+            } finally {
+                ctx.getCtx().finishTask();
             }
         }
     }
@@ -248,26 +243,19 @@ public class GraalLanguageDefinition extends BaseLanguage<Context, GraalScriptCo
             }
         }
         final Context con = buildContext(ctx.getCtx().getContainedFolder(), lang, conf.extraLangOptions.getOrDefault(lang, new LinkedHashMap<>()), globals, lib);
-        ctx.getCtx().setContext(con);
-        con.enter();
         try {
+            ctx.getCtx().setContext(con);
+            ctx.getCtx().enterRuntime();
             if (ctx.getCtx().getFile() != null) {
                 con.eval(Source.newBuilder(lang, ctx.getCtx().getFile()).content(script).build());
             } else {
                 con.eval(lang, script);
             }
-        } catch (Throwable e) {
-            throw e;
         } finally {
             try {
-                con.leave();
-                ctx.getCtx().tasks.poll();
-                WrappedThread next = ctx.getCtx().tasks.peek();
-                if (next != null) {
-                    next.notifyReady();
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+                ctx.getCtx().leaveRuntime();
+            } finally {
+                ctx.getCtx().finishTask();
             }
         }
     }

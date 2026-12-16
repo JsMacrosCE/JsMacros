@@ -6,7 +6,7 @@ joor = "0.9.15"
 nv-websocket = "2.14"
 javassist = "3.30.2-GA"
 mixinextras = "0.3.5"
-graal = "24.0.1"
+graal = "25.6.5.1"
 junit = "5.8.1"
 
 [libraries]
@@ -34,7 +34,7 @@ graal-word = { module = "org.graalvm.sdk:word", version.ref = "graal" }
 graal-nativebridge = { module = "org.graalvm.sdk:nativebridge", version.ref = "graal" }
 graal-jniutils = { module = "org.graalvm.sdk:jniutils", version.ref = "graal" }
 graal-truffle-api = { module = "org.graalvm.truffle:truffle-api", version.ref = "graal" }
-graal-truffle-enterprise = { module = "org.graalvm.truffle:truffle-enterprise", version.ref = "graal" }
+graal-truffle-processor = { module = "org.graalvm.truffle:truffle-dsl-processor", version.ref = "graal" }
 graal-truffle-runtime = { module = "org.graalvm.truffle:truffle-runtime", version.ref = "graal" }
 graal-truffle-compiler = { module = "org.graalvm.truffle:truffle-compiler", version.ref = "graal" }
 graal-regex = { module = "org.graalvm.regex:regex", version.ref = "graal" }
@@ -42,11 +42,9 @@ graal-polyglot = { module = "org.graalvm.polyglot:polyglot", version.ref = "graa
 graal-js-runtime = { module = "org.graalvm.polyglot:js", version.ref = "graal" }
 graal-js-language = { module = "org.graalvm.js:js-language", version.ref = "graal" }
 graal-python-runtime = { module = "org.graalvm.polyglot:python", version.ref = "graal" }
-graal-python-community = { module = "org.graalvm.polyglot:python-community", version.ref = "graal" }
 graal-python-language = { module = "org.graalvm.python:python-language", version.ref = "graal" }
 graal-python-resources = { module = "org.graalvm.python:python-resources", version.ref = "graal" }
-graal-llvm-runtime = { module = "org.graalvm.polyglot:llvm", version.ref = "graal" }
-graal-llvm-community = { module = "org.graalvm.polyglot:llvm-community", version.ref = "graal" }
+graal-llvm-runtime = { module = "org.graalvm.polyglot:llvm-native", version.ref = "graal" }
 graal-llvm-api = { module = "org.graalvm.llvm:llvm-api", version.ref = "graal" }
 graal-chromeinspector = { module = "org.graalvm.tools:chromeinspector-tool", version.ref = "graal" }
 graal-profiler = { module = "org.graalvm.tools:profiler-tool", version.ref = "graal" }

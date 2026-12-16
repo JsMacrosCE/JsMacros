@@ -187,7 +187,7 @@ public class FWrapper extends PerExecLanguageLibrary<Context, GraalScriptContext
                     } catch (Throwable ex) {
                         if (!ctx.isScriptStopException(ex)) runner.profile.logError(ex);
                     } finally {
-                        leaveContext();
+                        ctx.leaveRuntime();
                         ctx.releaseBoundEventIfPresent(Thread.currentThread());
                         runner.profile.joinedThreadStack.remove(Thread.currentThread());
                     }
@@ -241,7 +241,7 @@ public class FWrapper extends PerExecLanguageLibrary<Context, GraalScriptContext
                 } catch (Throwable ex) {
                     throw new RuntimeException(ex);
                 } finally {
-                    leaveContext();
+                    ctx.leaveRuntime();
                     ctx.releaseBoundEventIfPresent(Thread.currentThread());
                     runner.profile.joinedThreadStack.remove(Thread.currentThread());
                 }
@@ -253,41 +253,9 @@ public class FWrapper extends PerExecLanguageLibrary<Context, GraalScriptContext
             }
         }
 
-        /**
-         * Leaves the Graal runtime unless a concurrent stop already closed it. Closing the
-         * runtime from another thread also leaves it for this thread, so a later leave throws
-         * "The context is not entered explicity"; that is cancellation noise, not a failure.
-         */
-        private void leaveContext() {
-            try {
-                ctx.getContext().leave();
-            } catch (IllegalStateException alreadyLeft) {
-                if (!ctx.isContextClosed()) {
-                    throw alreadyLeft;
-                }
-            }
-        }
-
         private void finishThread(boolean bound, boolean queued) {
             if (bound) ctx.unbindThread(Thread.currentThread());
-            if (!queued) return;
-            synchronized (ctx.tasks) {
-                WrappedThread head = ctx.tasks.peek();
-                if (head != null && head.thread == Thread.currentThread()) {
-                    ctx.tasks.poll();
-                    WrappedThread next = ctx.tasks.peek();
-                    if (next != null) next.notifyReady();
-                } else {
-                    // An interrupted queued task must not remove another thread's active entry.
-                    for (Object entry : ctx.tasks.toArray()) {
-                        WrappedThread task = (WrappedThread) entry;
-                        if (task.thread == Thread.currentThread()) {
-                            ctx.tasks.remove(task);
-                            break;
-                        }
-                    }
-                }
-            }
+            if (queued) ctx.finishTask();
         }
 
         @Override

@@ -1,7 +1,10 @@
 package com.jsmacrosce.jsmacros.graal.language.impl;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 
+import com.oracle.truffle.api.TruffleContext;
+import com.oracle.truffle.api.TruffleSafepoint;
 import org.graalvm.polyglot.Context;
 import org.graalvm.polyglot.PolyglotException;
 import com.jsmacrosce.PrioryFiFoTaskQueue;
@@ -10,6 +13,7 @@ import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.language.BaseScriptContext;
 
 import java.io.File;
+import java.util.concurrent.locks.ReentrantLock;
 
 /** Holds the runtime context and task queue for a Graal script. Scripts obtain it from the {@code context} global:
  * <pre>
@@ -21,6 +25,11 @@ import java.io.File;
 public class GraalScriptContext extends BaseScriptContext<Context> {
     /** Live per-context queue of wrapped threads, ordered using their stored priorities. */
     public final PrioryFiFoTaskQueue<WrappedThread> tasks = new PrioryFiFoTaskQueue<>(GraalScriptContext::getThreadPriority);
+
+    // The queue determines whose turn it is. During cancellation Truffle wakes suspended
+    // calls together, so they still need exclusive access while unwinding outside queue order.
+    private final ReentrantLock runtimeLock = new ReentrantLock();
+    private TruffleContext truffleContext;
 
     /** Initializes the context with its owner and optional triggering event and script file.
      * @param runner owning core
@@ -35,9 +44,11 @@ public class GraalScriptContext extends BaseScriptContext<Context> {
      * calls this for the published runtime, and for a runtime built after the context closed. */
     @Override
     protected void closeRuntime(Context ctx) {
-        if (ctx != null) {
-            ctx.close(true);
-        }
+        if (ctx == null) return;
+        // A script can stop itself. Graal leaves its entry during close and waits for
+        // suspended calls, which need the lock to re-enter and unwind.
+        if (runtimeLock.isHeldByCurrentThread()) runtimeLock.unlock();
+        ctx.close(true);
     }
 
     /**
@@ -90,24 +101,59 @@ public class GraalScriptContext extends BaseScriptContext<Context> {
                 && failure.getMessage().startsWith("Context execution was cancelled");
     }
 
-    /**
-     * Enters the runtime for a queued task. Closing the context interrupts queued threads, so a
-     * thread waking from {@code wrapSleep} can reach the entry after the runtime was closed while
-     * another thread is still unwinding the stop. Graal reports that as concurrent access; it is
-     * the stop, so report the closed context instead.
-     */
+    /** Enters the runtime for the current task. A concurrent stop can close the runtime
+     * between selecting the task and entering it. */
     public void enterRuntime() {
-        if (isContextClosed()) {
-            throw new BaseScriptContext.ScriptContextClosedException("Context closed");
-        }
+        if (isContextClosed()) throw new ScriptContextClosedException("Context closed");
+        runtimeLock.lock();
         try {
+            if (closed) throw new ScriptContextClosedException("Context closed");
             getContext().enter();
-        } catch (PolyglotException | IllegalStateException failure) {
-            if (isContextClosed()) {
-                throw new BaseScriptContext.ScriptContextClosedException("Context closed");
+        } catch (Throwable failure) {
+            runtimeLock.unlock();
+            if (closed && (failure instanceof PolyglotException || failure instanceof IllegalStateException)) {
+                throw new ScriptContextClosedException("Context closed");
             }
             throw failure;
         }
+    }
+
+    @DocletIgnore
+    public void leaveRuntime() {
+        // A self-stop already released the lock and left the context.
+        if (!runtimeLock.isHeldByCurrentThread()) return;
+        try {
+            getContext().leave();
+        } catch (IllegalStateException alreadyLeft) {
+            if (!closed) throw alreadyLeft;
+        } finally {
+            runtimeLock.unlock();
+        }
+    }
+
+    @DocletIgnore
+    public void finishTask() {
+        synchronized (tasks) {
+            WrappedThread head = tasks.peek();
+            if (head != null && head.thread == Thread.currentThread()) {
+                advanceQueue();
+            } else {
+                // Cancellation can finish a queued task before its turn.
+                for (WrappedThread task : tasks) {
+                    if (task.thread == Thread.currentThread()) {
+                        tasks.remove(task);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private WrappedThread advanceQueue() {
+        WrappedThread current = tasks.poll();
+        WrappedThread next = tasks.peek();
+        if (next != null) next.notifyReady();
+        return current;
     }
 
     /** Selects a queue priority from a wrapped thread's stored priority.
@@ -137,51 +183,77 @@ public class GraalScriptContext extends BaseScriptContext<Context> {
         tasks.add(w);
     }
 
-    /** Runs a potentially blocking operation through the task-queue scheduling path without changing its priority.
-     * @param sleep operation that may block and throw {@code InterruptedException}
+    /** Lets other tasks run while this task waits, keeping its current priority.
+     * @param sleep blocking Java operation that must not call back into the script
      */
     @Override
     public void wrapSleep(SleepRunnable sleep) throws InterruptedException {
         wrapSleep(0, sleep);
     }
 
-    /** Leaves the Graal runtime, polls the queue head and signals the next entry, if present, before running the operation.
-     * After the operation, a new wrapper for the calling thread is enqueued with the polled entry's stored priority
-     * plus {@code changePriority}, using Java integer arithmetic. It waits if the queue head then belongs to another
-     * thread. Runtime re-entry is attempted in the outer {@code finally} block after a successful leave.
-     * This requires an assigned, entered runtime and a suitable queue head; the method does not verify that the
-     * polled entry belongs to the caller. If the operation or wait is interrupted, this method does not remove the
-     * newly enqueued entry.
-     * @param changePriority adjustment added to the polled entry's stored priority for the new entry
-     * @param sleep operation to run while the runtime is left; it may block and throw {@code InterruptedException}
+    /** Lets other tasks run while this task waits. The calling task rejoins the queue
+     * at its adjusted priority before resuming, even if the operation was interrupted.
+     * Cancellation can bypass the queue to let the script shut down.
+     * @param changePriority amount added to the current priority using Java integer arithmetic
+     * @param sleep blocking Java operation that must not call back into the script
      */
     public void wrapSleep(int changePriority, SleepRunnable sleep) throws InterruptedException {
-        getContext().leave();
-        try {
-            assert tasks.peek() != null;
-            // remove self from queue
-            WrappedThread current = tasks.poll();
-            WrappedThread next = tasks.peek();
-            if (next != null) {
-                next.notifyReady();
-            }
-
+        if (isContextClosed()) throw new ScriptContextClosedException("Context closed");
+        if (!runtimeLock.isHeldByCurrentThread()) throw new IllegalStateException("No active script task");
+        if (truffleContext == null) {
+            truffleContext = ScriptTaskInstrument.currentContext(getContext().getEngine());
+        }
+        SleepInterrupter interrupter = new SleepInterrupter();
+        Boolean completed = truffleContext.leaveAndEnter(null, interrupter, operation -> {
+            WrappedThread current = advanceQueue();
+            runtimeLock.unlock();
             try {
-                sleep.run();
+                operation.run();
             } finally {
-                // put self at back of the queue
-                WrappedThread wt = new WrappedThread(Thread.currentThread(), current.priority + changePriority);
-                tasks.add(wt);
-
-                // wait to be at the front of the queue again
-                assert tasks.peek() != null;
-                if (tasks.peek().thread != Thread.currentThread()) {
-                    wt.waitUntilReady();
-                }
+                resumeTask(current.priority + changePriority, interrupter);
             }
-        } finally {
-            enterRuntime();
+            return true;
+        }, sleep);
+        // Truffle restores the interrupt flag on an ordinary Java interruption. Consume
+        // it when translating back to InterruptedException so the next wait can proceed.
+        if (completed == null) {
+            Thread.interrupted();
+            throw new InterruptedException();
         }
     }
 
+    private void resumeTask(int priority, SleepInterrupter interrupter) throws InterruptedException {
+        try {
+            WrappedThread task = new WrappedThread(Thread.currentThread(), priority);
+            tasks.add(task);
+            // An ordinary interrupt must not let a task run ahead of the queue. Only Truffle
+            // knows when it is safe to bypass a task that is itself waiting in close(true).
+            boolean interrupted = false;
+            while (tasks.peek() != task && !interrupter.interruptedByTruffle) {
+                try {
+                    task.waitUntilReady();
+                } catch (InterruptedException e) {
+                    interrupted = true;
+                }
+            }
+            if (interrupted) throw new InterruptedException();
+        } finally {
+            runtimeLock.lock();
+        }
+    }
+
+    private static final class SleepInterrupter implements TruffleSafepoint.Interrupter {
+        private volatile boolean interruptedByTruffle;
+
+        @Override
+        public void interrupt(Thread thread) {
+            interruptedByTruffle = true;
+            THREAD_INTERRUPT.interrupt(thread);
+        }
+
+        @Override
+        public void resetInterrupted() {
+            THREAD_INTERRUPT.resetInterrupted();
+        }
+    }
 }

@@ -42,6 +42,7 @@ dependencies {
     // Graal core dependencies - these get embedded
     api(libs.graal.sdk)
     implementation(libs.graal.truffle.api)
+    annotationProcessor(libs.graal.truffle.processor)
     implementation(libs.graal.regex)
     implementation(libs.graal.polyglot)
 

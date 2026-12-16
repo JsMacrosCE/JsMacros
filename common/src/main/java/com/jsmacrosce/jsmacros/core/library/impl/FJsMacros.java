@@ -915,7 +915,7 @@ public class FJsMacros extends PerExecLibrary {
         final BaseEvent[] ev = {null};
         // create a new event container so we can actually release joined events
         EventContainer<?>[] ctxCont = new EventContainer[]{new EventContainer<>(ctx)};
-        ctx.wrapSleep(() -> {
+        {
             if (!runner.eventRegistry.events.contains(event)) {
                 throw new IllegalArgumentException(String.format("Event \"%s\" not found, if it's a custom event register it with 'event.registerEvent()' first.", event));
             }
@@ -1017,9 +1017,9 @@ public class FJsMacros extends PerExecLibrary {
             // set the new EventContainer's lock
             ctxCont[0].setLockThread(th);
 
-            // waits for event
+            // The hook and filter need an active script context. Yield only while waiting for an arrival.
             while (!done[0]) {
-                lock.acquire();
+                ctx.wrapSleep(lock::acquire);
                 try {
                     // check the filter
                     done[0] = filter == null || filter.test(ev[0]);
@@ -1030,8 +1030,7 @@ public class FJsMacros extends PerExecLibrary {
                     lock2.release();
                 }
             }
-
-        });
+        }
         // returns new context and event value to the user so they can release joined stuff early
         BaseEvent eventValue = ev[0];
         boolean deliveryJoined = eventValue != null && requestJoined && runner.eventRegistry.isJoinable(eventValue);

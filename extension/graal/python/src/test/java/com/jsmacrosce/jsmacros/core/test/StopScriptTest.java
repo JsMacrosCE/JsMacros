@@ -27,6 +27,34 @@ class StopScriptTest extends BaseTest {
     }
 
     @Test
+    void selfStopWhilePythonCallbackSleeps() throws InterruptedException {
+        Core<ProfileStub, EventRegistryStub> core = CoreInstanceCreator.createCore();
+        core.profile.errors.clear();
+        EventCustom event = new EventCustom(core, "test");
+        EventContainer<?> run = core.exec("py", """
+                import java
+                def worker():
+                    event.putObject("worker", java.type("java.lang.Thread").currentThread())
+                    Time.sleep(60000)
+                    event.putString("after", "unexpected")
+                JavaWrapper.methodToJavaAsync(worker).run()
+                while event.getObject("worker") is None:
+                    JavaWrapper.deferCurrentTask()
+                JsMacros.stopScript()
+                """, null, event, null, null);
+        Thread main = run.getCtx().getMainThread();
+        main.join(10000);
+        assertFalse(main.isAlive());
+        Thread worker = (Thread) event.getObject("worker");
+        assertNotNull(worker);
+        worker.join(10000);
+        assertFalse(worker.isAlive());
+        assertNull(event.getString("after"));
+        assertTrue(run.getCtx().isContextClosed());
+        assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
+    }
+
+    @Test
     void stopsTheCurrentPythonRunAndItsListener() throws InterruptedException {
         Core<ProfileStub, EventRegistryStub> core = CoreInstanceCreator.createCore();
         String name = "StopScriptTestPython";

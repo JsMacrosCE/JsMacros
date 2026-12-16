@@ -35,10 +35,8 @@ val filteredEmbedFiles = providers.provider {
 
     embedDeps.resolvedConfiguration.resolvedArtifacts
         .map(ResolvedArtifact::getFile)
-        // A POM-packaged platform module (llvm-native-community) resolves to a .pom here; that
-        // file is dependency metadata, not a classpath archive, so it must not be embedded or
-        // declared. The loader treats every declared dependency as a jar and rejects the extension
-        // otherwise. The module's actual jars arrive through its transitive dependencies.
+        // The loader opens every declared dependency as a JAR. Modules such as llvm-native
+        // resolve to a POM here, so include only the JARs they pull in.
         .filter { it.name.endsWith(".jar") }
         .filter { it.name !in parentNames }
 }
@@ -56,10 +54,10 @@ dependencies {
     implementation(libs.graal.llvm.runtime)
 
     // Embed GraalPython dependencies
-    add(embedDeps.name, libs.graal.python.community)
+    add(embedDeps.name, libs.graal.python.runtime)
     add(embedDeps.name, libs.graal.python.language)
     add(embedDeps.name, libs.graal.python.resources)
-    add(embedDeps.name, libs.graal.llvm.community)
+    add(embedDeps.name, libs.graal.llvm.runtime)
     add(embedDeps.name, libs.graal.llvm.api)
 
     // Test dependencies

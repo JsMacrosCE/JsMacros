@@ -50,7 +50,6 @@ dependencies {
     implementation(libs.graal.js.runtime)
 
     // Embed GraalJS dependencies
-    add(embedDeps.name, libs.graal.truffle.enterprise)
     add(embedDeps.name, libs.graal.js.language)
     add(embedDeps.name, libs.graal.truffle.runtime)
     add(embedDeps.name, libs.graal.truffle.compiler)
