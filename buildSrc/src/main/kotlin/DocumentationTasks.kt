@@ -39,7 +39,7 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
     val indexUrls = mapOf(
         "java-21" to "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "java-25" to "https://docs.oracle.com/en/java/javase/25/docs/api/",
-        "slf4j-2.0.17" to "https://www.slf4j.org/apidocs-2.0.17/",
+        "slf4j-2.0.20" to "https://www.slf4j.org/apidocs-2.0.20/",
         "nv-websocket-client" to "https://takahikokawasaki.github.io/nv-websocket-client/"
     )
     tasks.register("refreshExternalJavadoc") {
@@ -134,7 +134,7 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                     (options as CoreJavadocOptions).addStringOption("mcv", minecraft)
                     (options as CoreJavadocOptions).addStringOption("mcsrcv", minecraftSourceVersion)
                     val jdk = "java-${java.toolchain.languageVersion.get().asInt()}"
-                    for (name in listOf(jdk, "slf4j-2.0.17", "nv-websocket-client")) {
+                    for (name in listOf(jdk, "slf4j-2.0.20", "nv-websocket-client")) {
                         val directory = indexes.resolve(name)
                         inputs.dir(directory)
                         (options as StandardJavadocDocletOptions).linksOffline(indexUrls.getValue(name), directory.path)

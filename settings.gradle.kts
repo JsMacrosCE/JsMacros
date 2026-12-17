@@ -44,9 +44,9 @@ pluginManagement {
 
     plugins {
         // see https://fabricmc.net/develop/
-        id("fabric-loom") version "1.20.0-alpha.37" apply false
+        id("fabric-loom") version "1.20.2" apply false
         // see https://projects.neoforged.net/neoforged/moddevgradle
-        id("net.neoforged.moddev") version "2.0.147" apply false
+        id("net.neoforged.moddev") version "2.0.151" apply false
     }
 }
 

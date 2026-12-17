@@ -2,7 +2,7 @@
 # mappings and Mod Menu versions belong in versions/<minecraft>/gradle.properties.
 [versions]
 prism4j = "2.0.0"
-joor = "0.9.15"
+joor = "0.9.17"
 nv-websocket = "2.14"
 javassist = "3.30.2-GA"
 mixinextras = "0.3.5"
@@ -13,12 +13,12 @@ stonecutter = "0.8.4"
 asm = "9.6"
 # Test and build tooling inspect Java 25 class files; production stays on asm 9.6.
 asm-tooling = "9.10.1"
-gson = "2.14.0"
-commons-io = "2.17.0"
-fletching = "0.1.0-alpha.22"
+gson = "2.15.0"
+commons-io = "2.22.0"
+fletching = "0.1.0-alpha.23"
 
 [libraries]
-mixin = { module = "org.spongepowered:mixin", version = "0.8.5" }
+mixin = { module = "org.spongepowered:mixin", version = "0.8.7" }
 mixinextras = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixinextras" }
 asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
 asm-tooling-core = { module = "org.ow2.asm:asm", version.ref = "asm-tooling" }
@@ -29,16 +29,16 @@ joor = { module = "org.jooq:joor", version.ref = "joor" }
 nv-websocket = { module = "com.neovisionaries:nv-websocket-client", version.ref = "nv-websocket" }
 javassist = { module = "org.javassist:javassist", version.ref = "javassist" }
 
-slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.16" }
+slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.20" }
 # Keep Guava 31.1: the extension's version must align with NeoForge.
 guava-extension = { module = "com.google.guava:guava", version = "31.1-jre" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
-fastutil = { module = "it.unimi.dsi:fastutil", version = "8.5.15" }
+fastutil = { module = "it.unimi.dsi:fastutil", version = "8.5.19" }
 junit-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
 junit-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.8.1" }
-jetbrains-annotations = { module = "org.jetbrains:annotations", version = "20.1.0" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version = "26.1.0" }
 
 graal-sdk = { module = "org.graalvm.sdk:graal-sdk", version.ref = "graal" }
 graal-collections = { module = "org.graalvm.sdk:collections", version.ref = "graal" }
@@ -70,4 +70,4 @@ ksp = { id = "com.google.devtools.ksp", version = "2.2.10-2.0.2" }
 fletching-common = { id = "dev.kikugie.fletching-table", version.ref = "fletching" }
 fletching-fabric = { id = "dev.kikugie.fletching-table.fabric", version.ref = "fletching" }
 fletching-neoforge = { id = "dev.kikugie.fletching-table.neoforge", version.ref = "fletching" }
-mod-publish = { id = "me.modmuss50.mod-publish-plugin", version = "2.2.0" }
+mod-publish = { id = "me.modmuss50.mod-publish-plugin", version = "2.2.1" }
