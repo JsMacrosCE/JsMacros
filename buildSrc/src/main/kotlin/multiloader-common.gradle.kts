@@ -13,7 +13,7 @@ plugins {
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
 val minecraft_target = commonMod.target
-val java_version = commonMod.prop("java_version")
+val java_version = commonMod.javaVersion.toString()
 
 val fabric_minecraft_version_range = commonMod.propOrNull("fabric_minecraft_version_range") ?: minecraft_version
 val neoforge_minecraft_version_range = commonMod.propOrNull("neoforge_minecraft_version_range") ?: "[$minecraft_version]"

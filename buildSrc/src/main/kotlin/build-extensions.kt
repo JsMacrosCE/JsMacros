@@ -71,19 +71,27 @@ value class ModData(private val project: Project) {
     val modId: String get() = prop("mod_id")
 
     /**
+     * Java language version required by the Minecraft target.
+     *
+     * Mojang's version metadata requires Java 21 for 1.21.x and Java 25 from 26.1. Shared
+     * extension artifacts intentionally stay on Java 21 instead of using this property.
+     */
+    val javaVersion: Int
+        get() = if (project.stonecutterBuild.eval(target, ">=26.1")) 25 else 21
+
+    /**
      * File name of the access widener the Fabric loader consumes, relative to
      * `common/src/main/resources/accesswideners/`.
      *
      * Minecraft ships unobfuscated from 26.1, where Loom applies the widener with
      * `readOfficial` and rejects any namespace other than `official`. Older versions are remapped
-     * and need `named`. The namespace is declared per version as `access_widener_namespace`
-     * rather than inferred here, because Fletching-Table's AW lexer only understands
-     * `named`/`intermediary`: the AW->AT conversion feeding NeoForge still needs its own `named`
-     * copy, so the two files cannot be merged.
+     * and need `named`. The AW->AT conversion feeding NeoForge still uses the non-suffixed
+     * `named` copy because Fletching-Table's AW lexer cannot parse `official`, so 26.1+ keeps both
+     * files.
      */
     val fabricAccessWidener: String
         get() {
-            val namespace = propOrNull("access_widener_namespace") ?: "named"
+            val namespace = if (project.stonecutterBuild.eval(target, ">=26.1")) "official" else "named"
             val suffix = if (namespace == "named") "" else "-$namespace"
             return "$target-${prop("mod_id")}$suffix.accesswidener"
         }
