@@ -153,8 +153,21 @@ const next = JsMacros.waitForEvent(
 );
 ```
 
-There is no timeout. If the event never arrives, the script waits until it is
-cancelled or the context closes.
+The listener is ready before the optional last callback runs. A synchronous
+action in that callback can trigger the very event you are waiting for. The
+waiting script checks candidates in arrival order. Its predicate has read-only
+access, even for a joined wait. Each candidate refers to the original event, so
+reusing a custom event can change what a delayed predicate sees.
+
+There is no timeout for the next arrival. A joined delivery's watchdog includes
+time spent waiting for and running the predicate. Removing the listener interrupts
+the wait at its next check and releases pending deliveries.
+
+A filtered wait or one requesting joined handling can queue up to 1,024 arrivals
+while the script is busy. If another arrives while the queue is full, the wait
+releases its deliveries and throws an error naming the event and the limit.
+Keep predicates short, particularly for packets. An unfiltered read-only wait
+only keeps the first arrival.
 
 ## Filters
 

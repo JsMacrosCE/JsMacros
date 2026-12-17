@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import com.jsmacrosce.doclet.DocletCategory;
 import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.core.Core;
-import com.jsmacrosce.jsmacros.core.EventLockWatchdog;
+import com.jsmacrosce.jsmacros.core.event.EventDispatch;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.BaseEventRegistry;
 import com.jsmacrosce.jsmacros.core.event.IEventListener;
@@ -18,6 +18,8 @@ import com.jsmacrosce.jsmacros.core.library.impl.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 
@@ -37,6 +39,29 @@ public abstract class BaseProfile {
      * This mutable set is neither a thread stack nor a record of all running threads.
      */
     public final Set<Thread> joinedThreadStack = Collections.synchronizedSet(new HashSet<>());
+
+    // Preserve an existing dependency (including a thread marked by the host)
+    // when nested or overlapping deliveries release in either order.
+    private final Map<Thread, Set<EventContainer<?>>> mainWaits = new HashMap<>();
+
+    @DocletIgnore
+    public void joinMain(Thread thread, EventContainer<?> owner) {
+        synchronized (joinedThreadStack) {
+            if (!mainWaits.containsKey(thread) && !joinedThreadStack.add(thread)) return;
+            mainWaits.computeIfAbsent(thread, ignored -> new HashSet<>()).add(owner);
+        }
+    }
+
+    @DocletIgnore
+    public void leaveMain(Thread thread, EventContainer<?> owner) {
+        synchronized (joinedThreadStack) {
+            Set<EventContainer<?>> owners = mainWaits.get(thread);
+            if (owners != null && owners.remove(owner) && owners.isEmpty()) {
+                mainWaits.remove(thread);
+                joinedThreadStack.remove(thread);
+            }
+        }
+    }
 
     /** Current profile name, or {@code null} until one is assigned; this name is used as the save key. */
     public String profileName;
@@ -133,95 +158,43 @@ public abstract class BaseProfile {
     public void triggerEvent(BaseEvent event) {
         event.beginDispatch(Thread.currentThread());
         try {
-            boolean joinedMain = checkJoinedThreadStack();
-            boolean joinable = runner.eventRegistry.isJoinable(event);
-            if (event instanceof EventCustom custom) {
-                for (IEventListener macro : runner.eventRegistry.getListeners(custom.eventName)) {
-                    if (macro.joinRequested() && joinable) {
-                        runJoinedEventListener(event, joinedMain, macro);
-                    } else {
-                        triggerReadOnly(event, macro);
-                    }
-                }
-
-                if (!runner.config.getOptions(CoreConfigV2.class).anythingIgnored.contains(custom.eventName)) {
-                    for (IEventListener macro : runner.eventRegistry.getListeners("ANYTHING")) {
-                        if (macro.joinRequested() && joinable) {
-                            runJoinedEventListener(event, joinedMain, macro);
-                        } else {
-                            triggerReadOnly(event, macro);
-                        }
-                    }
-                }
-            } else {
-                String eventName = event.getEventName();
-                for (IEventListener macro : runner.eventRegistry.getListeners(eventName)) {
-                    if (macro.joinRequested() && joinable) {
-                        runJoinedEventListener(event, joinedMain, macro);
-                    } else {
-                        triggerReadOnly(event, macro);
-                    }
-                }
-
-                if (!runner.config.getOptions(CoreConfigV2.class).anythingIgnored.contains(eventName)) {
-                    for (IEventListener macro : runner.eventRegistry.getListeners("ANYTHING")) {
-                        if (macro.joinRequested() && joinable) {
-                            runJoinedEventListener(event, joinedMain, macro);
-                        } else {
-                            triggerReadOnly(event, macro);
-                        }
-                    }
-                }
+            String name = event instanceof EventCustom custom ? custom.eventName : event.getEventName();
+            dispatch(name, event);
+            if (!runner.config.getOptions(CoreConfigV2.class).anythingIgnored.contains(name)) {
+                dispatch("ANYTHING", event);
             }
         } finally {
             event.endDispatch();
         }
     }
 
-    /** Runs a listener that did not request joined handling. The delivery is marked read-only for
-     * synchronous third-party listeners; built-in listeners set their own marker around the actual
-     * callback, which may run later on another thread. */
-    private void triggerReadOnly(BaseEvent event, IEventListener macroListener) {
-        event.beginDelivery(null, false);
-        try {
-            macroListener.trigger(event);
-        } finally {
-            event.endDelivery();
+    private void dispatch(String name, BaseEvent event) {
+        for (IEventListener listener : runner.eventRegistry.getListeners(name)) {
+            if (listener.joinRequested() && runner.eventRegistry.isJoinable(event)) {
+                runJoinedEventListener(event, checkJoinedThreadStack(), listener);
+            } else {
+                // Third-party listeners can run synchronously on the raising thread.
+                event.beginDelivery(null, false);
+                try {
+                    listener.dispatch(EventDispatch.direct(event, false));
+                } finally {
+                    event.endDelivery(null);
+                }
+            }
         }
     }
 
-    protected void runJoinedEventListener(BaseEvent event, boolean joinedMain, IEventListener macroListener) {
-        if (macroListener instanceof FJsMacros.ScriptEventListener) {
-            BaseScriptContext<?> ctx = ((FJsMacros.ScriptEventListener) macroListener).getCtx();
-            if (ctx != null && ctx.getBoundThreads().contains(Thread.currentThread()) && !ctx.isMultiThreaded()) {
-                if (!macroListener.joinRequested()) {
-                    ((FJsMacros.ScriptEventListener) macroListener).triggerInline(event);
-                    return;
-                }
-                throw new IllegalThreadStateException("Cannot join " + macroListener + " on same context as it's creation.");
+    protected void runJoinedEventListener(BaseEvent event, boolean joinedMain, IEventListener listener) {
+        if (listener instanceof FJsMacros.ScriptEventListener script) {
+            BaseScriptContext<?> ctx = script.getCtx();
+            if (ctx != null && !ctx.isMultiThreaded() && ctx.getBoundThreads().contains(Thread.currentThread())) {
+                throw new IllegalThreadStateException("Cannot join " + listener + " on its own context.");
             }
         }
-        EventContainer<?> t = macroListener.trigger(event);
-        if (t == null) {
-            return;
-        }
-        try {
-            synchronized (t) {
-                if (!t.isLocked()) return;
-                t.setJoined(true);
-                // A queued wait binds its thread when filtering begins. An earlier
-                // delivery may still own the thread until then.
-                if (joinedMain && t.getLockThread() != null) {
-                    joinedThreadStack.add(t.getLockThread());
-                }
-                EventLockWatchdog.startWatchdog(t, macroListener, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-                while (t.isLocked()) t.awaitLock(null);
-            }
-        } catch (InterruptedException interrupted) {
-            // Once dispatch resumes, the listener must lose write access to this event.
-            t.releaseLock();
-            Thread.currentThread().interrupt();
-        }
+        EventDispatch dispatch = new EventDispatch(event, true, joinedMain, listener,
+                runner.config.getOptions(CoreConfigV2.class).maxLockTime);
+        EventContainer<?> handle = listener.dispatch(dispatch);
+        if (handle != null) handle.awaitDispatch();
     }
 
     /** Initializes registries, then loads or creates the default profile.

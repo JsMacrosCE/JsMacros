@@ -202,18 +202,9 @@ public class GraalLanguageDefinition extends BaseLanguage<Context, GraalScriptCo
             }
         }
         final Context con = buildContext(ctx.getCtx().getContainedFolder(), lang, conf.extraLangOptions.getOrDefault(lang, new LinkedHashMap<>()), globals, lib);
-        try {
-            ctx.getCtx().setContext(con);
-            ctx.getCtx().enterRuntime();
-            assert ctx.getCtx().getFile() != null;
-            con.eval(Source.newBuilder(lang, ctx.getCtx().getFile()).build());
-        } finally {
-            try {
-                ctx.getCtx().leaveRuntime();
-            } finally {
-                ctx.getCtx().finishTask();
-            }
-        }
+        ctx.getCtx().setContext(con);
+        Source source = Source.newBuilder(lang, ctx.getCtx().getFile()).build();
+        ctx.getCtx().runTask(5, () -> con.eval(source));
     }
 
     @Override
@@ -243,21 +234,11 @@ public class GraalLanguageDefinition extends BaseLanguage<Context, GraalScriptCo
             }
         }
         final Context con = buildContext(ctx.getCtx().getContainedFolder(), lang, conf.extraLangOptions.getOrDefault(lang, new LinkedHashMap<>()), globals, lib);
-        try {
-            ctx.getCtx().setContext(con);
-            ctx.getCtx().enterRuntime();
-            if (ctx.getCtx().getFile() != null) {
-                con.eval(Source.newBuilder(lang, ctx.getCtx().getFile()).content(script).build());
-            } else {
-                con.eval(lang, script);
-            }
-        } finally {
-            try {
-                ctx.getCtx().leaveRuntime();
-            } finally {
-                ctx.getCtx().finishTask();
-            }
-        }
+        ctx.getCtx().setContext(con);
+        File file = ctx.getCtx().getFile();
+        Source source = file == null ? Source.newBuilder(lang, script, "Unnamed").buildLiteral()
+                : Source.newBuilder(lang, file).content(script).build();
+        ctx.getCtx().runTask(5, () -> con.eval(source));
     }
 
     @Override

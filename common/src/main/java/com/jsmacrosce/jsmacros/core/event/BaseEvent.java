@@ -51,7 +51,7 @@ public class BaseEvent {
     private final Thread creatorThread = Thread.currentThread();
     private volatile boolean hasDispatched;
 
-    private record Delivery(@Nullable EventContainer<?> container, boolean joined) {}
+    private record Delivery(@Nullable EventContainer<?> container, boolean joined, boolean untilRelease) {}
 
     /**
      * Sets the core through which this event is dispatched.
@@ -95,24 +95,12 @@ public class BaseEvent {
      * @since 2.2.0
      */
     public final boolean canModify() {
-        ArrayDeque<Delivery> stack = delivery.get();
-        if (stack != null) {
-            for (Delivery current : stack) {
-                if (current.joined() && current.container() != null) {
-                    if (current.container().isLocked()) {
-                        return true;
-                    }
-                    // releaseLock() can run on another thread, which cannot reach this thread's
-                    // marker stack. Ignore the released marker rather than let it hide creator
-                    // access; endDelivery() removes it if the owner thread gets the chance.
-                    continue;
-                }
-                return false;
-            }
-        }
-        if (!hasDispatched) {
-            return true;
-        }
+        return canModify(effectiveDelivery());
+    }
+
+    private boolean canModify(@Nullable Delivery current) {
+        if (current != null) return current.joined() && current.container() != null;
+        if (!hasDispatched && delivery.get() == null) return true;
         ArrayDeque<Thread> dispatchStack = dispatches.get();
         if (dispatchStack != null && !dispatchStack.isEmpty()) {
             return true;
@@ -165,12 +153,23 @@ public class BaseEvent {
     @ApiStatus.Internal
     @DocletIgnore
     public final void beginDelivery(@Nullable EventContainer<?> container, boolean joined) {
+        pushDelivery(new Delivery(container, joined, joined));
+    }
+
+    // A read-only callback or predicate stays read-only until it returns. A wait
+    // result instead gives the creator back its normal rights on release.
+    @DocletIgnore
+    public final void beginWaitResult(EventContainer<?> handle) {
+        pushDelivery(new Delivery(handle, handle.isJoined(), true));
+    }
+
+    private void pushDelivery(Delivery marker) {
         ArrayDeque<Delivery> stack = delivery.get();
         if (stack == null) {
             stack = new ArrayDeque<>();
             delivery.set(stack);
         }
-        stack.push(new Delivery(container, joined));
+        stack.push(marker);
     }
 
     /** Clears the current thread's innermost delivery marker. Internal listener hook. */
@@ -254,33 +253,30 @@ public class BaseEvent {
      */
     @DocletIgnore
     protected final <T> T modifyValue(String action, Supplier<T> write) {
-        EventContainer<?> container = lockedContainer();
-        if (container == null) {
-            assertCanModify(action);
-            return write.get();
-        }
-        synchronized (container) {
-            assertCanModify(action);
-            return write.get();
+        while (true) {
+            Delivery current = effectiveDelivery();
+            if (!canModify(current)) throw denied(action);
+            if (current == null) return write.get();
+            EventContainer<?> container = current.container();
+            synchronized (container) {
+                // A remote release may have exposed an outer joined delivery.
+                // Select its lock before relying on its permission.
+                if (container.isLocked()) return write.get();
+            }
         }
     }
 
-    /** Returns the innermost joined delivery's container while its lock is held, or {@code null}
-     * when an outer marker is read-only or no delivery is joined and locked. */
+    // Remote release cannot pop this task's markers. Look through revoked
+    // deliveries so a nested dispatch can still use its outer lock.
     @Nullable
-    private EventContainer<?> lockedContainer() {
+    private Delivery effectiveDelivery() {
         ArrayDeque<Delivery> stack = delivery.get();
-        if (stack == null) {
-            return null;
-        }
-        for (Delivery current : stack) {
-            if (current.joined() && current.container() != null) {
-                if (current.container().isLocked()) {
-                    return current.container();
+        if (stack != null) {
+            for (Delivery marker : stack) {
+                if (!marker.untilRelease() || marker.container() == null || marker.container().isLocked()) {
+                    return marker;
                 }
-                continue;
             }
-            return null;
         }
         return null;
     }
@@ -292,17 +288,18 @@ public class BaseEvent {
     @ApiStatus.Internal
     @DocletIgnore
     protected final void assertCanModify(String action) {
+        if (!canModify()) throw denied(action);
+    }
+
+    private IllegalStateException denied(String action) {
         Delivery current = currentDelivery();
-        if (canModify()) {
-            return;
-        }
         if (current != null && !current.joined()) {
-            throw new IllegalStateException(action + "() requires joined handling. Enable Joined on the trigger or pass true to JsMacros.on(event, true, callback); a non-joined listener receives a read-only event and cannot change it.");
+            return new IllegalStateException(action + "() requires joined handling. Enable Joined on the trigger or pass true to JsMacros.on(event, true, callback); a non-joined listener receives a read-only event and cannot change it.");
         }
         if (current != null) {
-            throw new IllegalStateException(action + "() cannot run after the event lock is released. Cancel or change the event before calling context.releaseLock().");
+            return new IllegalStateException(action + "() cannot run after the event lock is released. Cancel or change the event before calling context.releaseLock().");
         }
-        throw new IllegalStateException(action + "() is only available from a joined listener while the event is being dispatched.");
+        return new IllegalStateException(action + "() is only available from a joined listener while the event is being dispatched.");
     }
 
     /**

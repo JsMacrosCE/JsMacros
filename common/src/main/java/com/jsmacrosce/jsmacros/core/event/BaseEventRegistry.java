@@ -8,6 +8,7 @@ import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.event.impl.EventCustom;
 import com.jsmacrosce.jsmacros.core.library.impl.FJsMacros;
+import com.jsmacrosce.jsmacros.core.library.impl.ScriptRegistration;
 
 import java.util.*;
 
@@ -106,9 +107,18 @@ public abstract class BaseEventRegistry {
      * removed, {@code false} if it was not there to begin with.
      * @since 1.2.3
      */
-    public synchronized boolean removeListener(String event, IEventListener listener) {
-        listeners.putIfAbsent(event, new LinkedHashSet<>());
-        return listeners.get(event).remove(listener);
+    public boolean removeListener(String event, IEventListener listener) {
+        synchronized (this) {
+            if (!listeners.computeIfAbsent(event, ignored -> new LinkedHashSet<>()).remove(listener)) return false;
+        }
+        if (listener instanceof ScriptRegistration registration) registration.removed();
+        return true;
+    }
+
+    @DocletIgnore
+    public synchronized boolean contains(String event, IEventListener listener) {
+        Set<IEventListener> registered = listeners.get(event);
+        return registered != null && registered.contains(listener);
     }
 
     /**
@@ -123,13 +133,19 @@ public abstract class BaseEventRegistry {
      */
     @DocletIgnore
     @Deprecated
-    public synchronized boolean removeListener(IEventListener listener) {
-        for (Set<IEventListener> listeners : listeners.values()) {
-            if (listeners.contains(listener)) {
-                return listeners.remove(listener);
+    public boolean removeListener(IEventListener listener) {
+        synchronized (this) {
+            boolean removed = false;
+            for (Set<IEventListener> group : listeners.values()) {
+                if (group.remove(listener)) {
+                    removed = true;
+                    break;
+                }
             }
+            if (!removed) return false;
         }
-        return false;
+        if (listener instanceof ScriptRegistration registration) registration.removed();
+        return true;
     }
 
     /**

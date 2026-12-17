@@ -17,10 +17,14 @@ import com.jsmacrosce.jsmacros.test.stubs.CoreInstanceCreator;
 import com.jsmacrosce.jsmacros.test.stubs.EventRegistryStub;
 import com.jsmacrosce.jsmacros.test.stubs.ProfileStub;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -61,7 +65,11 @@ class StopScriptTest extends BaseTest {
     private void awaitThread(Thread thread) throws InterruptedException {
         assertNotNull(thread);
         thread.join(10000);
-        assertFalse(thread.isAlive(), "script did not finish");
+        assertFalse(thread.isAlive(), () -> "script did not finish: " + thread + " "
+                + java.util.Arrays.toString(thread.getStackTrace()) + " " + core.getContexts().stream()
+                .map(ctx -> "owners=" + ctx.getBoundThreads() + ", deliveries=" + ctx.getBoundEvents()
+                        + ", active=" + (ctx instanceof GraalScriptContext graal
+                        ? Optional.ofNullable(graal.tasks.peek()).map(entry -> entry.thread).orElse(null) : null)).toList());
     }
 
     private void stopExternally(EventContainer<?> run) throws Exception {
@@ -76,6 +84,58 @@ class StopScriptTest extends BaseTest {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (thread.getState() != Thread.State.TIMED_WAITING && System.nanoTime() < deadline) Thread.sleep(5);
         assertEquals(Thread.State.TIMED_WAITING, thread.getState());
+    }
+
+    @Test
+    void externalScriptStopRespectsServiceOwnership(@TempDir Path temp) throws Exception {
+        String trigger = "SharedServiceListener";
+        core.eventRegistry.addEvent(trigger);
+        var result = new EventCustom(core, "result");
+        var parent = core.exec("js", """
+                event.putObject("callback", JavaWrapper.methodToJava(() => event.putString("called", "yes")));
+                """, null, result, null, null);
+        awaitThread(parent.getLockThread());
+        try {
+            for (boolean all : new boolean[]{false, true}) {
+                String name = "SharedService" + all;
+                Path script = temp.resolve("service.js");
+                Files.writeString(script, """
+                        event.stopListener = JavaWrapper.methodToJava(() => {
+                            JsMacros.stopScript();
+                            event.putString("order", "stop");
+                        });
+                        event.postStopListener = JavaWrapper.methodToJava(() => {
+                            event.putString("order", event.getString("order") + "/post");
+                        });
+                        event.putObject("context", context);
+                        """);
+                assertTrue(core.services.registerService(name, new ServiceTrigger(script, false)));
+                core.services.startService(name);
+                EventService service = core.services.getServiceData(name);
+                try {
+                    var ctx = core.getContexts().stream().filter(c -> c.getTriggeringEvent() == service).findFirst().orElseThrow();
+                    awaitThread(ctx.getMainThread());
+                    service.unregisterOnStop(all);
+                    IEventListener listener = new FJsMacros(ctx).on(trigger,
+                            (com.jsmacrosce.jsmacros.core.MethodWrapper) result.getObject("callback"));
+                    stopExternally((EventContainer<?>) service.getObject("context"));
+                    assertEquals("stop/post", service.getString("order"));
+                    assertTrue(ctx.eventListeners.isEmpty());
+                    assertEquals(!all, core.eventRegistry.getListeners(trigger).contains(listener));
+                    if (!all) {
+                        var callback = listener.trigger(new EventCustom(core, trigger));
+                        awaitThread(callback.getLockThread());
+                        assertEquals("yes", result.getString("called"));
+                        listener.off();
+                    }
+                    assertTrue(parent.getCtx().eventListeners.isEmpty());
+                } finally {
+                    core.services.unregisterService(name);
+                }
+            }
+        } finally {
+            parent.getCtx().closeContext();
+        }
     }
 
     @Test
@@ -176,6 +236,60 @@ class StopScriptTest extends BaseTest {
         assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
     }
 
+    private void awaitAdmissions(GraalScriptContext ctx, int expected) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        synchronized (ctx.tasks) {
+            while (ctx.tasks.toArray().length < expected) {
+                long remaining = deadline - System.nanoTime();
+                assertTrue(remaining > 0, () -> "waiting for " + expected + " admissions, owners="
+                        + ctx.getBoundThreads() + ", deliveries=" + ctx.getBoundEvents() + ", active=" + ctx.tasks.peek());
+                TimeUnit.NANOSECONDS.timedWait(ctx.tasks, remaining);
+            }
+        }
+    }
+
+    @Test
+    void selectionUsesPriorityThenQueueAdmissionOrder() throws Exception {
+        var ready = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var event = new EventCustom(core, "order");
+        var order = new ArrayList<String>();
+        event.putObject("ready", ready);
+        event.putObject("release", release);
+        event.putObject("order", order);
+        var run = core.exec("js", """
+                for (const [name, priority] of [["first", 5], ["second", 5], ["high", 8]]) {
+                    event.putObject(name, JavaWrapper.methodToJavaAsync(priority, () => {
+                        event.getObject("order").add(name);
+                        return name;
+                    }));
+                }
+                event.getObject("ready").countDown();
+                event.getObject("release").await();
+                """, null, event, null, null);
+        var ctx = (GraalScriptContext) run.getCtx();
+        var calls = new ArrayList<FutureTask<?>>();
+        try {
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            for (String name : List.of("first", "second", "high")) {
+                var callback = (java.util.function.Supplier<?>) event.getObject(name);
+                var result = new FutureTask<>(callback::get);
+                calls.add(result);
+                Thread.ofPlatform().daemon().start(result);
+                awaitAdmissions(ctx, calls.size() + 1);
+            }
+        } finally {
+            release.countDown();
+        }
+        try {
+            for (var call : calls) assertNotNull(call.get(10, TimeUnit.SECONDS));
+            assertEquals(List.of("high", "first", "second"), order);
+            assertTrue(ctx.tasks.isEmpty());
+        } finally {
+            ctx.closeContext();
+        }
+    }
+
     @Test
     void stopCancelsCallbacksAlreadyQueuedInTheSameRun() throws InterruptedException {
         String first = "StopScriptTestActiveCallback";
@@ -205,9 +319,7 @@ class StopScriptTest extends BaseTest {
         EventContainer<?> queued = core.eventRegistry.getListeners(second).iterator().next()
                 .trigger(new EventCustom(core, second));
         try {
-            long deadline = System.nanoTime() + 10_000_000_000L;
-            while (queued.getLockThread().getState() != Thread.State.WAITING && System.nanoTime() < deadline) Thread.sleep(10);
-            assertEquals(Thread.State.WAITING, queued.getLockThread().getState());
+            awaitAdmissions((GraalScriptContext) run.getCtx(), 2);
         } finally {
             proceed.countDown();
         }
@@ -220,7 +332,7 @@ class StopScriptTest extends BaseTest {
     }
 
     @Test
-    void stopUnblocksAnEventAlreadyBeingDispatchedToAWaiter() throws InterruptedException {
+    void stopUnblocksAnEventAlreadyBeingDispatchedToAWaiter() throws Exception {
         String name = "StopScriptTestDispatchingWait";
         core.eventRegistry.addEvent(name);
         core.profile.errors.clear();
@@ -230,7 +342,7 @@ class StopScriptTest extends BaseTest {
         event.putObject("ready", ready);
         event.putObject("proceed", proceed);
         EventContainer<?> run = core.exec("js", """
-                JavaWrapper.methodToJavaAsync(() => JsMacros.waitForEvent('StopScriptTestDispatchingWait',
+                JavaWrapper.methodToJavaAsync(() => JsMacros.waitForEvent('StopScriptTestDispatchingWait', true,
                   JavaWrapper.methodToJava(() => {
                     event.getObject('ready').countDown();
                     event.getObject('proceed').await();
@@ -239,17 +351,14 @@ class StopScriptTest extends BaseTest {
                 while (JsMacros.listeners('StopScriptTestDispatchingWait').isEmpty()) JavaWrapper.deferCurrentTask();
                 """, null, event, null, null);
         awaitThread(run.getCtx().getMainThread());
-        IEventListener listener = core.eventRegistry.getListeners(name).iterator().next();
-        Thread dispatch = new Thread(() -> listener.trigger(new EventCustom(core, name)));
-        dispatch.setDaemon(true);
-        dispatch.start();
+        EventCustom trigger = new EventCustom(core, name);
+        trigger.joinable = true;
+        Thread dispatch = Thread.ofPlatform().daemon().start(trigger::trigger);
         assertTrue(ready.await(10, TimeUnit.SECONDS));
-        Thread stop = new Thread(() -> new FJsMacros(run.getCtx()).stopScript());
-        stop.setDaemon(true);
-        stop.start();
         try {
+            assertTrue(dispatch.isAlive(), "joined dispatch should wait for the filter");
+            stopExternally(run);
             awaitThread(dispatch);
-            awaitThread(stop);
         } finally {
             proceed.countDown();
         }
@@ -258,6 +367,26 @@ class StopScriptTest extends BaseTest {
     }
 
     @Test
+    void externalStopInterruptsRunningScriptWhileAnotherTaskSleeps() throws Exception {
+        String name = "StopScriptTestExternalWhileSleeping";
+        core.eventRegistry.addEvent(name);
+        core.profile.errors.clear();
+        EventContainer<?> run = core.exec("js", """
+                JavaWrapper.methodToJavaAsync(() => JsMacros.waitForEvent('StopScriptTestExternalWhileSleeping')).run();
+                while (JsMacros.listeners('StopScriptTestExternalWhileSleeping').isEmpty()) JavaWrapper.deferCurrentTask();
+                while (true) {}
+                """, null, new EventCustom(core, "test"), null, null);
+        long deadline = System.nanoTime() + 10_000_000_000L;
+        while (core.eventRegistry.getListeners(name).isEmpty() && System.nanoTime() < deadline) Thread.sleep(10);
+        assertFalse(core.eventRegistry.getListeners(name).isEmpty());
+        stopExternally(run);
+        awaitThread(run.getCtx().getMainThread());
+        assertTrue(run.getCtx().isContextClosed());
+        assertTrue(core.eventRegistry.getListeners(name).isEmpty());
+        assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
+    }
+
+    @RepeatedTest(5)
     void selfStopReleasesSleepingTasksBehindTheCaller() throws InterruptedException {
         core.profile.errors.clear();
         EventCustom event = new EventCustom(core, "test");
@@ -289,7 +418,7 @@ class StopScriptTest extends BaseTest {
         event.putObject("ready", ready);
         EventContainer<?> run = core.exec("js", """
                 event.getObject("ready").countDown();
-                try { Time.sleep(60000); } catch (e) { event.putString("caught", String(e)); }
+                try { Time.sleep(60000); } catch (e) { event.putObject("caught", e); }
                 Time.sleep(1);
                 event.putString("resumed", "yes");
                 """, null, event, null, null);
@@ -298,7 +427,7 @@ class StopScriptTest extends BaseTest {
         awaitSleep(main);
         main.interrupt();
         awaitThread(main);
-        assertEquals("java.lang.InterruptedException", event.getString("caught"));
+        assertInstanceOf(InterruptedException.class, event.getObject("caught"));
         assertEquals("yes", event.getString("resumed"));
     }
 
@@ -318,6 +447,27 @@ class StopScriptTest extends BaseTest {
         stopExternally(run);
         awaitThread(run.getCtx().getMainThread());
         assertNull(event.getString("after"));
+        assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
+    }
+
+    @Test
+    void stopBeforeWaitingDoesNotWaitForItsOwnCallback() throws InterruptedException {
+        String name = "StopScriptTestBeforeWaiting";
+        core.eventRegistry.addEvent(name);
+        core.profile.errors.clear();
+        EventCustom event = new EventCustom(core, "test");
+        EventContainer<?> run = core.exec("js", """
+                JsMacros.waitForEvent("StopScriptTestBeforeWaiting", null, JavaWrapper.methodToJava(() => {
+                    event.putString("before", "yes");
+                    JsMacros.stopScript();
+                }));
+                event.putString("after", "unexpected");
+                """, null, event, null, null);
+        awaitThread(run.getCtx().getMainThread());
+        assertEquals("yes", event.getString("before"));
+        assertNull(event.getString("after"));
+        assertTrue(run.getCtx().isContextClosed());
+        assertTrue(core.eventRegistry.getListeners(name).isEmpty());
         assertTrue(core.profile.errors.isEmpty(), core.profile.errors.toString());
     }
 
@@ -462,6 +612,7 @@ class StopScriptTest extends BaseTest {
         Path script = temp.resolve("service.js");
         Files.writeString(script, """
                 event.stopListener = JavaWrapper.methodToJava(() => event.putString('stop', 'yes'));
+                event.putObject("queued", JavaWrapper.methodToJavaAsync(10, () => event.putString("late", "unexpected")));
                 JsMacros.on('StopScriptTestServiceTrigger', JavaWrapper.methodToJava(() => {
                   event.getObject('entered').countDown();
                   event.getObject('proceed').await();
@@ -487,18 +638,20 @@ class StopScriptTest extends BaseTest {
         EventContainer<?> callback = listener.trigger(new EventCustom(core, trigger));
         assertTrue(entered.await(10, TimeUnit.SECONDS));
 
+        // A higher priority callback admitted before shutdown must not run ahead of the stop hook.
+        ((Runnable) event.getObject("queued")).run();
+        awaitAdmissions((GraalScriptContext) callback.getCtx(), 2);
         Thread externalStop = new Thread(() -> core.services.stopService(name));
         externalStop.setDaemon(true);
         externalStop.start();
         try {
-            deadline = System.nanoTime() + 10_000_000_000L;
-            while (externalStop.getState() != Thread.State.WAITING && System.nanoTime() < deadline) Thread.sleep(10);
-            assertEquals(Thread.State.WAITING, externalStop.getState(), "service stop hook did not wait for the script");
+            awaitAdmissions((GraalScriptContext) callback.getCtx(), 3);
         } finally {
             proceed.countDown();
         }
         awaitThread(callback.getLockThread());
         awaitThread(externalStop);
+        assertNull(event.getString("late"));
 
         assertEquals("yes", event.getString("stop"));
         assertNull(event.getString("after"));

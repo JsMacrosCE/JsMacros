@@ -66,6 +66,14 @@ public abstract class MethodWrapper<T, U, R, C extends BaseScriptContext<?>> imp
     @Override
     public abstract void accept(T t, U u);
 
+    // An event worker has already been scheduled. Asynchronous language wrappers
+    // can invoke their guest function here without creating a second worker.
+    @DocletIgnore
+    public void invokeEvent(T event, U handle, boolean joined) {
+        if (joined) apply(event, handle);
+        else accept(event, handle);
+    }
+
     /** Applies this callback to one input value and returns its result.
      * @param t the input value
      * @return the callback result, which may be {@code null}
@@ -161,6 +169,20 @@ public abstract class MethodWrapper<T, U, R, C extends BaseScriptContext<?>> imp
         }
 
         @Override
+        public void invokeEvent(T event, U handle, boolean joined) {
+            if (joined) apply(event, handle);
+            else {
+                self.invokeEvent(event, handle, false);
+                if (after instanceof MethodWrapper<?, ?, ?, ?> wrapper) wrapper.run();
+            }
+        }
+
+        @Override
+        public Thread overrideThread() {
+            return self.overrideThread();
+        }
+
+        @Override
         public void accept(T t) {
             self.accept(t);
             if (after instanceof MethodWrapper) {
@@ -241,6 +263,16 @@ public abstract class MethodWrapper<T, U, R, C extends BaseScriptContext<?>> imp
         @Override
         public int compare(T o1, T o2) {
             return -self.compare(o1, o2);
+        }
+
+        @Override
+        public void invokeEvent(T event, U handle, boolean joined) {
+            self.invokeEvent(event, handle, joined);
+        }
+
+        @Override
+        public Thread overrideThread() {
+            return self.overrideThread();
         }
 
         @Override

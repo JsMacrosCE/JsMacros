@@ -1,6 +1,7 @@
 package com.jsmacrosce.jsmacros.core.event;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
@@ -34,4 +35,9 @@ public class EventListener extends BaseListener {
         return runScript(event);
     }
 
+    @Override
+    @DocletIgnore
+    public EventContainer<?> dispatch(EventDispatch dispatch) {
+        return runScript(dispatch.event(), dispatch);
+    }
 }

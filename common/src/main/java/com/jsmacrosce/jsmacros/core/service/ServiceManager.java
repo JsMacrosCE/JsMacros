@@ -11,11 +11,8 @@ import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import com.jsmacrosce.jsmacros.core.classes.Registrable;
 import com.jsmacrosce.jsmacros.core.config.CoreConfigV2;
-import com.jsmacrosce.jsmacros.core.event.BaseEventRegistry;
-import com.jsmacrosce.jsmacros.core.event.IEventListener;
 import com.jsmacrosce.jsmacros.core.language.BaseScriptContext;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
-import com.jsmacrosce.jsmacros.core.library.impl.FJsMacros;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -32,7 +29,7 @@ public class ServiceManager {
     private static final Set<Object> autoUnregisterKeepAlive = new HashSet<>();
     protected boolean reloadOnModify;
     protected final Map<String, Long> lastModifiedMap = new HashMap<>();
-    protected final Set<String> crashedServices = new HashSet<>();
+    protected final Set<String> crashedServices = ConcurrentHashMap.newKeySet();
 
     protected final Core<?, ?> runner;
     protected final Map<String, Pair<ServiceTrigger, EventContainer<?>>> registeredServices = new LinkedHashMap<>();
@@ -84,10 +81,22 @@ public class ServiceManager {
      * @param name service name
      * @return {@code true} if a service was registered and removed
      */
-    public synchronized boolean unregisterService(String name) {
-        stopService(name);
-        disableReload(name);
-        return registeredServices.remove(name) != null;
+    public boolean unregisterService(String name) {
+        Pair<ServiceTrigger, EventContainer<?>> service;
+        EventContainer<?> run;
+        synchronized (this) {
+            service = registeredServices.get(name);
+            if (service == null) return false;
+            run = service.getU();
+        }
+        if (run != null) stopService(name, run.getCtx());
+        synchronized (this) {
+            // The hooks ran unlocked. Never detach a replacement run.
+            if (registeredServices.get(name) != service || service.getU() != run) return false;
+            disableReload(name);
+            registeredServices.remove(name);
+            return true;
+        }
     }
 
     /**
@@ -159,22 +168,24 @@ public class ServiceManager {
      * @param name service name
      * @return {@link ServiceStatus#UNKNOWN} if unknown; otherwise {@link ServiceStatus#RUNNING} if this call stopped it, or {@link ServiceStatus#STOPPED} if it was already stopped
      */
-    public synchronized ServiceStatus stopService(String name) {
-        Pair<ServiceTrigger, EventContainer<?>> service = registeredServices.get(name);
-        if (service == null) {
-            return ServiceStatus.UNKNOWN;
-        }
-        if (service.getU() == null) {
-            return ServiceStatus.STOPPED;
-        }
-        BaseScriptContext<?> ctx = service.getU().getCtx();
-        if (ctx.isContextClosed()) {
-            return ServiceStatus.STOPPED;
-        }
-        // A stop callback may itself request that its service stop.
-        if (stoppingContexts.putIfAbsent(ctx, Thread.currentThread()) != null) return ServiceStatus.RUNNING;
+    public ServiceStatus stopService(String name) {
+        return stopService(name, null);
+    }
 
+    private ServiceStatus stopService(String name, BaseScriptContext<?> expected) {
+        BaseScriptContext<?> ctx;
+        synchronized (this) {
+            Pair<ServiceTrigger, EventContainer<?>> service = registeredServices.get(name);
+            if (service == null) return ServiceStatus.UNKNOWN;
+            if (service.getU() == null) return ServiceStatus.STOPPED;
+            ctx = service.getU().getCtx();
+            if (expected != null && ctx != expected) return ServiceStatus.STOPPED;
+            if (stoppingContexts.putIfAbsent(ctx, Thread.currentThread()) != null) return ServiceStatus.RUNNING;
+        }
+        // A hook may need to acquire the manager from the task it is waiting for.
+        // Reserve just this run and let other calls observe the stop in progress.
         try {
+            if (ctx.isContextClosed()) return ServiceStatus.STOPPED;
             return finishStoppingService(ctx);
         } finally {
             stoppingContexts.remove(ctx);
@@ -191,24 +202,7 @@ public class ServiceManager {
             runner.profile.logError(t);
         }
 
-        BaseEventRegistry reg = runner.eventRegistry;
-        Map<IEventListener, String> listeners;
-        synchronized (ctx) {
-            listeners = new HashMap<>(ctx.eventListeners);
-        }
-        if (event.offEventsOnStop) {
-            for (Map.Entry<IEventListener, String> ent : listeners.entrySet()) {
-                reg.removeListener(ent.getValue(), ent.getKey());
-            }
-        } else {
-            for (Map.Entry<IEventListener, String> ent : listeners.entrySet()) {
-                IEventListener listener = ent.getKey();
-                if (!(listener instanceof FJsMacros.ScriptEventListener sel)) continue;
-                MethodWrapper<?, ?, ?, ?> wrapper = sel.getWrapper();
-                if (wrapper == null || wrapper.getCtx() != ctx) continue;
-                reg.removeListener(ent.getValue(), ent.getKey());
-            }
-        }
+        ctx.removeScriptListeners(event.offEventsOnStop);
 
         Registrable<?>[] list = event.registrableList;
         if (list != null) {
@@ -236,7 +230,6 @@ public class ServiceManager {
         }
 
         if (ctx.isScriptStopRequested()) {
-            ctx.removeScriptListeners();
             disableReload(event.serviceName);
         }
         ctx.closeContext();
@@ -246,12 +239,9 @@ public class ServiceManager {
     /** Stops the service only if the supplied context is its current run. */
     @ApiStatus.Internal
     @DocletIgnore
-    public synchronized boolean stopServiceContext(BaseScriptContext<?> ctx) {
-        if (!(ctx.getTriggeringEvent() instanceof EventService event)) return false;
-        Pair<ServiceTrigger, EventContainer<?>> service = registeredServices.get(event.serviceName);
-        if (service == null || service.getU() == null || service.getU().getCtx() != ctx) return false;
-        stopService(event.serviceName);
-        return true;
+    public boolean stopServiceContext(BaseScriptContext<?> ctx) {
+        return ctx.getTriggeringEvent() instanceof EventService event
+                && stopService(event.serviceName, ctx) == ServiceStatus.RUNNING;
     }
 
     /** Checks for a stop request made from this service's own stop hook. */
@@ -275,7 +265,8 @@ public class ServiceManager {
         }
     }
 
-    /** Checks whether a service-triggered context's non-null sync object is in the shared keep-alive set.
+    /**
+     * Checks whether a service-triggered context's non-null sync object is in the shared keep-alive set.
      * @param ctx context to check
      * @return {@code true} only when the triggering event is an {@link EventService} and its non-null sync object is in the set
      */
@@ -290,7 +281,7 @@ public class ServiceManager {
      * @param name service name
      * @return the result of stopping the service, or {@link ServiceStatus#UNKNOWN} if unregistered; a stopped service returns {@link ServiceStatus#STOPPED} even though it is then started
      */
-    public synchronized ServiceStatus restartService(String name) {
+    public ServiceStatus restartService(String name) {
         ServiceStatus state = stopService(name);
         startService(name);
         return state;
@@ -402,28 +393,27 @@ public class ServiceManager {
     /**
      * Loads configured services, registering missing services and updating existing triggers.
      */
-    public synchronized void load() {
+    public void load() {
         Map<String, ServiceTrigger> configTriggers = runner.config.getOptions(CoreConfigV2.class).services;
-        for (Map.Entry<String, Pair<ServiceTrigger, EventContainer<?>>> registered : registeredServices.entrySet()) {
-            if (!configTriggers.containsKey(registered.getKey()) || !configTriggers.get(registered.getKey()).equals(registered.getValue().getT())) {
-                ServiceStatus prevStatus = status(registered.getKey());
-                registered.getValue().setT(configTriggers.get(registered.getKey()));
-                ServiceStatus newStatus = status(registered.getKey());
-                if (newStatus == ServiceStatus.RUNNING) {
-                    stopService(registered.getKey());
-                } else if (newStatus == ServiceStatus.ENABLED) {
-                    restartService(registered.getKey());
-                }
+        // A stop hook can itself change the service list.
+        for (String name : getServices()) {
+            ServiceTrigger trigger = configTriggers.get(name);
+            if (trigger == null) {
+                unregisterService(name);
+                continue;
+            }
+            EventContainer<?> run;
+            synchronized (this) {
+                var service = registeredServices.get(name);
+                if (service == null || trigger.equals(service.getT())) continue;
+                service.setT(trigger);
+                run = service.getU();
+            }
+            if (run != null && stopService(name, run.getCtx()) == ServiceStatus.RUNNING && trigger.enabled) {
+                startService(name);
             }
         }
-        for (Map.Entry<String, ServiceTrigger> trigger : configTriggers.entrySet()) {
-            if (!registeredServices.containsKey(trigger.getKey())) {
-                registeredServices.put(trigger.getKey(), new Pair<>(trigger.getValue(), null));
-                if (trigger.getValue().enabled) {
-                    startService(trigger.getKey());
-                }
-            }
-        }
+        configTriggers.forEach(this::registerService);
     }
 
     /**

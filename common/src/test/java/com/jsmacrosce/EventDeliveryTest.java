@@ -4,6 +4,7 @@ import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.Event;
 import com.jsmacrosce.jsmacros.core.event.impl.EventCustom;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
+import com.jsmacrosce.jsmacros.core.EventConcurrencyTest;
 
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -29,6 +30,7 @@ public final class EventDeliveryTest {
         finishedDispatchIsReadOnly();
         nonCancellableStillRejectsCancel();
         containerJoinFlagRoundTrips();
+        EventConcurrencyTest.run();
         System.out.println("EventDelivery: " + checks + " checks passed");
     }
 

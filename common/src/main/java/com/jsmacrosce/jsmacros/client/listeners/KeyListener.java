@@ -6,6 +6,7 @@ import com.jsmacrosce.jsmacros.client.api.event.impl.EventKey;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
+import com.jsmacrosce.jsmacros.core.event.EventDispatch;
 import com.jsmacrosce.jsmacros.core.event.BaseListener;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
 
@@ -57,4 +58,10 @@ public class KeyListener extends BaseListener {
         return false;
     }
 
+    @Override
+    @DocletIgnore
+    public EventContainer<?> dispatch(EventDispatch dispatch) {
+        if (!check((EventKey) dispatch.event())) return null;
+        return runScript(dispatch.event(), dispatch);
+    }
 }

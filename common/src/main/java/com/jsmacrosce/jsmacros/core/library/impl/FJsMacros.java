@@ -33,7 +33,6 @@ import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -119,6 +118,11 @@ public class FJsMacros extends PerExecLibrary {
         if (ctx.getTriggeringEvent() instanceof EventService) {
             // A service stop hook is already running as part of this same shutdown.
             if (runner.services.isStoppingOnCurrentThread(ctx)) return;
+            if (!ctx.getBoundThreads().contains(Thread.currentThread())) {
+                if (!runner.services.stopServiceContext(ctx)) ctx.closeContext();
+                stopCallingScript();
+                return;
+            }
             AtomicBoolean stoppedService = new AtomicBoolean();
             CountDownLatch finished = new CountDownLatch(1);
             runner.threadPool.runTask(() -> {
@@ -144,11 +148,7 @@ public class FJsMacros extends PerExecLibrary {
                 return;
             }
         }
-        try {
-            ctx.removeScriptListeners();
-        } finally {
-            ctx.closeContext();
-        }
+        ctx.closeContext();
         stopCallingScript();
     }
 
@@ -156,14 +156,6 @@ public class FJsMacros extends PerExecLibrary {
     private void stopCallingScript() {
         if (runner.services.isStoppingOnCurrentThread(ctx)) return;
         throw new BaseScriptContext.ScriptContextClosedException("Script stopped");
-    }
-
-    private static boolean isScriptStopException(MethodWrapper<?, ?, ?, ?> callback, Throwable failure) {
-        return callback.getCtx() != null && callback.getCtx().isScriptStopException(failure);
-    }
-
-    private boolean isListenerStopping(MethodWrapper<?, ?, ?, ?> callback) {
-        return ctx.isScriptStopRequested() || callback.getCtx() != null && callback.getCtx().isScriptStopRequested();
     }
 
     /**
@@ -278,7 +270,7 @@ public class FJsMacros extends PerExecLibrary {
      * @since 1.7.0
      */
     public <T, U, R> MethodWrapper<T, U, R, ?> wrapScriptRun(String file) {
-        return new WrappedScript<>(runner, (e) -> (EventContainer<BaseScriptContext<?>>) runner.exec(new ScriptTrigger(ScriptTrigger.TriggerType.EVENT, e.getEventName(), Path.of(file), true, false), e, null, null), false);
+        return new WrappedScript<>(runner, (e, dispatch) -> runner.exec(new ScriptTrigger(ScriptTrigger.TriggerType.EVENT, e.getEventName(), Path.of(file), true, false), e, null, null, dispatch), false);
     }
 
     /**
@@ -293,7 +285,7 @@ public class FJsMacros extends PerExecLibrary {
      * @since 1.7.0
      */
     public <T, U, R> MethodWrapper<T, U, R, ?> wrapScriptRun(String language, String script) {
-        return new WrappedScript<>(runner, (e) -> (EventContainer<BaseScriptContext<?>>) runner.exec(language, script, null, e, null, null), false);
+        return new WrappedScript<>(runner, (e, dispatch) -> runner.exec(language, script, null, e, null, null, dispatch), false);
     }
 
     /**
@@ -310,7 +302,7 @@ public class FJsMacros extends PerExecLibrary {
      * @since 1.7.0
      */
     public <T, U, R> MethodWrapper<T, U, R, ?> wrapScriptRun(String language, String script, @Nullable String file) {
-        return new WrappedScript<>(runner, (e) -> (EventContainer<BaseScriptContext<?>>) runner.exec(language, script, file != null ? ctx.getContainedFolder().toPath().resolve(file).toFile() : null, e, null, null), false);
+        return new WrappedScript<>(runner, (e, dispatch) -> runner.exec(language, script, file != null ? ctx.getContainedFolder().toPath().resolve(file).toFile() : null, e, null, null, dispatch), false);
     }
 
     /**
@@ -325,7 +317,7 @@ public class FJsMacros extends PerExecLibrary {
      * @since 1.7.0
      */
     public <T, U, R> MethodWrapper<T, U, R, ?> wrapScriptRunAsync(String file) {
-        return new WrappedScript<>(runner, (e) -> (EventContainer<BaseScriptContext<?>>) runner.exec(new ScriptTrigger(ScriptTrigger.TriggerType.EVENT, e.getEventName(), Path.of(file), true, false), e, null, null), true);
+        return new WrappedScript<>(runner, (e, dispatch) -> runner.exec(new ScriptTrigger(ScriptTrigger.TriggerType.EVENT, e.getEventName(), Path.of(file), true, false), e, null, null, dispatch), true);
     }
 
     /**
@@ -340,7 +332,7 @@ public class FJsMacros extends PerExecLibrary {
      * @since 1.7.0
      */
     public <T, U, R> MethodWrapper<T, U, R, ?> wrapScriptRunAsync(String language, String script) {
-        return new WrappedScript<>(runner, (e) -> (EventContainer<BaseScriptContext<?>>) runner.exec(language, script, null, e, null, null), true);
+        return new WrappedScript<>(runner, (e, dispatch) -> runner.exec(language, script, null, e, null, null, dispatch), true);
     }
 
     /**
@@ -357,7 +349,7 @@ public class FJsMacros extends PerExecLibrary {
      * @since 1.7.0
      */
     public <T, U, R> MethodWrapper<T, U, R, ?> wrapScriptRunAsync(String language, String script, @Nullable String file) {
-        return new WrappedScript<>(runner, (e) -> (EventContainer<BaseScriptContext<?>>) runner.exec(language, script, file != null ? ctx.getContainedFolder().toPath().resolve(file).toFile() : null, e, null, null), true);
+        return new WrappedScript<>(runner, (e, dispatch) -> runner.exec(language, script, file != null ? ctx.getContainedFolder().toPath().resolve(file).toFile() : null, e, null, null, dispatch), true);
     }
 
     // TODO: Migrate open and openUrl to client-only Utils library and deprecate these methods.
@@ -485,6 +477,11 @@ public class FJsMacros extends PerExecLibrary {
     @DocletReplaceTypeParams("E extends keyof Events")
     @DocletReplaceParams("event: E, filterer: EventFilterer, requestJoined: boolean, callback: MethodWrapper<Events[E], EventContainer>")
     public IEventListener on(String event, EventFilterer filterer, boolean requestJoined, MethodWrapper<BaseEvent, EventContainer<?>, Object, ?> callback) {
+        return register(event, filterer, requestJoined, callback, false);
+    }
+
+    private IEventListener register(String event, EventFilterer filterer, boolean requestJoined,
+                                    MethodWrapper<BaseEvent, EventContainer<?>, Object, ?> callback, boolean once) {
         if (callback == null) {
             return null;
         }
@@ -494,96 +491,8 @@ public class FJsMacros extends PerExecLibrary {
         if (filterer != null && !filterer.canFilter(event)) {
             throw new IllegalArgumentException(String.format("Provided filterer (%s) cannot be used to filter %s event!", filterer.getClass().getSimpleName(), event));
         }
-        Thread th = Thread.currentThread();
-        String creatorName = th.getName();
-        IEventListener listener = new ScriptEventListener() {
-
-            @Override
-            public boolean joinRequested() {
-                return requestJoined;
-            }
-
-            @Override
-            public EventContainer<?> trigger(BaseEvent e) {
-                if (isListenerStopping(callback)) return null;
-                if (filterer != null && !filterer.test(e)) return null;
-                boolean deliveryJoined = requestJoined && runner.eventRegistry.isJoinable(e);
-                EventContainer<?> p = new EventContainer<>(callback.getCtx());
-                p.setJoined(deliveryJoined);
-                Thread ot = callback.overrideThread();
-                Thread th = runner.threadPool.runTask(() -> {
-                    Thread t = Thread.currentThread();
-                    t.setName(this.toString());
-                    try {
-                        if (isListenerStopping(callback)) return;
-                        e.beginDelivery(p, deliveryJoined);
-                        try {
-                            if (deliveryJoined) {
-                                callback.apply(e, p);
-                            } else {
-                                callback.accept(e, p);
-                            }
-                        } finally {
-                            e.endDelivery();
-                        }
-                    } catch (Throwable ex) {
-                        runner.eventRegistry.removeListener(event, this);
-                        if (!isScriptStopException(callback, ex)) runner.profile.logError(ex);
-                    } finally {
-                        p.releaseLock();
-                    }
-                });
-                p.setLockThread(ot == null ? th : ot);
-                return p;
-            }
-
-            @Override
-            public void triggerInline(BaseEvent e) {
-                if (isListenerStopping(callback)) return;
-                if (filterer != null && !filterer.test(e)) return;
-                EventContainer<?> container = new EventContainer<>(callback.getCtx());
-                container.setJoined(true);
-                try {
-                    e.beginDelivery(container, true);
-                    try {
-                        callback.apply(e, container);
-                    } finally {
-                        e.endDelivery();
-                    }
-                } catch (Throwable ex) {
-                    runner.eventRegistry.removeListener(event, this);
-                    if (!isScriptStopException(callback, ex)) runner.profile.logError(ex);
-                } finally {
-                    container.releaseLock();
-                }
-            }
-
-            @Override
-            public String getCreatorName() {
-                return creatorName;
-            }
-
-            @Override
-            public MethodWrapper<BaseEvent, EventContainer<?>, Object, ?> getWrapper() {
-                return callback;
-            }
-
-            @Override
-            public BaseScriptContext<?> getCtx() {
-                return callback.getCtx();
-            }
-
-            @Override
-            public void off() {
-                runner.eventRegistry.removeListener(event, this);
-            }
-
-            @Override
-            public String toString() {
-                return String.format("ScriptEventListener:{\"creator\":\"%s\", \"event\":\"%s\"}", getCreatorName(), event);
-            }
-        };
-        ctx.registerScriptListener(event, listener);
+        CallbackRegistration listener = new CallbackRegistration(ctx, event, requestJoined, filterer, callback, once);
+        listener.register();
         return listener;
     }
 
@@ -619,102 +528,7 @@ public class FJsMacros extends PerExecLibrary {
     @DocletReplaceTypeParams("E extends keyof Events")
     @DocletReplaceParams("event: E, requestJoined: boolean, callback: MethodWrapper<Events[E], EventContainer>")
     public IEventListener once(String event, boolean requestJoined, MethodWrapper<BaseEvent, EventContainer<?>, Object, ?> callback) {
-        if (callback == null) {
-            return null;
-        }
-        if (!runner.eventRegistry.events.contains(event)) {
-            throw new IllegalArgumentException(String.format("Event \"%s\" not found, if it's a custom event register it with 'event.registerEvent()' first.", event));
-        }
-        Thread th = Thread.currentThread();
-        String creatorName = th.getName();
-        IEventListener listener = new ScriptEventListener() {
-            @Override
-            public boolean joinRequested() {
-                return requestJoined;
-            }
-
-            @Override
-            public EventContainer<?> trigger(BaseEvent e) {
-                if (isListenerStopping(callback)) return null;
-                runner.eventRegistry.removeListener(event, this);
-                boolean deliveryJoined = requestJoined && runner.eventRegistry.isJoinable(e);
-                EventContainer<?> p = new EventContainer<>(callback.getCtx());
-                p.setJoined(deliveryJoined);
-                Thread ot = callback.overrideThread();
-                Thread th = runner.threadPool.runTask(() -> {
-                    Thread t = Thread.currentThread();
-
-                    t.setName(this.toString());
-                    try {
-                        if (isListenerStopping(callback)) return;
-                        e.beginDelivery(p, deliveryJoined);
-                        try {
-                            if (deliveryJoined) {
-                                callback.apply(e, p);
-                            } else {
-                                callback.accept(e, p);
-                            }
-                        } finally {
-                            e.endDelivery();
-                        }
-                    } catch (Throwable ex) {
-                        if (!isScriptStopException(callback, ex)) runner.profile.logError(ex);
-                    } finally {
-                        p.releaseLock();
-                    }
-                });
-                p.setLockThread(ot == null ? th : ot);
-                return p;
-            }
-
-            @Override
-            public void triggerInline(BaseEvent e) {
-                if (isListenerStopping(callback)) return;
-                runner.eventRegistry.removeListener(event, this);
-                EventContainer<?> container = new EventContainer<>(callback.getCtx());
-                container.setJoined(true);
-                try {
-                    e.beginDelivery(container, true);
-                    try {
-                        callback.apply(e, container);
-                    } finally {
-                        e.endDelivery();
-                    }
-                } catch (Throwable ex) {
-                    if (!isScriptStopException(callback, ex)) runner.profile.logError(ex);
-                } finally {
-                    container.releaseLock();
-                }
-            }
-
-            @Override
-            public String getCreatorName() {
-                return creatorName;
-            }
-
-            @Override
-            public MethodWrapper<BaseEvent, EventContainer<?>, Object, ?> getWrapper() {
-                return callback;
-            }
-
-            @Override
-            public BaseScriptContext<?> getCtx() {
-                return callback.getCtx();
-            }
-
-            @Override
-            public void off() {
-                runner.eventRegistry.removeListener(event, this);
-            }
-
-            @Override
-            public String toString() {
-                return String.format("OnceScriptEventListener:{\"creator\":\"%s\", \"event\":\"%s\"}", getCreatorName(), event);
-            }
-
-        };
-        ctx.registerScriptListener(event, listener);
-        return listener;
+        return register(event, null, requestJoined, callback, true);
     }
 
     /**
@@ -810,7 +624,7 @@ public class FJsMacros extends PerExecLibrary {
      * supports it.
      * @param event registered event name
      * @return the event and its context; release the context lock promptly after processing a held event
-     * @throws InterruptedException if the waiting thread is interrupted
+     * @throws InterruptedException if the waiting thread is interrupted or the listener is removed
      * @since 1.5.0
      */
     @DocletReplaceTypeParams("E extends keyof Events")
@@ -821,11 +635,14 @@ public class FJsMacros extends PerExecLibrary {
     }
 
     /**
-     * Waits for the next event, optionally requesting joined handling when the event supports it.
+     * Waits for the next event, optionally requesting joined handling. A joined result
+     * can be changed until its lock is released. Other results are read-only.
+     * When joining is requested, exceeding 1,024 queued events throws an {@code IllegalStateException}.
+     *
      * @param event registered event name
      * @param requestJoined whether to request joined handling; the request is ignored when the event does not permit joining
      * @return the event and its context; release the context lock promptly if the event is held
-     * @throws InterruptedException if the waiting thread is interrupted
+     * @throws InterruptedException if the waiting thread is interrupted or the listener is removed
      * @since 1.9.0
      */
     @DocletReplaceTypeParams("E extends keyof Events")
@@ -836,15 +653,15 @@ public class FJsMacros extends PerExecLibrary {
     }
 
     /**
-     * Waits until an event arrives for which the optional filter returns true. The listener is
-     * registered before waiting, and any currently bound event lock is released before blocking.
-     * There is no timeout; a filter exception ends the wait with a {@link RuntimeException}.
-     * The wait does not request joined handling, so the returned event is read-only.
+     * Waits for the first event accepted by the optional filter. The filter and result
+     * are read-only. The current event lock is released before waiting. A filter
+     * exception ends the wait with a {@link RuntimeException}. Exceeding 1,024
+     * queued events while filtering throws an {@code IllegalStateException}.
      *
      * @param event registered event name
      * @param filter accepts an event, or {@code null} to accept the first event
      * @return the event and its context; release the context lock promptly after processing a held event
-     * @throws InterruptedException if the waiting thread is interrupted
+     * @throws InterruptedException if the waiting thread is interrupted or the listener is removed
      * @since 1.5.0
      */
     @DocletReplaceTypeParams("E extends keyof Events")
@@ -854,13 +671,17 @@ public class FJsMacros extends PerExecLibrary {
         return waitForEvent(event, false, filter, null);
     }
 
-
     /**
+     * Checks live events in arrival order and returns the first match. The filter
+     * has read-only access even when joining is requested. A joined result can
+     * be changed until its lock is released. Exceeding 1,024 queued events while
+     * filtering or requesting joined handling throws an {@code IllegalStateException}.
+     *
      * @param event registered event name
      * @param requestJoined whether to request joined handling; the request is ignored when the event does not permit joining
      * @param filter accepts an event, or {@code null} to accept the first event
      * @return the event and its context; release the context lock promptly if the event is held
-     * @throws InterruptedException if the waiting thread is interrupted
+     * @throws InterruptedException if the waiting thread is interrupted or the listener is removed
      * @since 1.9.0
      */
     @DocletReplaceTypeParams("E extends keyof Events")
@@ -871,15 +692,16 @@ public class FJsMacros extends PerExecLibrary {
     }
 
     /**
-     * Waits until an event arrives for which the optional filter returns true. Registers its listener
-     * before running {@code runBeforeWaiting}, then releases any currently bound event lock before waiting.
-     * The wait does not request joined handling, so the returned event is read-only.
+     * Registers the listener before invoking {@code runBeforeWaiting}, so events
+     * fired by the callback can satisfy the wait. The current event lock is then
+     * released. The filter and result are read-only. Exceeding 1,024 queued
+     * events while filtering throws an {@code IllegalStateException}.
      *
      * @param event registered event name
      * @param filter accepts an event, or {@code null} to accept the first event
      * @param runBeforeWaiting callback run after listener registration and before waiting
      * @return the event and its context; release the context lock promptly after processing a held event
-     * @throws InterruptedException if the waiting thread is interrupted
+     * @throws InterruptedException if the waiting thread is interrupted or the listener is removed
      * @since 1.5.0
      */
     @DocletReplaceTypeParams("E extends keyof Events")
@@ -889,157 +711,32 @@ public class FJsMacros extends PerExecLibrary {
         return waitForEvent(event, false, filter, runBeforeWaiting);
     }
 
-
-
     /**
-     * Waits until an event passes the optional filter. The listener is registered before
-     * {@code runBeforeWaiting} runs; any currently bound event lock is released before waiting.
-     * There is no timeout, and filter exceptions are wrapped in a {@link RuntimeException}.
-     * A joined wait lets the script cancel or change the event; an unjoined wait receives a
-     * read-only delivery that dispatch does not wait for. The request is ignored when the event
-     * does not permit joining.
+     * Registers the listener before invoking {@code runBeforeWaiting}, then releases
+     * the current event lock. The waiting script checks live events in arrival order
+     * with read-only access. A filter exception ends the wait with a {@link RuntimeException}.
+     * Only a joined result allows changes, and only until the lock is released.
+     * The joined watchdog includes time spent filtering. There is no timeout for arrival.
+     * <p>
+     * A filtered wait or one requesting joined handling throws an {@code IllegalStateException}
+     * if more than 1,024 events queue up. Removing the listener interrupts the wait.
      *
      * @param event registered event name
      * @param requestJoined whether to request joined handling; the request is ignored when the event does not permit joining
      * @param filter accepts an event, or {@code null} to accept the first event
      * @param runBeforeWaiting callback run after listener registration and before waiting
      * @return the event and its context
-     * @throws InterruptedException if the waiting thread is interrupted
+     * @throws InterruptedException if the waiting thread is interrupted or the listener is removed
      * @since 1.9.0
      */
     @DocletReplaceTypeParams("E extends keyof Events")
     @DocletReplaceParams("event: E, requestJoined: boolean, filter: MethodWrapper<Events[E], undefined, boolean> | null, runBeforeWaiting: MethodWrapper<JavaObject, JavaObject, JavaObject> | null")
     @DocletReplaceReturn("FJsMacros$EventAndContext<Events[E]>")
     public EventAndContext<?> waitForEvent(String event, boolean requestJoined, @Nullable MethodWrapper<BaseEvent, Object, Boolean, ?> filter, @Nullable MethodWrapper<Object, Object, Object, ?> runBeforeWaiting) throws InterruptedException {
-        // event return values
-        final BaseEvent[] ev = {null};
-        // create a new event container so we can actually release joined events
-        EventContainer<?>[] ctxCont = new EventContainer[]{new EventContainer<>(ctx)};
-        {
-            if (!runner.eventRegistry.events.contains(event)) {
-                throw new IllegalArgumentException(String.format("Event \"%s\" not found, if it's a custom event register it with 'event.registerEvent()' first.", event));
-            }
-
-            //get current thread establish the lock to use for waiting blah blah blah
-            Thread th = Thread.currentThread();
-            String creatorName = th.getName();
-            Semaphore lock = new Semaphore(0);
-            Semaphore lock2 = new Semaphore(0);
-
-            boolean[] done = new boolean[]{false};
-
-            // create the listener
-            IEventListener listener = new ScriptEventListener() {
-                private boolean stopped;
-                private int pendingTriggers;
-
-                @Override
-                public boolean joinRequested() {
-                    return requestJoined;
-                }
-
-                @Override
-                public EventContainer<?> trigger(BaseEvent evt) {
-                    synchronized (this) {
-                        if (stopped) return null;
-                        pendingTriggers++;
-                    }
-                    try {
-                        ev[0] = evt;
-                        // allow for initial thread to run its filter
-                        lock.release();
-                        // wait for filter to finish
-                        lock2.acquire();
-                        synchronized (this) {
-                            if (stopped) return null;
-                            // if filter done, we can remove self and return the event context
-                            if (done[0]) {
-                                runner.eventRegistry.removeListener(event, this);
-                                ctx.bindEvent(th, (EventContainer) ctxCont[0]);
-                                return ctxCont[0];
-                            }
-                        }
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
-                        return null;
-                    } finally {
-                        synchronized (this) {
-                            pendingTriggers--;
-                        }
-                    }
-                    return null;
-                }
-
-                @Override
-                public String getCreatorName() {
-                    return creatorName;
-                }
-
-                @Override
-                public MethodWrapper<BaseEvent, EventContainer<?>, Object, ?> getWrapper() {
-                    return null;
-                }
-
-                @Override
-                public BaseScriptContext<?> getCtx() {
-                    return ctx;
-                }
-
-                @Override
-                public void off() {
-                    synchronized (this) {
-                        if (stopped) return;
-                        stopped = true;
-                        // Dispatchers may already be waiting for a filter that will be interrupted.
-                        lock2.release(pendingTriggers);
-                    }
-                    runner.eventRegistry.removeListener(event, this);
-                    th.interrupt();
-                }
-
-                @Override
-                public String toString() {
-                    return String.format("WaitForEventListener:{\"creator\":\"%s\", \"event\":\"%s\"}", th.getName(), event);
-                }
-            };
-            // register the listener
-            ctx.registerScriptListener(event, listener);
-
-            // run before, this is a thread-safety thing to prevent "interrupts" from going in between this and things like deferCurrentTask
-            // it is thread safe because we already registered the listener so we won't miss any events
-            if (runBeforeWaiting != null) {
-                runBeforeWaiting.run();
-            }
-
-            // make sure the current context isn't still locked.
-            ctx.releaseBoundEventIfPresent(th);
-
-            // set the new EventContainer's lock
-            ctxCont[0].setLockThread(th);
-
-            // The hook and filter need an active script context. Yield only while waiting for an arrival.
-            while (!done[0]) {
-                ctx.wrapSleep(lock::acquire);
-                try {
-                    // check the filter
-                    done[0] = filter == null || filter.test(ev[0]);
-                } catch (Throwable ex) {
-                    runner.eventRegistry.removeListener(event, listener);
-                    throw new RuntimeException("Error thrown in filter", ex);
-                } finally {
-                    lock2.release();
-                }
-            }
+        if (!runner.eventRegistry.events.contains(event)) {
+            throw new IllegalArgumentException("Event \"" + event + "\" not found, if it's a custom event register it with 'event.registerEvent()' first.");
         }
-        // returns new context and event value to the user so they can release joined stuff early
-        BaseEvent eventValue = ev[0];
-        boolean deliveryJoined = eventValue != null && requestJoined && runner.eventRegistry.isJoinable(eventValue);
-        ctxCont[0].setJoined(deliveryJoined);
-        if (eventValue != null) {
-            eventValue.beginDelivery(ctxCont[0], deliveryJoined);
-            ctxCont[0].onRelease(() -> eventValue.endDelivery(ctxCont[0]));
-        }
-        return new EventAndContext<>(eventValue, ctxCont[0]);
+        return new EventWait(ctx, event, requestJoined, filter).await(runBeforeWaiting);
     }
 
     /**

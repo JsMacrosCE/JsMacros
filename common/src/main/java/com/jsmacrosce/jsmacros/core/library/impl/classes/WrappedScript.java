@@ -1,16 +1,18 @@
 package com.jsmacrosce.jsmacros.core.library.impl.classes;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.core.Core;
-import com.jsmacrosce.jsmacros.core.EventLockWatchdog;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import com.jsmacrosce.jsmacros.core.config.CoreConfigV2;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
+import com.jsmacrosce.jsmacros.core.event.EventDispatch;
 import com.jsmacrosce.jsmacros.core.event.impl.EventWrappedScript;
 import com.jsmacrosce.jsmacros.core.language.BaseScriptContext;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
 
 import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Wraps a script run as a {@link MethodWrapper} for Java callback interfaces. Calls that return a
@@ -38,6 +40,7 @@ import java.util.function.Function;
 @DocletCategory("Scripting/Script Execution")
 public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptContext<?>> {
     private final Core<?, ?> runner;
+    private final BiFunction<BaseEvent, EventDispatch, EventContainer<?>> start;
     /**
      * Starts the run for the supplied event and returns its container, used for waiting and the
      * lock watchdog. Events created by the wrapper are dispatched before this function is called.
@@ -63,11 +66,28 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
         this.runner = runner;
         this.f = f;
         this._async = _async;
+        this.start = (event, dispatch) -> {
+            EventContainer<?> handle = f.apply(event);
+            if (dispatch != null) dispatch.prepare(handle);
+            return handle;
+        };
     }
 
-    private EventContainer<BaseScriptContext<?>> execute(BaseEvent event) {
+    @DocletIgnore
+    public WrappedScript(Core<?, ?> runner, BiFunction<BaseEvent, EventDispatch, EventContainer<?>> start, boolean async) {
+        this.runner = runner;
+        this.start = start;
+        this.f = event -> (EventContainer<BaseScriptContext<?>>) start.apply(event, null);
+        this._async = async;
+    }
+
+    private void execute(BaseEvent event, boolean needsResult) {
         if (event instanceof EventWrappedScript) event.trigger();
-        return f.apply(event);
+        // Waiting for a result does not grant write access to a supplied event.
+        EventDispatch dispatch = _async && !needsResult ? null : new EventDispatch(event, false,
+                runner.profile.checkJoinedThreadStack(), null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
+        EventContainer<?> handle = start.apply(event, dispatch);
+        if (dispatch != null) handle.awaitDispatch();
     }
 
     /**
@@ -81,19 +101,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
     @Override
     public void accept(T t) {
         BaseEvent event = t instanceof BaseEvent ? (BaseEvent) t : new EventWrappedScript<>(runner, t, null);
-        EventContainer<BaseScriptContext<?>> t1 = execute(event);
-        if (!_async) {
-            boolean joinedMain = runner.profile.checkJoinedThreadStack();
-            if (joinedMain) {
-                runner.profile.joinedThreadStack.add(t1.getLockThread());
-            }
-            EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-            try {
-                t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-            } catch (InterruptedException ignored) {
-                runner.profile.joinedThreadStack.remove(t1.getLockThread());
-            }
-        }
+        execute(event, false);
     }
 
     /**
@@ -106,19 +114,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
      */
     @Override
     public void accept(T t, U u) {
-        EventContainer<BaseScriptContext<?>> t1 = execute(new EventWrappedScript<>(runner, t, u));
-        if (!_async) {
-            boolean joinedMain = runner.profile.checkJoinedThreadStack();
-            if (joinedMain) {
-                runner.profile.joinedThreadStack.add(t1.getLockThread());
-            }
-            EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-            try {
-                t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-            } catch (InterruptedException ignored) {
-                runner.profile.joinedThreadStack.remove(t1.getLockThread());
-            }
-        }
+        execute(new EventWrappedScript<>(runner, t, u), false);
     }
 
     /**
@@ -132,17 +128,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
     @Override
     public V apply(T t) {
         EventWrappedScript<T, U, V> e;
-        EventContainer<BaseScriptContext<?>> t1 = execute(e = new EventWrappedScript<>(runner, t, null));
-        boolean joinedMain = runner.profile.checkJoinedThreadStack();
-        if (joinedMain) {
-            runner.profile.joinedThreadStack.add(t1.getLockThread());
-        }
-        EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-        try {
-            t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-        } catch (InterruptedException ignored) {
-            runner.profile.joinedThreadStack.remove(t1.getLockThread());
-        }
+        execute(e = new EventWrappedScript<>(runner, t, null), true);
         return e.result;
     }
 
@@ -157,17 +143,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
     @Override
     public V apply(T t, U u) {
         EventWrappedScript<T, U, V> e;
-        EventContainer<BaseScriptContext<?>> t1 = execute(e = new EventWrappedScript<>(runner, t, u));
-        boolean joinedMain = runner.profile.checkJoinedThreadStack();
-        if (joinedMain) {
-            runner.profile.joinedThreadStack.add(t1.getLockThread());
-        }
-        EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-        try {
-            t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-        } catch (InterruptedException ignored) {
-            runner.profile.joinedThreadStack.remove(t1.getLockThread());
-        }
+        execute(e = new EventWrappedScript<>(runner, t, u), true);
         return e.result;
     }
 
@@ -183,17 +159,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
     @Override
     public boolean test(T t) {
         EventWrappedScript<T, U, V> e;
-        EventContainer<BaseScriptContext<?>> t1 = execute(e = new EventWrappedScript<>(runner, t, null));
-        boolean joinedMain = runner.profile.checkJoinedThreadStack();
-        if (joinedMain) {
-            runner.profile.joinedThreadStack.add(t1.getLockThread());
-        }
-        EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-        try {
-            t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-        } catch (InterruptedException ignored) {
-            runner.profile.joinedThreadStack.remove(t1.getLockThread());
-        }
+        execute(e = new EventWrappedScript<>(runner, t, null), true);
         return (Boolean) e.result;
     }
 
@@ -210,17 +176,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
     @Override
     public boolean test(T t, U u) {
         EventWrappedScript<T, U, V> e;
-        EventContainer<BaseScriptContext<?>> t1 = execute(e = new EventWrappedScript<>(runner, t, u));
-        boolean joinedMain = runner.profile.checkJoinedThreadStack();
-        if (joinedMain) {
-            runner.profile.joinedThreadStack.add(t1.getLockThread());
-        }
-        EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-        try {
-            t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-        } catch (InterruptedException ignored) {
-            runner.profile.joinedThreadStack.remove(t1.getLockThread());
-        }
+        execute(e = new EventWrappedScript<>(runner, t, u), true);
         return (Boolean) e.result;
     }
 
@@ -230,19 +186,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
      */
     @Override
     public void run() {
-        EventContainer<BaseScriptContext<?>> t1 = execute(new EventWrappedScript<>(runner, null, null));
-        if (!_async) {
-            boolean joinedMain = runner.profile.checkJoinedThreadStack();
-            if (joinedMain) {
-                runner.profile.joinedThreadStack.add(t1.getLockThread());
-            }
-            EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-            try {
-                t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-            } catch (InterruptedException ignored) {
-                runner.profile.joinedThreadStack.remove(t1.getLockThread());
-            }
-        }
+        execute(new EventWrappedScript<>(runner, null, null), false);
     }
 
     /**
@@ -259,17 +203,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
     @Override
     public int compare(T o1, T o2) {
         EventWrappedScript<T, U, V> e;
-        EventContainer<BaseScriptContext<?>> t1 = execute(e = new EventWrappedScript<>(runner, o1, null));
-        boolean joinedMain = runner.profile.checkJoinedThreadStack();
-        if (joinedMain) {
-            runner.profile.joinedThreadStack.add(t1.getLockThread());
-        }
-        EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-        try {
-            t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-        } catch (InterruptedException ignored) {
-            runner.profile.joinedThreadStack.remove(t1.getLockThread());
-        }
+        execute(e = new EventWrappedScript<>(runner, o1, null), true);
         return (Integer) e.result;
     }
 
@@ -283,17 +217,7 @@ public class WrappedScript<T, U, V> extends MethodWrapper<T, U, V, BaseScriptCon
     @Override
     public V get() {
         EventWrappedScript<T, U, V> e;
-        EventContainer<BaseScriptContext<?>> t1 = execute(e = new EventWrappedScript<>(runner, null, null));
-        boolean joinedMain = runner.profile.checkJoinedThreadStack();
-        if (joinedMain) {
-            runner.profile.joinedThreadStack.add(t1.getLockThread());
-        }
-        EventLockWatchdog.startWatchdog(t1, null, runner.config.getOptions(CoreConfigV2.class).maxLockTime);
-        try {
-            t1.awaitLock(() -> runner.profile.joinedThreadStack.remove(t1.getLockThread()));
-        } catch (InterruptedException ignored) {
-            runner.profile.joinedThreadStack.remove(t1.getLockThread());
-        }
+        execute(e = new EventWrappedScript<>(runner, null, null), true);
         return e.result;
     }
 

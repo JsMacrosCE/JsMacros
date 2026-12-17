@@ -2,6 +2,7 @@ package com.jsmacrosce.jsmacros.core.test;
 
 import com.jsmacrosce.jsmacros.core.event.impl.EventCustom;
 import com.jsmacrosce.jsmacros.test.BaseTest;
+import com.jsmacrosce.jsmacros.test.stubs.CoreInstanceCreator;
 import org.intellij.lang.annotations.Language;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -32,6 +34,55 @@ public class PyTest extends BaseTest {
     @Override
     public String getLang() {
         return "py";
+    }
+
+    @Test
+    public void asyncEventAndFilteredWaitShareTheRuntime() throws Exception {
+        var core = CoreInstanceCreator.createCore();
+        core.eventRegistry.addEvent("PythonDelivery");
+        EventCustom result = new EventCustom(core, "result");
+        var run = core.exec("py", """
+                import java
+                first = JsMacros.createCustomEvent('PythonDelivery')
+                second = JsMacros.createCustomEvent('PythonDelivery')
+                first.putString('name', 'first')
+                second.putString('name', 'second')
+                seen = []
+                def accept(e):
+                    assert not e.canModify()
+                    seen.append(e.getString('name'))
+                    return len(seen) == 2
+                def fire():
+                    event.putObject('producer', java.type('java.lang.Thread').currentThread())
+                    first.trigger()
+                    second.trigger()
+                match = JsMacros.waitForEvent('PythonDelivery', JavaWrapper.methodToJava(accept), JavaWrapper.methodToJavaAsync(fire))
+                match.context.releaseLock()
+                def receive(e, handle):
+                    assert not e.canModify()
+                    assert handle.isLocked()
+                    event.putObject('consumer', handle.getLockThread())
+                    event.putString('result', ','.join(seen) + '/' + match.event.getString('name'))
+                JsMacros.once('PythonDelivery', JavaWrapper.methodToJavaAsync(receive))
+                first.trigger()
+                while event.getString('result') is None:
+                    JavaWrapper.deferCurrentTask()
+                """, null, result, null, null);
+        try {
+            run.getLockThread().join(TIMEOUT_MS);
+            assertEquals("first,second/second", result.getString("result"), core.profile.errors::toString);
+            // The next task can get its turn before the previous worker finishes unbinding.
+            for (String name : List.of("producer", "consumer")) {
+                Thread worker = (Thread) result.getObject(name);
+                worker.join(TIMEOUT_MS);
+                assertFalse(worker.isAlive(), worker::toString);
+            }
+            assertTrue(run.getCtx().getBoundThreads().isEmpty());
+            assertTrue(run.getCtx().getBoundEvents().isEmpty());
+            assertTrue(core.eventRegistry.getListeners("PythonDelivery").isEmpty());
+        } finally {
+            run.getCtx().closeContext();
+        }
     }
 
     @Test

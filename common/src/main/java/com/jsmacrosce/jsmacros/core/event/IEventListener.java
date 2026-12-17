@@ -1,6 +1,7 @@
 package com.jsmacrosce.jsmacros.core.event;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.core.language.EventContainer;
 
 /**
@@ -41,6 +42,15 @@ public interface IEventListener {
      * @return the container dispatch should wait on, or {@code null} if none
      */
     EventContainer<?> trigger(BaseEvent event);
+
+    // Existing listeners can only supply a handle after trigger returns. Built-in
+    // listeners override this to prepare it before the consumer can run.
+    @DocletIgnore
+    default EventContainer<?> dispatch(EventDispatch dispatch) {
+        EventContainer<?> handle = trigger(dispatch.event());
+        if (handle != null && dispatch.joined()) dispatch.prepare(handle);
+        return handle;
+    }
 
     /**
      * Turns this listener off; the default implementation does nothing.

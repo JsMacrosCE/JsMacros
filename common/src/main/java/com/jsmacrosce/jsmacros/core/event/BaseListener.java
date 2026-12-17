@@ -40,9 +40,13 @@ public abstract class BaseListener implements IEventListener {
      */
     @Nullable
     public EventContainer<?> runScript(BaseEvent event) {
+        return runScript(event, null);
+    }
+
+    protected EventContainer<?> runScript(BaseEvent event, EventDispatch dispatch) {
         if (trigger.enabled) {
             try {
-                return runner.exec(trigger, event);
+                return runner.exec(trigger, event, null, null, dispatch);
             } catch (Throwable e) {
                 e.printStackTrace();
                 return null;

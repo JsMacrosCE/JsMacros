@@ -10,12 +10,14 @@ import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
 import com.jsmacrosce.jsmacros.core.event.IEventListener;
+import com.jsmacrosce.jsmacros.core.library.impl.ScriptRegistration;
 import com.jsmacrosce.jsmacros.core.service.ServiceManager;
 import com.jsmacrosce.jsmacros.core.threads.JsMacrosThreadPool;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -62,6 +64,41 @@ public abstract class BaseScriptContext<T> {
     protected final Set<Thread> borrowedThreads = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     protected final Map<Thread, EventContainer<? extends BaseScriptContext<T>>> events = new ConcurrentHashMap<>();
+
+    // A waiting task keeps its delivery past the return from waitForEvent. A
+    // dispatcher can revoke it remotely but only this task can clear its marker.
+    private final ThreadLocal<Runnable> deliveryCleanup = new ThreadLocal<>();
+
+    @DocletIgnore
+    public void keepDelivery(BaseEvent event, EventContainer<?> handle) {
+        clearDelivery();
+        event.beginWaitResult(handle);
+        Runnable cleanup = () -> event.endDelivery(handle);
+        deliveryCleanup.set(cleanup);
+        handle.onRelease(() -> {
+            if (Thread.currentThread() == handle.getLockThread() && deliveryCleanup.get() == cleanup) clearDelivery();
+        });
+    }
+
+    private void clearDelivery() {
+        Runnable cleanup = deliveryCleanup.get();
+        if (cleanup != null) {
+            deliveryCleanup.remove();
+            cleanup.run();
+        }
+    }
+
+    private final Set<EventContainer<?>> outstanding = new HashSet<>();
+
+    synchronized boolean admit(EventContainer<?> handle) {
+        if (closed || scriptStopRequested) return false;
+        outstanding.add(handle);
+        return true;
+    }
+
+    synchronized void forget(EventContainer<?> handle) {
+        outstanding.remove(handle);
+    }
 
     // <listener, event>
     /** Live listener-to-event-name map used by event registration; its listener keys are weakly held. */
@@ -208,9 +245,8 @@ public abstract class BaseScriptContext<T> {
             borrowedThreads.remove(t);
             container = events.get(t);
         }
-        if (container != null) {
-            container.releaseLock();
-        }
+        if (container != null) container.releaseLock();
+        if (t == Thread.currentThread()) clearDelivery();
     }
 
     /** Returns the mutable backing set of threads bound to this context.
@@ -311,12 +347,22 @@ public abstract class BaseScriptContext<T> {
     @ApiStatus.Internal
     @DocletIgnore
     public void removeScriptListeners() {
+        removeScriptListeners(true);
+    }
+
+    @DocletIgnore
+    public void removeScriptListeners(boolean includeShared) {
         ImmutableList<IEventListener> listeners;
         synchronized (this) {
             listeners = ImmutableList.copyOf(eventListeners.keySet());
             eventListeners.clear();
         }
-        listeners.forEach(IEventListener::off);
+        for (IEventListener listener : listeners) {
+            if (!includeShared && listener instanceof ScriptRegistration registration && registration.getCtx() != this) {
+                continue;
+            }
+            listener.off();
+        }
     }
 
     /** Identifies cancellation caused by this run's explicit stop without hiding other failures. */
@@ -360,16 +406,20 @@ public abstract class BaseScriptContext<T> {
      * and interrupted under the monitor so an unbind cannot finish between those two steps.
      */
     public final void closeContext() {
-        final ImmutableList<EventContainer<? extends BaseScriptContext<T>>> boundEvents;
+        final Set<EventContainer<?>> deliveries;
+        final Set<EventContainer<?>> otherBindings;
 
         synchronized (this) {
             if (closed) return;
             closed = true;
-            // fix concurrency issue the "fun" way
-            boundEvents = ImmutableList.copyOf(getBoundEvents().values());
+            deliveries = new HashSet<>(outstanding);
+            otherBindings = new HashSet<>(events.values());
+            otherBindings.removeAll(deliveries);
         }
 
-        boundEvents.forEach(EventContainer::releaseLock);
+        EventContainer.releaseAll(deliveries);
+        otherBindings.forEach(EventContainer::releaseLock);
+        removeScriptListeners();
         synchronized (this) {
             // Select and interrupt together so a callback cannot unbind between the two steps and
             // receive the interrupt after the thread has left this context.

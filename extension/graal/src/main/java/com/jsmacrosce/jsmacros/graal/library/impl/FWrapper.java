@@ -11,7 +11,6 @@ import com.jsmacrosce.jsmacros.core.library.Library;
 import com.jsmacrosce.jsmacros.core.library.PerExecLanguageLibrary;
 import com.jsmacrosce.jsmacros.graal.language.impl.GraalLanguageDefinition;
 import com.jsmacrosce.jsmacros.graal.language.impl.GraalScriptContext;
-import com.jsmacrosce.jsmacros.graal.language.impl.WrappedThread;
 
 /**
  * Wraps script callbacks for use as Java {@link MethodWrapper}s through the {@code JavaWrapper} library.
@@ -121,8 +120,7 @@ public class FWrapper extends PerExecLanguageLibrary<Context, GraalScriptContext
      */
     @Override
     public int getCurrentPriority() {
-        assert ctx.tasks.peek() != null;
-        return ctx.tasks.peek().priority;
+        return ctx.currentPriority();
     }
 
     /** Closes the current script context, including its Graal context.
@@ -159,103 +157,29 @@ public class FWrapper extends PerExecLanguageLibrary<Context, GraalScriptContext
                 throw new BaseScriptContext.ScriptContextClosedException("Context closed");
             }
 
-            runner.threadPool.runTask(() -> {
-                boolean bound = false;
-                boolean queued = false;
-                try {
-                    ctx.bindCallerThread();
-                    bound = true;
-                    if (!ctx.isMultiThreaded()) {
-                        WrappedThread wt = new WrappedThread(Thread.currentThread(), priority);
-                        ctx.tasks.add(wt);
-                        queued = true;
+            runner.threadPool.runTask(() -> runAsync(args));
+        }
 
-                        // wait to be at the front of the queue again
-                        assert ctx.tasks.peek() != null;
-                        if (ctx.tasks.peek().thread != Thread.currentThread()) {
-                            wt.waitUntilReady();
-                        }
-
-                        if (ctx.isContextClosed()) {
-                            throw new BaseScriptContext.ScriptContextClosedException("Context closed");
-                        }
-                    }
-
-                    ctx.enterRuntime();
-                    try {
-                        fn.executeVoid(args);
-                    } catch (Throwable ex) {
-                        if (!ctx.isScriptStopException(ex)) runner.profile.logError(ex);
-                    } finally {
-                        ctx.leaveRuntime();
-                        ctx.releaseBoundEventIfPresent(Thread.currentThread());
-                        runner.profile.joinedThreadStack.remove(Thread.currentThread());
-                    }
-                } catch (InterruptedException e) {
-                    if (!ctx.isScriptStopException(e)) {
-                        e.printStackTrace();
-                        throw new RuntimeException(e);
-                    }
-                } finally {
-                    finishThread(bound, queued);
-                }
-            });
+        private void runAsync(Object... args) {
+            try {
+                ctx.runTask(priority, () -> {
+                    fn.executeVoid(args);
+                    return null;
+                });
+            } catch (Throwable ex) {
+                if (!ctx.isScriptStopException(ex)) runner.profile.logError(ex);
+            }
         }
 
         private <R2> R2 innerApply(Object... args) {
-            if (ctx.isContextClosed()) {
-                throw new BaseScriptContext.ScriptContextClosedException("Context closed");
-            }
-
-            if (ctx.getBoundThreads().contains(Thread.currentThread())) {
-                return (R2) fn.execute(args).as(Object.class);
-            }
-
-            boolean bound = false;
-            boolean queued = false;
-            try {
-                ctx.bindCallerThread();
-                bound = true;
-                if (!ctx.isMultiThreaded()) {
-                    WrappedThread wt = new WrappedThread(Thread.currentThread(), priority);
-                    ctx.tasks.add(wt);
-                    queued = true;
-
-                    // wait to be at the front of the queue again
-                    WrappedThread peek = ctx.tasks.peek();
-                    if (peek.thread != Thread.currentThread()) {
-                        wt.waitUntilReady();
-                    }
-
-                    if (ctx.isContextClosed()) {
-                        throw new BaseScriptContext.ScriptContextClosedException("Context closed");
-                    }
-                }
-
-                ctx.enterRuntime();
-                try {
-                    if (await && runner.profile.checkJoinedThreadStack()) {
-                        runner.profile.joinedThreadStack.add(Thread.currentThread());
-                    }
-                    return (R2) fn.execute(args).as(Object.class);
-                } catch (Throwable ex) {
-                    throw new RuntimeException(ex);
-                } finally {
-                    ctx.leaveRuntime();
-                    ctx.releaseBoundEventIfPresent(Thread.currentThread());
-                    runner.profile.joinedThreadStack.remove(Thread.currentThread());
-                }
-            } catch (InterruptedException e) {
-                if (!ctx.isScriptStopException(e)) e.printStackTrace();
-                throw new RuntimeException(e);
-            } finally {
-                finishThread(bound, queued);
-            }
+            return ctx.runTask(priority, () -> (R2) fn.execute(args).as(Object.class));
         }
 
-        private void finishThread(boolean bound, boolean queued) {
-            if (bound) ctx.unbindThread(Thread.currentThread());
-            if (queued) ctx.finishTask();
+        @Override
+        public void invokeEvent(T event, U handle, boolean joined) {
+            // Keep the normal async error policy, but use the event's existing worker.
+            if (await || joined) innerApply(event, handle);
+            else runAsync(event, handle);
         }
 
         @Override

@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 /**
  * Checks that a closing script context interrupts the threads the script owns but not the engine
@@ -209,6 +210,10 @@ public final class ContextCloseTest {
     }
 
     private static Core<BaseProfile, BaseEventRegistry> core() throws Exception {
+        return core(Throwable::printStackTrace);
+    }
+
+    public static Core<BaseProfile, BaseEventRegistry> core(Consumer<Throwable> report) throws Exception {
         File configFolder = Files.createTempDirectory("jsmacros-context-close-config").toFile();
         File macroFolder = Files.createTempDirectory("jsmacros-context-close-macros").toFile();
         Logger logger = LoggerFactory.getLogger("ContextCloseTest");
@@ -231,12 +236,12 @@ public final class ContextCloseTest {
             (runner, log) -> new BaseProfile(runner, log) {
                 @Override
                 public void logError(Throwable ex) {
-                    ex.printStackTrace();
+                    report.accept(ex);
                 }
 
                 @Override
                 public boolean checkJoinedThreadStack() {
-                    return false;
+                    return joinedThreadStack.contains(Thread.currentThread());
                 }
             },
             configFolder,

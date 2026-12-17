@@ -10,6 +10,7 @@ import com.jsmacrosce.jsmacros.core.config.ConfigManager;
 import com.jsmacrosce.jsmacros.core.config.CoreConfigV2;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
+import com.jsmacrosce.jsmacros.core.event.EventDispatch;
 import com.jsmacrosce.jsmacros.core.event.BaseEventRegistry;
 import com.jsmacrosce.jsmacros.core.extensions.ExtensionLoader;
 import com.jsmacrosce.jsmacros.core.extensions.LanguageExtension;
@@ -137,6 +138,12 @@ public class Core<T extends BaseProfile, U extends BaseEventRegistry> {
      */
     public EventContainer<?> exec(ScriptTrigger macro, BaseEvent event, Runnable then,
                                   Consumer<Throwable> catcher) {
+        return exec(macro, event, then, catcher, null);
+    }
+
+    @DocletIgnore
+    public EventContainer<?> exec(ScriptTrigger macro, BaseEvent event, Runnable then,
+                                  Consumer<Throwable> catcher, EventDispatch dispatch) {
 
         final File file;
         if (macro.scriptFile.isAbsolute()) {
@@ -152,7 +159,7 @@ public class Core<T extends BaseProfile, U extends BaseEventRegistry> {
             throw new IllegalStateException("No language extension is loaded, so " + file
                     + " cannot be run. Install an extension that provides this script type.");
         }
-        return l.getLanguage(this).trigger(macro, event, then, catcher);
+        return l.getLanguage(this).trigger(macro, event, then, catcher, dispatch);
     }
 
     /**
@@ -168,12 +175,17 @@ public class Core<T extends BaseProfile, U extends BaseEventRegistry> {
      * @since 1.7.0
      */
     public EventContainer<?> exec(String lang, String script, File fakeFile, BaseEvent event, Runnable then, Consumer<Throwable> catcher) {
+        return exec(lang, script, fakeFile, event, then, catcher, null);
+    }
+
+    @DocletIgnore
+    public EventContainer<?> exec(String lang, String script, File fakeFile, BaseEvent event, Runnable then, Consumer<Throwable> catcher, EventDispatch dispatch) {
         LanguageExtension l = extensions.getExtensionForFile(fakeFile != null ? fakeFile : new File(lang.startsWith(".") ? lang : "." + lang));
         if (l == null) {
             throw new IllegalArgumentException("No language extension matches '" + lang
                     + "'. Install an extension that provides this script type.");
         }
-        return l.getLanguage(this).trigger(lang, script, fakeFile, event, then, catcher);
+        return l.getLanguage(this).trigger(lang, script, fakeFile, event, then, catcher, dispatch);
     }
 
     /**

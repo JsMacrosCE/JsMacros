@@ -1,0 +1,12 @@
+{
+  "version": 4,
+  "core": {
+    "maxLockTime": 10000,
+    "profiles": {
+      "default": [
+        {"triggerType": "EVENT", "event": "ProfileLoad", "scriptFile": "test.js", "enabled": true, "joined": false},
+        {"triggerType": "KEY_RISING", "event": "key.keyboard.j", "scriptFile": "key.js", "enabled": true, "joined": true}
+      ]
+    }
+  }
+}

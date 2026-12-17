@@ -1,10 +1,12 @@
 package com.jsmacrosce.jsmacros.core.language;
 
 import com.jsmacrosce.doclet.DocletCategory;
+import com.jsmacrosce.doclet.DocletIgnore;
 import com.jsmacrosce.jsmacros.core.Core;
 import com.jsmacrosce.jsmacros.core.MethodWrapper;
 import com.jsmacrosce.jsmacros.core.config.ScriptTrigger;
 import com.jsmacrosce.jsmacros.core.event.BaseEvent;
+import com.jsmacrosce.jsmacros.core.event.EventDispatch;
 import com.jsmacrosce.jsmacros.core.extensions.Extension;
 import com.jsmacrosce.jsmacros.core.library.BaseLibrary;
 import com.jsmacrosce.jsmacros.core.service.EventService;
@@ -27,7 +29,7 @@ public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
     /** The extension associated with this language implementation. */
     public final Extension extension;
 
-    /** Hook run on the worker thread before each trigger's execution handling begins; defaults to an empty action. A {@code null} hook or one that throws prevents normal execution, error handling, and cleanup. */
+    /** Prepares the worker before script execution. Hook failures follow the script's error and cleanup paths. */
     public Runnable preThread = () -> {
     };
 
@@ -40,7 +42,7 @@ public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
         this.extension = extension;
     }
 
-    /** Schedules execution of a configured script trigger. The script file is resolved against the runner's macro folder when relative and checked for existence and regular-file status on the worker thread. The returned container is created before queuing and does not represent a script result; missing or directory paths disable the original trigger and are reported through {@code catcher} when supplied. Failures while copying the trigger or creating its context occur before queuing. The worker's {@code preThread} hook runs outside the execution cleanup and error handling, so a null hook or one that throws skips those paths.
+    /** Schedules execution of a configured script trigger. The script file is resolved against the runner's macro folder when relative and checked for existence and regular-file status on the worker thread. The returned container is created before queuing and does not represent a script result; missing or directory paths disable the original trigger and are reported through {@code catcher} when supplied. Failures while copying the trigger or creating its context occur before queuing.
      * @param macro trigger configuration; its settings are copied for execution, while its enabled flag is disabled if the resolved file is missing or a directory
      * @param event triggering event, or {@code null}
      * @param then optional callback run after normal execution, or {@code null}; callback failures are logged directly
@@ -49,6 +51,12 @@ public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
      */
     public final EventContainer<T> trigger(ScriptTrigger macro, BaseEvent event, Runnable then,
                                            Consumer<Throwable> catcher) {
+        return trigger(macro, event, then, catcher, null);
+    }
+
+    @DocletIgnore
+    public final EventContainer<T> trigger(ScriptTrigger macro, BaseEvent event, Runnable then,
+                                           Consumer<Throwable> catcher, EventDispatch dispatch) {
 
         final ScriptTrigger staticMacro = macro.copy();
         final Thread ct = Thread.currentThread();
@@ -58,27 +66,25 @@ public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
         } else {
             file = runner.config.macroFolder.toPath().resolve(macro.scriptFile).toFile();
         }
-        final boolean deliveryJoined = event != null && staticMacro.joinRequested && runner.eventRegistry.isJoinable(event);
+        EventDispatch delivery = dispatch != null ? dispatch : EventDispatch.direct(event,
+                event != null && staticMacro.joinRequested && runner.eventRegistry.isJoinable(event));
         EventContainer<T> ctx = new EventContainer<>(createContext(event, file));
-        ctx.setJoined(deliveryJoined);
         runner.threadPool.runTask(() -> {
             Thread t = Thread.currentThread();
-            preThread.run();
             try {
+                preThread.run();
                 if (event == null) {
                     t.setName(String.format("RunScript:{\"creator\":\"%s\"}", ct.getName()));
                 } else {
                     t.setName(String.format("Script:{\"trigger\":\"%s\", \"event\":\"%s\", \"file\":\"%s\"}", staticMacro.triggerType, staticMacro.event, staticMacro.scriptFile));
                 }
                 if (file.exists() && file.isFile()) {
-
-                    runner.addContext(ctx);
-
-                    if (event != null) event.beginDelivery(ctx, deliveryJoined);
+                    if (!ctx.accept()) return;
+                    if (event != null) event.beginDelivery(ctx, delivery.joined());
                     try {
                         exec(ctx, staticMacro, event);
                     } finally {
-                        if (event != null) event.endDelivery();
+                        if (event != null) event.endDelivery(ctx);
                     }
                     try {
                         if (then != null) {
@@ -116,24 +122,18 @@ public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
                     runner.services.markCrashed(((EventService) event).serviceName);
                 }
 
-                EventContainer<?> cc = ctx.getCtx().events.get(Thread.currentThread());
-                if (cc != null) {
-                    cc.releaseLock();
-                }
+                ctx.releaseLock();
 
                 ctx.getCtx().clearSyncObject();
                 if (!ctx.getCtx().shouldKeepAlive()) {
                     ctx.getCtx().closeContext();
                 }
             }
-        }, th -> {
-            ctx.setLockThread(th);
-            ctx.getCtx().setMainThread(th);
-        });
+        }, worker -> prepareWorker(ctx, worker, delivery));
         return ctx;
     }
 
-    /** Schedules execution of source text using the supplied language identifier; {@code fakeFile} supplies origin metadata, and {@code BaseLanguage} itself does not read or check it (the {@link #createContext(BaseEvent, File)} implementation may). Unlike the file-trigger overload, failures from {@code then} are passed to {@code catcher}. The worker's {@code preThread} hook runs outside execution error handling and cleanup, so a null hook or one that throws skips those paths.
+    /** Schedules execution of source text using the supplied language identifier; {@code fakeFile} supplies origin metadata, and {@code BaseLanguage} itself does not read or check it (the {@link #createContext(BaseEvent, File)} implementation may). Unlike the file-trigger overload, failures from {@code then} are passed to {@code catcher}.
      * @param lang language identifier passed to the implementation's execution hook
      * @param script source text to execute
      * @param fakeFile origin file metadata, or {@code null}
@@ -143,17 +143,21 @@ public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
      * @return container holding the created context and its trigger lock
      */
     public final EventContainer<T> trigger(String lang, String script, File fakeFile, BaseEvent event, Runnable then, Consumer<Throwable> catcher) {
+        return trigger(lang, script, fakeFile, event, then, catcher, null);
+    }
+
+    @DocletIgnore
+    public final EventContainer<T> trigger(String lang, String script, File fakeFile, BaseEvent event, Runnable then, Consumer<Throwable> catcher, EventDispatch dispatch) {
         final Thread ct = Thread.currentThread();
         EventContainer<T> ctx = new EventContainer<>(createContext(event, fakeFile));
-        ctx.setJoined(false);
         runner.threadPool.runTask(() -> {
             Thread t = Thread.currentThread();
-            preThread.run();
             boolean executionFinished = false;
             try {
+                preThread.run();
                 t.setName(String.format("RunScript:{\"creator\":\"%s\", \"start\":\"%d\"}", ct.getName(), System.currentTimeMillis()));
 
-                runner.addContext(ctx);
+                if (ctx.getCtx().isContextClosed()) return;
 
                 // This overload runs arbitrary source for a caller; it is not an event delivery,
                 // so leave the event's modification state to the dispatch that produced it.
@@ -183,21 +187,26 @@ public abstract class BaseLanguage<U, T extends BaseScriptContext<U>> {
             } finally {
                 ctx.getCtx().unbindThread(Thread.currentThread());
 
-                EventContainer<?> cc = ctx.getCtx().events.get(Thread.currentThread());
-                if (cc != null) {
-                    cc.releaseLock();
-                }
+                ctx.releaseLock();
 
                 ctx.getCtx().clearSyncObject();
                 if (!ctx.getCtx().shouldKeepAlive()) {
                     ctx.getCtx().closeContext();
                 }
             }
-        }, th -> {
-            ctx.setLockThread(th);
-            ctx.getCtx().setMainThread(th);
-        });
+        }, worker -> prepareWorker(ctx, worker, dispatch));
         return ctx;
+    }
+
+    private void prepareWorker(EventContainer<T> handle, Thread worker, EventDispatch dispatch) {
+        T context = handle.getCtx();
+        context.setMainThread(worker);
+        handle.setLockThread(worker);
+        if (dispatch != null) dispatch.prepare(handle);
+        // A very short deadline may have already closed this run.
+        synchronized (context) {
+            if (!context.closed) runner.addContext(handle);
+        }
     }
 
     private void notifyStopped(BaseScriptContext<?> stoppedContext, Runnable then, Consumer<Throwable> catcher) {
