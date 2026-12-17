@@ -139,7 +139,7 @@ val modId = modIdProvider.get()
 val channel = channelProvider.get()
 version = computedVersionProvider.get()
 
-val supportedVersions = listOf("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4")
+val supportedVersions = listOf("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1", "26.2", "26.3", "26.4")
 val mcVersionsToBuild = if (IS_CI) supportedVersions else listOf(supportedVersions.last())
 val mcVersion = mcVersionsToBuild.first() // for backward compatibility
 
@@ -264,23 +264,43 @@ gradle.projectsEvaluated {
     fun withReleaseNotes(summary: String): String =
         if (releaseNotes.isEmpty()) summary else "$summary\n\n$releaseNotes"
 
+    val supportedVersionLabels = mcVersionsToBuild.joinToString(", ") { minecraftVersionLabel(it) }
+
     fun modrinthChangelog(loader: String, targetMcVersion: String): String = """
-        JsMacrosCE ${project.version} for $loader on Minecraft $targetMcVersion.
+        JsMacrosCE ${project.version} for $loader on Minecraft ${minecraftVersionLabel(targetMcVersion)}.
         Source: https://github.com/JsMacrosCE/JsMacros
     """.trimIndent().let(::withReleaseNotes)
 
     fun githubChangelog(): String = """
         ${releaseType.toString().lowercase(Locale.getDefault()).capitalized()} Release for JsMacrosCE ${project.version}.
-        Supported Minecraft versions: ${mcVersionsToBuild.joinToString(", ")}.
+        Supported Minecraft versions: $supportedVersionLabels.
         Alpha, beta, and release builds are available on Modrinth: https://modrinth.com/mod/jsmacrosce/versions
     """.trimIndent().let(::withReleaseNotes)
 
-    publishMods {
-        val publishModrinth = modrinthToken.isPresent && channel != "dev"
+    fun modrinthGameVersions(targetMcVersion: String): List<String> =
+        if (!isMinecraftVersionLine(targetMcVersion)) {
+            listOf(targetMcVersion)
+        } else {
+            val releases = rootProject.project(targetMcVersion)
+                .mod
+                .prop("modrinth_game_versions")
+                .split(',')
+                .map(String::trim)
+                .filter(String::isNotEmpty)
+            check(releases.isNotEmpty() && releases.all { minecraftVersionBelongsToLine(it, targetMcVersion) }) {
+                "modrinth_game_versions for $targetMcVersion must list releases on its compatibility line"
+            }
+            releases
+        }
 
+    val publishModrinth = modrinthToken.isPresent && channel != "dev"
+
+    publishMods {
         if (publishModrinth) {
             mcVersionsToBuild.forEach { targetMcVersion ->
                 val mcSegment = targetMcVersion.replace(".", "")
+                val gameVersions = modrinthGameVersions(targetMcVersion)
+                val targetLabel = minecraftVersionLabel(targetMcVersion)
                 loaders.forEach { loader ->
                     val platformName = "modrinth${loader.replaceFirstChar { it.uppercase() }}$mcSegment"
                     val loaderProject = project(":$loader:$targetMcVersion")
@@ -289,11 +309,11 @@ gradle.projectsEvaluated {
                     modrinth(platformName) {
                         projectId.set(modrinthProjectId)
                         accessToken.set(modrinthToken)
-                        minecraftVersions.add(targetMcVersion)
+                        minecraftVersions.addAll(gameVersions)
                         modLoaders.set(listOf(loader))
 
                         version.set("${project.version}+$targetMcVersion-$loader")
-                        displayName.set("JsMacrosCE ${project.version} ($loader $targetMcVersion)")
+                        displayName.set("JsMacrosCE ${project.version} ($loader $targetLabel)")
                         changelog.set(modrinthChangelog(loader, targetMcVersion))
                         type.set(releaseType)
                         file.set(

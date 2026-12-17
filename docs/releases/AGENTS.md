@@ -220,7 +220,8 @@ fenced block; do not scatter snippets through the other sections.
 ## Wording patterns
 
 - New release target: "Fabric and NeoForge builds now support Minecraft
-  **26.1.2, 26.2, and 26.3**, alongside 1.21.5, ...".
+  **26.1.x, 26.2.x, and 26.3.x**, alongside 1.21.5, ...". Name the compatibility
+  line rather than the exact patch used to compile it.
 - New API: "`World.getTimelines()` and `World.getClockManager()` expose ...".
 - Event accessor: write `event.getMessage()`, not "the getter for the message".
   Keep the old field name only in a migration table.

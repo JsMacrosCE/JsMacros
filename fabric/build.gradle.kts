@@ -8,10 +8,11 @@ plugins {
 
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
+val minecraft_target = commonMod.target
 var mod_version = project.version.toString()
 
 base {
-    archivesName.set("$mod_id-$minecraft_version-fabric-$mod_version")
+    archivesName.set("$mod_id-$minecraft_target-fabric-$mod_version")
 }
 
 // Configuration for embedding extension jars

@@ -16,12 +16,13 @@ plugins {
 
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
+val minecraft_target = commonMod.target
 val neoforge_minecraft_version_range = commonMod.propOrNull("neoforge_minecraft_version_range") ?: "[$minecraft_version]"
 var mod_version = project.version.toString()
 var neoforge_version = commonMod.prop("neoforge_version")
 
 base {
-    archivesName.set("$mod_id-$minecraft_version-neoforge-$mod_version")
+    archivesName.set("$mod_id-$minecraft_target-neoforge-$mod_version")
 }
 
 // Configuration for embedding extension jars
@@ -109,7 +110,7 @@ dependencies {
     // For NeoForge < 1.21.9, external libraries need to be added to additionalRuntimeClasspath
     // to be loaded by the modular classloader during dev runs.
     // For 1.21.9+, this is handled automatically.
-    if (stonecutterBuild.eval(minecraft_version, "<1.21.9")) {
+    if (stonecutterBuild.eval(minecraft_target, "<1.21.9")) {
         // Exclude annotations-java5 from prism4j as it has an invalid Java module name
         configurations.named("additionalRuntimeClasspath").configure {
             exclude(group = "org.jetbrains", module = "annotations-java5")
@@ -144,7 +145,7 @@ sourceSets.main {
 
 val accessTransformerFile = layout.buildDirectory.file("generated/access-transformer/accesstransformer.cfg")
 val accessWidenerFile = rootProject.file(
-    "common/src/main/resources/accesswideners/$minecraft_version-$mod_id.accesswidener"
+    "common/src/main/resources/accesswideners/$minecraft_target-$mod_id.accesswidener"
 )
 val generateAccessTransformer by tasks.registering(Copy::class) {
     from(accessWidenerFile)
@@ -178,7 +179,7 @@ fletchingTable {
         }
     }
     accessConverter.register(sourceSets.main) {
-        add("accesswideners/$minecraft_version-$mod_id.accesswidener")
+        add("accesswideners/$minecraft_target-$mod_id.accesswidener")
     }
     j52j.register(sourceSets.main) {
         extension(

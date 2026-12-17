@@ -20,6 +20,11 @@ the H1 and page description; edit the source note, not the generated page.
 
 ## Minecraft targets are separate snapshots
 
+A Mojang patch line is one target. Year-based targets are named after the
+compatibility line (`26.1`) and cover its patch releases; the exact Minecraft
+artifact used to compile a target stays internal as `minecraft_version` in its
+version properties. Legacy targets keep their exact names (`1.21.8`).
+
 Every invocation of a doclet receives exactly one common project's generated
 Stonecutter source view and its compile classpath and Java toolchain. Extension
 sources and their external libraries are included, but extension dependencies on
@@ -36,12 +41,12 @@ build/docs/targets/1.21.8/
   vitepress/content/1.21.8/
   vitepress/markdown/1.21.8/
 
-build/docs/targets/26.1.2/
+build/docs/targets/26.1/
   ...
 
 build/docs/vitepress/content/
   1.21.8/
-  26.1.2/
+  26.1/
 ```
 
 Legacy HTML and the packaged TypeScript/Python trees keep the release version
@@ -130,18 +135,18 @@ build targets:
 
 ```sh
 # A single target, regardless of the active IDE version.
-./gradlew -PdocsMinecraftVersion=26.1.2 generateVitepressDoc
+./gradlew -PdocsMinecraftVersion=26.1 generateVitepressDoc
 
 # Assemble one site containing multiple accurate API snapshots.
-./gradlew -PdocsMinecraftVersions=1.21.8,26.1.2 copyVitepressDoc
+./gradlew -PdocsMinecraftVersions=1.21.8,26.1 copyVitepressDoc
 
 # All supported targets, all documentation formats and their support files.
 ./gradlew -PdocsMinecraftVersions=all copyVitepressDoc copyWebDoc copyTSDoc copyPyDoc
 
 # Direct target-qualified generation is also available.
-./gradlew :common:26.1.2:generateVitepressDoc
+./gradlew :common:26.1:generateVitepressDoc
 # Or a root alias/all-formats convenience task:
-./gradlew generateVitepressDoc2612 generateDocs1218
+./gradlew generateVitepressDoc261 generateDocs1218
 ```
 
 `generateDocsAll` generates all four formats for all supported Minecraft targets;
@@ -164,7 +169,7 @@ start the dev server in the generated directory. Select at least one target so t
 guide's `/api/...` links resolve:
 
 ```sh
-./gradlew -PdocsMinecraftVersions=1.21.8,26.1.2 copyVitepressDoc
+./gradlew -PdocsMinecraftVersions=1.21.8,26.1 copyVitepressDoc
 cd build/docs/vitepress
 npm ci   # first time only
 npm run dev

@@ -11,6 +11,7 @@ plugins {
 
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
+val minecraft_target = commonMod.target
 
 // NeoForge ModDev skips recompilation on CI by default. That is fine for a
 // compile-only build, but the documentation tasks read the decompiled sources
@@ -98,7 +99,7 @@ tasks.named("createMinecraftArtifacts") {
 
 val accessTransformerFile = layout.buildDirectory.file("generated/access-transformer/accesstransformer.cfg")
 val accessWidenerFile = rootProject.file(
-    "common/src/main/resources/accesswideners/$minecraft_version-$mod_id.accesswidener"
+    "common/src/main/resources/accesswideners/$minecraft_target-$mod_id.accesswidener"
 )
 val generateAccessTransformer by tasks.registering(Copy::class) {
     from(accessWidenerFile)
@@ -150,8 +151,9 @@ val generateMinecraftReports by tasks.registering(JavaExec::class) {
 }
 tasks.register<MinecraftTypeHints>("generateMinecraftTypeHints") {
     group = "documentation"
-    description = "Generates TypeScript ID and tag completions for Minecraft $minecraft_version"
+    description = "Generates TypeScript ID and tag completions for Minecraft $minecraft_target"
     minecraftVersion.set(minecraft_version)
+    displayVersion.set(minecraft_target)
     minecraftResources.set(minecraftResourcesJar)
     minecraftSources.set(minecraftSourcesJar)
     languageMetadata.set(fetchMinecraftLanguageMetadata.flatMap { it.packMetadata })
@@ -162,7 +164,7 @@ tasks.register<MinecraftTypeHints>("generateMinecraftTypeHints") {
 
 fletchingTable {
     accessConverter.register(sourceSets.main) {
-        add("accesswideners/$minecraft_version-$mod_id.accesswidener")
+        add("accesswideners/$minecraft_target-$mod_id.accesswidener")
     }
 }
 

@@ -398,14 +398,16 @@ public final class DocletLinksTest {
             .getProtectionDomain().getCodeSource().getLocation().toURI()).toString()
             + java.io.File.pathSeparator + Path.of(com.google.gson.Gson.class
                 .getProtectionDomain().getCodeSource().getLocation().toURI());
-        for (String version : List.of("1.21.8", "26.1.2")) {
+        for (String[] target : List.of(new String[] {"1.21.8", "1.21.8"}, new String[] {"26.1", "26.1.2"})) {
+            String version = target[0];
+            String sourceVersion = target[1];
             // Exercise both legacy package-list and modern module-aware element-list.
-            Path javadoc = root.resolve("external").resolve(version);
+            Path javadoc = root.resolve("external").resolve(sourceVersion);
             Files.createDirectories(javadoc);
-            String listFile = version.equals("1.21.8") ? "package-list" : "element-list";
+            String listFile = sourceVersion.equals("1.21.8") ? "package-list" : "element-list";
             Files.writeString(javadoc.resolve(listFile),
-                (version.equals("1.21.8") ? "" : "module:java.base\n") + "java.util\njava.lang\n");
-            if (version.equals("1.21.8")) {
+                (sourceVersion.equals("1.21.8") ? "" : "module:java.base\n") + "java.util\njava.lang\n");
+            if (sourceVersion.equals("1.21.8")) {
                 Files.writeString(javadoc.resolve("element-list"), "<!DOCTYPE html><title>Not found</title>");
             }
             String external = javadoc.toUri().toString();
@@ -417,7 +419,7 @@ public final class DocletLinksTest {
                     "-docletpath", docletClasspath, "-classpath", stubs + java.io.File.pathSeparator + docletClasspath,
                     "-d", out.toString(), "-v", "fixture"));
                 if (kind.equals("mddoclet") || kind.equals("webdoclet")) {
-                    command.addAll(List.of("-mcv", version, "-link", external));
+                    command.addAll(List.of("-mcv", version, "-mcsrcv", sourceVersion, "-link", external));
                 }
                 command.add(api.toString());
                 command.add(angleFixture.toString());
@@ -775,12 +777,12 @@ public final class DocletLinksTest {
             excludes(nested, "Accessible in scripts via the global");
             contains(md, "[Example license](https://example.org/license)");
             contains(md, "`<a target=\"_blank\" href=\"https://example.org\">$literal</a>`");
-            String base = version.equals("1.21.8") ? "https://mappings.dev/1.21.8/" : "https://mcsrc.dev/2/26.1.2/";
-            String suffix = version.equals("1.21.8") ? ".html" : "";
+            String base = sourceVersion.equals("1.21.8") ? "https://mappings.dev/1.21.8/" : "https://mcsrc.dev/2/26.1.2/";
+            String suffix = sourceVersion.equals("1.21.8") ? ".html" : "";
             for (String output : List.of(md, html)) {
                 contains(output, "href=\"" + base + "net/minecraft/client/multiplayer/PlayerInfo" + suffix + "\"");
                 contains(output, "href=\"" + base + "net/minecraft/world/phys/HitResult$Type" + suffix + "\"");
-                contains(output, (version.equals("1.21.8") ? "" : "java.base/") + "java/util/Map.Entry.html");
+                contains(output, (sourceVersion.equals("1.21.8") ? "" : "java.base/") + "java/util/Map.Entry.html");
                 contains(output, base + "net/minecraft/fixture/RecordType" + suffix);
                 excludes(output, "MinecraftMappingViewer");
                 excludes(output, "index.html?");
@@ -790,7 +792,7 @@ public final class DocletLinksTest {
         }
         for (String artifact : List.of("tsdoclet/JsMacros-fixture.d.ts", "pydoclet/Api.py")) {
             String old = Files.readString(root.resolve("1.21.8/" + artifact));
-            String modern = Files.readString(root.resolve("26.1.2/" + artifact));
+            String modern = Files.readString(root.resolve("26.1/" + artifact));
             if (!old.equals(modern)) throw new AssertionError("Link target changed typings: " + artifact);
             contains(modern, "a & b < c");
             contains(modern, "const name = \"player\";");

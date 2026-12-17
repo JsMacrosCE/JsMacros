@@ -811,7 +811,7 @@ public class ClassParser {
                 return new Pair<>(s.toString(), false);
             } else {
                 String url = ExternalTypeLinks.resolve(pkg, getClassName((TypeElement) clazz),
-                    McVersion.mcVersion, Links.externalPackages);
+                    McVersion.sourceVersion(), Links.externalPackages);
                 return url == null ? new Pair<>("", false) : new Pair<>(url, true);
             }
         } else {

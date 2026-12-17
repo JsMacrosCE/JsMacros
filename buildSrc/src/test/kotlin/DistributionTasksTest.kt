@@ -6,7 +6,7 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 import javax.tools.ToolProvider
 
-private val versions = listOf("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3")
+private val versions = listOf("1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1", "26.2", "26.3")
 private val loaders = listOf("fabric", "neoforge")
 
 fun main(args: Array<String>) {

@@ -27,24 +27,46 @@ val Project.loader: String? get() = prop("loader")
 fun Project.modJarTaskName(loader: String): String =
     if (loader == "fabric" && tasks.findByName("remapJar") != null) "remapJar" else "jar"
 
+/**
+ * Whether a public target identifies a Minecraft compatibility line such as `26.1` rather than an
+ * exact legacy version such as `1.21.8`. Patch releases on a line are binary-compatible enough to
+ * share one build and one documentation snapshot.
+ */
+fun isMinecraftVersionLine(version: String): Boolean = version.count { it == '.' } == 1
+
+/**
+ * Human-facing label for a compatibility line. Old exact targets stay as they are; patch lines
+ * read `26.1.x` in prose so they are not mistaken for only the initial `.0` release.
+ */
+fun minecraftVersionLabel(version: String): String =
+    if (isMinecraftVersionLine(version)) "$version.x" else version
+
+/** Whether an exact Minecraft artifact belongs to the public target or compatibility line. */
+fun minecraftVersionBelongsToLine(version: String, line: String): Boolean =
+    version == line || (isMinecraftVersionLine(line) && version.startsWith("$line."))
+
 @JvmInline
 value class ModData(private val project: Project) {
     /**
-     * The exact Minecraft version this node targets.
+     * The exact Minecraft version this node compiles against.
      *
-     * The value declared in `versions/<v>/gradle.properties` must agree with the Stonecutter
-     * version. If the two ever drift, version-dependent build logic (access wideners, mappings,
-     * packaging) silently starts describing a different Minecraft than the node compiles against.
+     * For a compatibility line (`26.1`), `minecraft_version` may be a patch on that line
+     * (`26.1.2`) while the public target remains the line. Validation still prevents an unrelated
+     * Minecraft artifact from silently changing what version-dependent build logic describes.
      */
     val mc: String
         get() {
             val declared = prop("minecraft_version")
-            val stonecutter = project.stonecutterBuild.current.version
-            check(declared == stonecutter) {
-                "minecraft_version ($declared) does not match the Stonecutter version ($stonecutter)"
+            val line = target
+            check(minecraftVersionBelongsToLine(declared, line)) {
+                "minecraft_version ($declared) does not belong to the Stonecutter version line ($line)"
             }
             return declared
         }
+
+    /** Public target identity: a compatibility line (`26.1`) or an exact legacy version (`1.21.8`). */
+    val target: String
+        get() = project.stonecutterBuild.current.version
 
     val modId: String get() = prop("mod_id")
 
@@ -63,7 +85,7 @@ value class ModData(private val project: Project) {
         get() {
             val namespace = propOrNull("access_widener_namespace") ?: "named"
             val suffix = if (namespace == "named") "" else "-$namespace"
-            return "$mc-${prop("mod_id")}$suffix.accesswidener"
+            return "$target-${prop("mod_id")}$suffix.accesswidener"
         }
 
     fun propOrNull(key: String): String? = project.findProperty(key)?.toString()

@@ -81,10 +81,12 @@ public class Main implements Doclet {
         try {
             MarkdownWriter writer = new MarkdownWriter();
             writer.setExternalPackages(Links.externalPackages);
+            writer.setSourceMinecraftVersion(McVersion.sourceVersion());
             writer.write(model, outDir, Version.version, McVersion.mcVersion);
 
             MarkdownWriter plain = new MarkdownWriter(MarkdownWriter.Flavor.PLAIN);
             plain.setExternalPackages(Links.externalPackages);
+            plain.setSourceMinecraftVersion(McVersion.sourceVersion());
             plain.write(model, plainDir, Version.version, McVersion.mcVersion);
         } catch (IOException e) {
             e.printStackTrace();

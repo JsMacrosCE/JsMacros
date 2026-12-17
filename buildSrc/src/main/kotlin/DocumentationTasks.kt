@@ -74,6 +74,7 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
     supportedVersions.forEach { minecraft ->
         val suffix = minecraft.replace(".", "")
         val common = rootProject.project(":common:$minecraft")
+        val minecraftSourceVersion = rootProject.project(minecraft).mod.mc
         val commonMain = common.extensions.getByType<SourceSetContainer>()["main"]
         val stonecutter = common.extensions.getByType<StonecutterBuildExtension>()
         val java = common.extensions.getByType<JavaPluginExtension>()
@@ -117,12 +118,14 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                 javadocTool.set(tools.javadocToolFor(java.toolchain))
                 destinationDir = File(targetRoot, output)
                 inputs.property("minecraftVersion", minecraft)
+                inputs.property("minecraftSourceVersion", minecraftSourceVersion)
                 inputs.property("modVersion", modVersion)
                 options.doclet = "com.jsmacrosce.doclet.core.$doclet.Main"
                 options.docletpath = (listOf(docletJar) + docletLibraries.files).toMutableList()
                 (options as CoreJavadocOptions).addStringOption("v", modVersion)
                 if (kind == "Web" || kind == "Vitepress") {
                     (options as CoreJavadocOptions).addStringOption("mcv", minecraft)
+                    (options as CoreJavadocOptions).addStringOption("mcsrcv", minecraftSourceVersion)
                     val jdk = "java-${java.toolchain.languageVersion.get().asInt()}"
                     for (name in listOf(jdk, "slf4j-2.0.17", "nv-websocket-client")) {
                         val directory = indexes.resolve(name)

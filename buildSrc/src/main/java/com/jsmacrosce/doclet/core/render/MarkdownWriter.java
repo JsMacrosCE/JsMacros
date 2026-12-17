@@ -128,6 +128,7 @@ public class MarkdownWriter {
     private Map<String, String> externalPackages = Map.of();
     private String version;
     private String minecraftVersion;
+    private String sourceMinecraftVersion;
     private String routePrefix;
     private List<ScriptNamespaceDoc> scriptNamespaces = List.of();
     private final Flavor flavor;
@@ -151,6 +152,14 @@ public class MarkdownWriter {
      */
     public void setExternalPackages(Map<String, String> externalPackages) {
         this.externalPackages = externalPackages == null ? Map.of() : externalPackages;
+    }
+
+    /**
+     * Exact Minecraft artifact used for external source links when the displayed target is a
+     * compatibility line such as {@code 26.1}. Defaults to the target passed to {@link #write}.
+     */
+    public void setSourceMinecraftVersion(@Nullable String sourceMinecraftVersion) {
+        this.sourceMinecraftVersion = sourceMinecraftVersion;
     }
 
     public void write(DocletModel model, File outDir, String version, String mcVersion) throws IOException {
@@ -1720,7 +1729,8 @@ public class MarkdownWriter {
         String packageName = qualifiedName.endsWith("." + className)
             ? qualifiedName.substring(0, qualifiedName.length() - className.length() - 1)
             : "";
-        String externalUrl = ExternalTypeLinks.resolve(packageName, className, minecraftVersion, externalPackages);
+        String linkVersion = sourceMinecraftVersion == null ? minecraftVersion : sourceMinecraftVersion;
+        String externalUrl = ExternalTypeLinks.resolve(packageName, className, linkVersion, externalPackages);
         if (externalUrl != null) {
             return new ResolvedType(type.qualifiedName(), externalUrl, true);
         }

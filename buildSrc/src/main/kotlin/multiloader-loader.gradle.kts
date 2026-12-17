@@ -10,10 +10,10 @@ plugins {
 
 // Use Stonecutter-aware property access
 val mod_id = commonMod.modId
-val minecraft_version = commonMod.mc
+val minecraft_target = commonMod.target
 
 // Get the common project reference
-val commonProject = project(":common:${minecraft_version}")
+val commonProject = project(":common:${minecraft_target}")
 
 // Get the Stonecutter-generated sources directory from common
 val commonStonecutterJava = commonProject.layout.buildDirectory.dir("generated/stonecutter/main/java")
@@ -36,7 +36,7 @@ sourceSets.named("main") {
 
 // Ensure stonecutterGenerate runs before compiling for both common and this project
 val ensureStonecutterGenerate = tasks.register("ensureStonecutterGenerate") {
-    dependsOn(":common:${minecraft_version}:stonecutterGenerate")
+    dependsOn(":common:${minecraft_target}:stonecutterGenerate")
     dependsOn("stonecutterGenerate")
 }
 
@@ -81,7 +81,7 @@ pluginManager.withPlugin("net.neoforged.moddev") {
     }
 }
 
-if (stonecutterBuild.eval(minecraft_version, ">=26.3")) {
+if (stonecutterBuild.eval(minecraft_target, ">=26.3")) {
     val bindingLibraries = configurations.create("mixinBindingCheckLibraries")
     dependencies.add(bindingLibraries.name, "org.ow2.asm:asm-tree:9.10.1")
     val bindingCheck = tasks.register<JavaExec>("testMixinBindings") {
