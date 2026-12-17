@@ -1,3 +1,4 @@
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.tasks.javadoc.Javadoc
@@ -83,7 +84,13 @@ pluginManager.withPlugin("net.neoforged.moddev") {
 
 if (stonecutterBuild.eval(minecraft_target, ">=26.3")) {
     val bindingLibraries = configurations.create("mixinBindingCheckLibraries")
-    dependencies.add(bindingLibraries.name, "org.ow2.asm:asm-tree:9.10.1")
+    val asmTree = extensions.getByType<VersionCatalogsExtension>()
+        .named("libs")
+        .findLibrary("asm-tooling-tree")
+        .orElseThrow { GradleException("Missing libs catalog entry asm-tooling-tree") }
+        .get()
+        .toString()
+    dependencies.add(bindingLibraries.name, asmTree)
     val bindingCheck = tasks.register<JavaExec>("testMixinBindings") {
         group = "verification"
         description = "Checks common and loader Mixin bindings on this loader's exact Minecraft classpath"

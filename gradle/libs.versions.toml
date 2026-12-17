@@ -8,11 +8,22 @@ javassist = "3.30.2-GA"
 mixinextras = "0.3.5"
 graal = "24.0.1"
 junit = "5.8.1"
+# Must match the Stonecutter settings plugin in settings.gradle.kts.
+stonecutter = "0.8.4"
+asm = "9.6"
+# Test and build tooling inspect Java 25 class files; production stays on asm 9.6.
+asm-tooling = "9.10.1"
+gson = "2.14.0"
+commons-io = "2.17.0"
+fletching = "0.1.0-alpha.22"
 
 [libraries]
 mixin = { module = "org.spongepowered:mixin", version = "0.8.5" }
 mixinextras = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixinextras" }
-asm-tree = { module = "org.ow2.asm:asm-tree", version = "9.6" }
+asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
+asm-tooling-core = { module = "org.ow2.asm:asm", version.ref = "asm-tooling" }
+asm-tooling-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm-tooling" }
+stonecutter = { module = "dev.kikugie:stonecutter", version.ref = "stonecutter" }
 prism4j = { module = "io.noties:prism4j", version.ref = "prism4j" }
 joor = { module = "org.jooq:joor", version.ref = "joor" }
 nv-websocket = { module = "com.neovisionaries:nv-websocket-client", version.ref = "nv-websocket" }
@@ -21,7 +32,8 @@ javassist = { module = "org.javassist:javassist", version.ref = "javassist" }
 slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.16" }
 # Keep Guava 31.1: the extension's version must align with NeoForge.
 guava-extension = { module = "com.google.guava:guava", version = "31.1-jre" }
-gson = { module = "com.google.code.gson:gson", version = "2.14.0" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 fastutil = { module = "it.unimi.dsi:fastutil", version = "8.5.15" }
 junit-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
 junit-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
@@ -55,7 +67,7 @@ graal-profiler = { module = "org.graalvm.tools:profiler-tool", version.ref = "gr
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version = "2.2.10" }
 ksp = { id = "com.google.devtools.ksp", version = "2.2.10-2.0.2" }
-fletching-common = { id = "dev.kikugie.fletching-table", version = "0.1.0-alpha.22" }
-fletching-fabric = { id = "dev.kikugie.fletching-table.fabric", version = "0.1.0-alpha.22" }
-fletching-neoforge = { id = "dev.kikugie.fletching-table.neoforge", version = "0.1.0-alpha.22" }
+fletching-common = { id = "dev.kikugie.fletching-table", version.ref = "fletching" }
+fletching-fabric = { id = "dev.kikugie.fletching-table.fabric", version.ref = "fletching" }
+fletching-neoforge = { id = "dev.kikugie.fletching-table.neoforge", version.ref = "fletching" }
 mod-publish = { id = "me.modmuss50.mod-publish-plugin", version = "2.2.0" }

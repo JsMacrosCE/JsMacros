@@ -59,7 +59,7 @@ dependencies {
     // ASM for bytecode manipulation
     compileOnly(libs.asm.tree)
     // The adapter checks also inspect Java 25 class files; production ASM is unchanged.
-    testImplementation("org.ow2.asm:asm-tree:9.10.1")
+    testImplementation(libs.asm.tooling.tree)
 
     // Common library dependencies
     compileOnly(libs.prism4j)

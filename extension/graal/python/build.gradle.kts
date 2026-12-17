@@ -69,7 +69,7 @@ dependencies {
     testImplementation(libs.junit.api)
     testImplementation(libs.jetbrains.annotations)
     testRuntimeOnly(libs.junit.engine)
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 registerEmbeddedDependencies("jsmacrosce.ext.graalpy.json", filteredEmbedFiles)

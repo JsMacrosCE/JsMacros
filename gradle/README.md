@@ -12,7 +12,8 @@
   plugin versions. The Stonecutter controller inherits Loom/ModDevGradle
   versions from plugin management; its build script uses the catalog for the
   shared publishing plugin. `buildSrc` is a separate Gradle build with its own
-  plugin classpath; its Kotlin and Stonecutter dependencies are pinned there.
+  plugin classpath; it imports the same catalog, and its Kotlin compiler comes
+  from `kotlin-dsl`.
 - Keep intentional differences: the extensions use Guava 31.1-jre to align
   with NeoForge, not a newer generic Guava version. NeoForge's `jarJar` upper
   compatibility bounds remain explicit, while their lower bounds follow the

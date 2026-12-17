@@ -3,6 +3,7 @@ import dev.kikugie.stonecutter.build.StonecutterBuildExtension
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.ProjectDependency
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.attributes.Usage
 import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.plugins.JavaPluginExtension
@@ -79,8 +80,14 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
         val stonecutter = common.extensions.getByType<StonecutterBuildExtension>()
         val java = common.extensions.getByType<JavaPluginExtension>()
         val tools = common.extensions.getByType<JavaToolchainService>()
+        val gson = rootProject.extensions.getByType<VersionCatalogsExtension>()
+            .named("libs")
+            .findLibrary("gson")
+            .orElseThrow { GradleException("Missing libs catalog entry gson") }
+            .get()
+            .toString()
         val docletLibraries = common.configurations.detachedConfiguration(
-            common.dependencies.create("com.google.code.gson:gson:2.14.0"))
+            common.dependencies.create(gson))
         // Extensions compile against a fixed core baseline. Only their external
         // libraries belong here: all extension/common project types are supplied as sources.
         val extensionLibraries = common.configurations.create("documentationLibraries") {
