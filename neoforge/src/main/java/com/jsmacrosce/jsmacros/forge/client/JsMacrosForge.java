@@ -22,7 +22,11 @@ public class JsMacrosForge {
     private static final Logger LOGGER = LoggerFactory.getLogger(JsMacrosForge.class);
 
     public JsMacrosForge(IEventBus modBus, ModContainer modContainer) {
-        LOGGER.error("JsMacrosForge constructor");
+        // Legacy Forge workaround: force JNR's FFI provider lookup to fail so JRuby's JNR
+        // POSIX layer falls back to pure Java instead of loading native libraries. This
+        // intentionally makes any code that actually uses JNR fail with "could not load FFI
+        // provider cause.class.not.found.please" (the ClassNotFoundException is intentional).
+        // It is unknown whether this is still necessary. Please report.
         System.setProperty("jnr.ffi.provider", "cause.class.not.found.please");
 
         modBus.addListener(this::onInitialize);
