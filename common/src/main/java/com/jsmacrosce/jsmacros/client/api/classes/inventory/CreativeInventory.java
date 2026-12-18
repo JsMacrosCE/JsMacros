@@ -85,7 +85,7 @@ public class CreativeInventory extends Inventory<CreativeModeInventoryScreen> {
      * @since 1.8.4
      */
     public CreativeInventory search(String search) {
-        if (((MixinCreativeInventoryScreen) inventory).getSelectedTab() == CreativeModeTabs.searchTab()) {
+        if (((MixinCreativeInventoryScreen) inventory).jsmacros_getSelectedTab() == CreativeModeTabs.searchTab()) {
             ((MixinCreativeInventoryScreen) inventory).getSearchBox().setValue(search);
             ((MixinCreativeInventoryScreen) inventory).invokeSearch();
         }
