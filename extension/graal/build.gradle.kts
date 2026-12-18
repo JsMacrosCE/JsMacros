@@ -74,10 +74,10 @@ dependencies {
     testImplementation(project(":common:${minecraftVersion}"))
     testImplementation(libs.junit.api)
     testImplementation(libs.jetbrains.annotations)
-    testImplementation("org.ow2.asm:asm-tree:9.10.1")
+    testImplementation(libs.asm.tree)
     testRuntimeOnly(files(patchChromeInspector))
     testRuntimeOnly(libs.junit.engine)
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 // The behaviour test loads InspectServerSession from the patched jar. Keep the stock copy

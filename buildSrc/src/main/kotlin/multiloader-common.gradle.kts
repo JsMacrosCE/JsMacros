@@ -12,7 +12,8 @@ plugins {
 // Properties are resolved from the versioned project's gradle.properties (via commonMod)
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
-val java_version = commonMod.prop("java_version")
+val minecraft_target = commonMod.target
+val java_version = commonMod.javaVersion.toString()
 
 val fabric_minecraft_version_range = commonMod.propOrNull("fabric_minecraft_version_range") ?: minecraft_version
 val neoforge_minecraft_version_range = commonMod.propOrNull("neoforge_minecraft_version_range") ?: "[$minecraft_version]"
@@ -28,7 +29,7 @@ val neoforge_version = commonMod.propOrNull("neoforge_version") ?: ""
 val neoforge_loader_version_range = commonMod.propOrNull("neoforge_loader_version_range") ?: "[4,)"
 
 base {
-    archivesName.set("$mod_id-${project.name}-$minecraft_version")
+    archivesName.set("$mod_id-${project.name}-$minecraft_target")
 }
 
 java {
@@ -110,7 +111,7 @@ listOf("apiElements", "runtimeElements", "sourcesElements", "javadocElements").f
         outgoing {
             capability("${project.group}:${project.name}:${project.version}")
             capability("${project.group}:${base.archivesName.get()}:${project.version}")
-            capability("${project.group}:$mod_id-${project.name}-$minecraft_version:${project.version}")
+            capability("${project.group}:$mod_id-${project.name}-$minecraft_target:${project.version}")
             capability("${project.group}:$mod_id:${project.version}")
         }
     }
@@ -165,7 +166,7 @@ tasks {
 }
 
 tasks.named("processResources") {
-	dependsOn(":common:${minecraft_version}:stonecutterGenerate")
+	dependsOn(":common:${minecraft_target}:stonecutterGenerate")
 }
 
 tasks.named<Jar>("sourcesJar") {

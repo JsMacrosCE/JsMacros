@@ -1,6 +1,6 @@
 """Compare every curated export and example with all four real generated formats.
 
-Run after generation: python3 buildSrc/src/test/python/test_script_type_artifacts.py 1.21.8 26.1.2
+Run after generation: python3 buildSrc/src/test/python/test_script_type_artifacts.py 1.21.8 26.1
 """
 
 import ast
@@ -48,7 +48,7 @@ def check(version):
     generated = ROOT / "build/docs/targets" / version
     python = generated / "python/JsMacrosAC"
     typescript = next((generated / "typescript/headers").glob("JsMacros-*.d.ts")).read_text()
-    markdown = next((generated / "vitepress/content").glob("*/" + version))
+    markdown = generated / "vitepress/content" / version
     html = next((generated / "web").iterdir())
     # The shared catalogs also contain exports that Stonecutter excludes for this target.
     generated_java = ROOT / "common/versions" / version / "build/generated/stonecutter/main/java"
@@ -104,5 +104,5 @@ def check(version):
 
 
 if __name__ == "__main__":
-    for minecraft in sys.argv[1:] or ["26.1.2"]:
+    for minecraft in sys.argv[1:] or ["26.1"]:
         check(minecraft)

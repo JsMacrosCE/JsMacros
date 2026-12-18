@@ -38,7 +38,7 @@ dependencies {
     compileOnlyApi(libs.nv.websocket)
 
     compileOnly(libs.guava.extension)
-    compileOnly("commons-io:commons-io:2.17.0")
+    compileOnly(libs.commons.io)
 }
 
 tasks.withType<Jar>().configureEach {

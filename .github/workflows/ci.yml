@@ -35,7 +35,7 @@ jobs:
           - '1.21.8'
           - '1.21.10'
           - '1.21.11'
-          - '26.1.2'
+          - '26.1'
           - '26.2'
           - '26.3'
           - '26.4'
@@ -81,8 +81,8 @@ jobs:
         if: ${{ !startsWith(matrix.mc_version, '1.') }}
         run: |
           dir=common/src/main/resources/accesswideners
-          diff <(tail -n +2 "$dir/${{ matrix.mc_version }}-jsmacrosce.accesswidener") \
-               <(tail -n +2 "$dir/${{ matrix.mc_version }}-jsmacrosce-official.accesswidener")
+          diff <(tail -n +2 "$dir/${{ matrix.mc_version }}.accesswidener") \
+               <(tail -n +2 "$dir/${{ matrix.mc_version }}-official.accesswidener")
 
   extensions:
     name: Test extensions

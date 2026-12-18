@@ -35,6 +35,10 @@ abstract class MinecraftTypeHints : DefaultTask() {
     @get:Input
     abstract val minecraftVersion: Property<String>
 
+    /** Public target label used in generated comments, e.g. `26.1` instead of its compile patch. */
+    @get:Input
+    abstract val displayVersion: Property<String>
+
     @get:OutputFile
     abstract val output: RegularFileProperty
 
@@ -123,8 +127,9 @@ abstract class MinecraftTypeHints : DefaultTask() {
         check(missing.isEmpty()) {
             "Missing fallback types: $missing"
         }
+        val display = displayVersion.orNull ?: minecraftVersion.get()
         val header = buildString {
-            appendLine("// Vanilla TypeScript suggestions for Minecraft ${minecraftVersion.get()}.")
+            appendLine("// Vanilla TypeScript suggestions for Minecraft $display.")
             appendLine("// Custom IDs from mods and data packs are also accepted.")
             appendLine()
             for (line in fallbackLines) {
@@ -165,7 +170,7 @@ abstract class MinecraftTypeHints : DefaultTask() {
         return mapOf("Key" to keyNames, "Bind" to bindNames, "Locale" to locales).also { aliases ->
             aliases.forEach { (alias, values) ->
                 check(values.isNotEmpty()) {
-                    "No vanilla suggestions for $alias on Minecraft ${minecraftVersion.get()}"
+                    "No vanilla suggestions for $alias on Minecraft ${displayVersion.orNull ?: minecraftVersion.get()}"
                 }
             }
         }

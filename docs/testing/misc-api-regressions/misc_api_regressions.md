@@ -74,7 +74,7 @@ uses the rebuilt artifact rather than a previously extracted extension jar.
    connect/read timeout values on the underlying connection. This does **not**
    simulate a stalled TCP handshake; see N1 for that separate case.
 4. Execute the scenarios below. Run the matrix on **1.21.5, 1.21.8, 1.21.10,
-   1.21.11, and 26.1.2**, on **Fabric and NeoForge**, using Graal JavaScript.
+   1.21.11, and 26.1**, on **Fabric and NeoForge**, using Graal JavaScript.
    The cape scenario applies only to versions exposing `getCapeUrl()`.
 5. Capture the macro summary and failures. Save a separate result ledger for
    manual tests; a green macro summary excludes those tests. Suggested columns:

@@ -1,17 +1,20 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ksp)
-    id("fabric-loom")
+    id("dev.kikugie.loom-back-compat")
     id("multiloader-loader")
     alias(libs.plugins.fletching.fabric)
 }
 
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
+val minecraft_target = commonMod.target
 var mod_version = project.version.toString()
+// Inside dependencies {} the `loomx` name refers to loom-back-compat's dependency helper.
+val isUnobfuscated = loomx.isUnobfuscated
 
 base {
-    archivesName.set("$mod_id-$minecraft_version-fabric-$mod_version")
+    archivesName.set("$mod_id-$minecraft_target-fabric-$mod_version")
 }
 
 // Configuration for embedding extension jars
@@ -28,19 +31,23 @@ fun DependencyHandlerScope.implInclude(notation: Any) {
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft_version")
 
-    mappings(loom.layered {
-        val parchment_minecraft = commonMod.prop("parchment_minecraft")
-        val parchment_version = commonMod.prop("parchment_version")
+    // Parchment is only relevant for obfuscated Minecraft versions.
+    if (!isUnobfuscated) {
+        mappings(loom.layered {
+            val parchment_minecraft = commonMod.prop("parchment_minecraft")
+            val parchment_version = commonMod.prop("parchment_version")
 
-        officialMojangMappings()
-        parchment(
-            "org.parchmentmc.data:parchment-$parchment_minecraft:$parchment_version@zip"
-        )
-    })
+            officialMojangMappings()
+            parchment(
+                "org.parchmentmc.data:parchment-$parchment_minecraft:$parchment_version@zip"
+            )
+        })
+    }
 
     val fabric_loader_version = commonMod.prop("fabric_loader_version")
     val fabric_version = commonMod.prop("fabric_version")
 
+    // loom-back-compat aliases mod* configurations to regular ones on unobfuscated Loom.
     modImplementation("net.fabricmc:fabric-loader:$fabric_loader_version")
     modImplementation("net.fabricmc.fabric-api:fabric-api:$fabric_version")
 
@@ -60,7 +67,7 @@ dependencies {
 }
 
 registerEmbeddedDependencies(
-    "jsmacrosce.extension.json", extensionJars, embedInResources = true, packagedJarTask = "remapJar"
+    "jsmacrosce.extension.json", extensionJars, embedInResources = true, packagedJarTask = modJarTaskName("fabric")
 )
 
 // Loom reads the widener straight off disk; it must be the one matching this loader's namespace.
@@ -68,10 +75,6 @@ loom {
     accessWidenerPath.set(
         project(":common").file("src/main/resources/accesswideners/${commonMod.fabricAccessWidener}")
     )
-
-    mixin {
-        defaultRefmapName.set("$mod_id.refmap.json")
-    }
 }
 
 fletchingTable {

@@ -88,9 +88,9 @@ public final class MarkdownWriterTest {
         );
         var model = new DocletModel(List.of(new PackageDoc("example", classes)), List.of(),
             List.of(), java.util.Set.of(), List.of(exampleTypes));
-        new MarkdownWriter().write(model, out.toFile(), "fixture", "26.1.2");
+        new MarkdownWriter().write(model, out.toFile(), "fixture", "26.1");
         Path plainOut = out.resolveSibling(out.getFileName() + "-plain");
-        new MarkdownWriter(MarkdownWriter.Flavor.PLAIN).write(model, plainOut.toFile(), "fixture", "26.1.2");
+        new MarkdownWriter(MarkdownWriter.Flavor.PLAIN).write(model, plainOut.toFile(), "fixture", "26.1");
         String libraries = Files.readString(out.resolve("libraries.md"));
         contains(libraries, "- [Example](./libraries/example/FExample.md)\n  - [Result](./libraries/example/FExample.Result.md)\n    - [Details]");
         excludes(libraries, "Uncategorized");
@@ -163,7 +163,7 @@ public final class MarkdownWriterTest {
         contains(typeIndex, "[ExampleTypes](./ExampleTypes.md)");
         contains(typeIndex, "Names for examples.");
         String namespacePage = Files.readString(out.resolve("types/ExampleTypes.md"));
-        contains(namespacePage, "| [`ExampleTypes.Helper`](/26.1.2/classes/example/SummaryHelper) | A short helper. |");
+        contains(namespacePage, "| [`ExampleTypes.Helper`](/26.1/classes/example/SummaryHelper) | A short helper. |");
         excludes(namespacePage, "| Java type |");
         String event = Files.readString(out.resolve("events/example/EventThing.md"));
         contains(event, "api-pill-cancellable");

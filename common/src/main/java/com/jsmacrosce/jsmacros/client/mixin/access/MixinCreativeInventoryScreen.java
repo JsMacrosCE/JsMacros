@@ -20,8 +20,8 @@ import org.jetbrains.annotations.ApiStatus;
 public interface MixinCreativeInventoryScreen {
 
     // Don't make this static, it will disable the compile and reload feature!
-    @Accessor
-    CreativeModeTab getSelectedTab();
+    @Accessor("selectedTab")
+    CreativeModeTab jsmacros_getSelectedTab();
 
     @Accessor("scrollOffs")
     float getScrollPosition();

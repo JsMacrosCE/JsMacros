@@ -1,7 +1,6 @@
 plugins {
     `java-gradle-plugin`
     `kotlin-dsl`
-    kotlin("jvm") version "2.2.0"
 }
 
 repositories {
@@ -18,12 +17,11 @@ java {
 
 dependencies {
     implementation(gradleApi())
-    implementation("com.google.code.gson:gson:2.14.0")
-    implementation("commons-io:commons-io:2.7")
-    implementation("dev.kikugie:stonecutter:0.8.3")
+    implementation(libs.gson)
+    implementation(libs.stonecutter)
     // Build-time bytecode patching for embedded third-party tools (Chrome Inspector).
-    // Loom's access-widener transformer needs Java 25 support
-    implementation("org.ow2.asm:asm:9.10.1")
+    // Loom's access-widener transformer needs Java 25 support.
+    implementation(libs.asm.core)
     testImplementation(gradleTestKit())
 }
 

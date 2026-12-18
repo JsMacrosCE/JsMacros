@@ -3,6 +3,7 @@ import dev.kikugie.stonecutter.build.StonecutterBuildExtension
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.ProjectDependency
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.attributes.Usage
 import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.plugins.JavaPluginExtension
@@ -38,7 +39,7 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
     val indexUrls = mapOf(
         "java-21" to "https://docs.oracle.com/en/java/javase/21/docs/api/",
         "java-25" to "https://docs.oracle.com/en/java/javase/25/docs/api/",
-        "slf4j-2.0.17" to "https://www.slf4j.org/apidocs-2.0.17/",
+        "slf4j-2.0.20" to "https://www.slf4j.org/apidocs-2.0.20/",
         "nv-websocket-client" to "https://takahikokawasaki.github.io/nv-websocket-client/"
     )
     tasks.register("refreshExternalJavadoc") {
@@ -74,12 +75,19 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
     supportedVersions.forEach { minecraft ->
         val suffix = minecraft.replace(".", "")
         val common = rootProject.project(":common:$minecraft")
+        val minecraftSourceVersion = rootProject.project(minecraft).mod.mc
         val commonMain = common.extensions.getByType<SourceSetContainer>()["main"]
         val stonecutter = common.extensions.getByType<StonecutterBuildExtension>()
         val java = common.extensions.getByType<JavaPluginExtension>()
         val tools = common.extensions.getByType<JavaToolchainService>()
+        val gson = rootProject.extensions.getByType<VersionCatalogsExtension>()
+            .named("libs")
+            .findLibrary("gson")
+            .orElseThrow { GradleException("Missing libs catalog entry gson") }
+            .get()
+            .toString()
         val docletLibraries = common.configurations.detachedConfiguration(
-            common.dependencies.create("com.google.code.gson:gson:2.14.0"))
+            common.dependencies.create(gson))
         // Extensions compile against a fixed core baseline. Only their external
         // libraries belong here: all extension/common project types are supplied as sources.
         val extensionLibraries = common.configurations.create("documentationLibraries") {
@@ -117,14 +125,16 @@ fun Project.registerDocumentationTasks(supportedVersions: List<String>, defaultT
                 javadocTool.set(tools.javadocToolFor(java.toolchain))
                 destinationDir = File(targetRoot, output)
                 inputs.property("minecraftVersion", minecraft)
+                inputs.property("minecraftSourceVersion", minecraftSourceVersion)
                 inputs.property("modVersion", modVersion)
                 options.doclet = "com.jsmacrosce.doclet.core.$doclet.Main"
                 options.docletpath = (listOf(docletJar) + docletLibraries.files).toMutableList()
                 (options as CoreJavadocOptions).addStringOption("v", modVersion)
                 if (kind == "Web" || kind == "Vitepress") {
                     (options as CoreJavadocOptions).addStringOption("mcv", minecraft)
+                    (options as CoreJavadocOptions).addStringOption("mcsrcv", minecraftSourceVersion)
                     val jdk = "java-${java.toolchain.languageVersion.get().asInt()}"
-                    for (name in listOf(jdk, "slf4j-2.0.17", "nv-websocket-client")) {
+                    for (name in listOf(jdk, "slf4j-2.0.20", "nv-websocket-client")) {
                         val directory = indexes.resolve(name)
                         inputs.dir(directory)
                         (options as StandardJavadocDocletOptions).linksOffline(indexUrls.getValue(name), directory.path)

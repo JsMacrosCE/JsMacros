@@ -14,7 +14,7 @@ From the checkout root, use fresh run directories so existing settings stay inta
 
 ```sh
 for loader in fabric neoforge; do
-  for version in 1.21.5 26.1.2; do
+  for version in 1.21.5 26.1; do
     config="$loader/versions/$version/run/config/jsMacros"
     mkdir -p "$(dirname "$config")"
     mkdir "$config" || exit 1
@@ -22,7 +22,7 @@ for loader in fabric neoforge; do
   done
 done
 ./gradlew --no-parallel --continue :fabric:1.21.5:runClient :neoforge:1.21.5:runClient \
-  :fabric:26.1.2:runClient :neoforge:26.1.2:runClient
+  :fabric:26.1:runClient :neoforge:26.1:runClient
 ```
 
 Require a successful Gradle exit and one `JSMACROS_TEST passed` per client.

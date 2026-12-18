@@ -94,17 +94,17 @@ Run the engine tests and compiled-catalog checks without starting Minecraft:
 
 ```sh
 ./gradlew --no-configuration-cache :extension:graal:js:test :extension:graal:python:test \
-  :common:1.21.8:testScriptTypeRegistry :common:26.1.2:testScriptTypeRegistry \
+  :common:1.21.8:testScriptTypeRegistry :common:26.1:testScriptTypeRegistry \
   :common:26.3:testScriptTypeRegistry :buildSrc:testDocletLinks
-./gradlew --no-configuration-cache :fabric:26.1.2:compileJava :neoforge:26.1.2:compileJava
+./gradlew --no-configuration-cache :fabric:26.1:compileJava :neoforge:26.1:compileJava
 ```
 
 Generate references and compare every export and namespace example across formats:
 
 ```sh
-./gradlew --no-configuration-cache -PdocsMinecraftVersions=1.21.8,26.1.2 \
+./gradlew --no-configuration-cache -PdocsMinecraftVersions=1.21.8,26.1 \
   generateTSDoc generatePyDoc generateWebDoc generateVitepressDoc
-python3 buildSrc/src/test/python/test_script_type_artifacts.py 1.21.8 26.1.2
+python3 buildSrc/src/test/python/test_script_type_artifacts.py 1.21.8 26.1
 ```
 
 [Test the packed declarations](README.md#test-the-npm-package) for the same

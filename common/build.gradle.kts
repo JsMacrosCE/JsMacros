@@ -11,6 +11,7 @@ plugins {
 
 val mod_id = commonMod.modId
 val minecraft_version = commonMod.mc
+val minecraft_target = commonMod.target
 
 // NeoForge ModDev skips recompilation on CI by default. That is fine for a
 // compile-only build, but the documentation tasks read the decompiled sources
@@ -55,10 +56,9 @@ dependencies {
     compileOnly(libs.mixinextras)
     annotationProcessor(libs.mixinextras)
 
-    // ASM for bytecode manipulation
+    // ASM for bytecode manipulation and bytecode-inspecting tests
     compileOnly(libs.asm.tree)
-    // The adapter checks also inspect Java 25 class files; production ASM is unchanged.
-    testImplementation("org.ow2.asm:asm-tree:9.10.1")
+    testImplementation(libs.asm.tree)
 
     // Common library dependencies
     compileOnly(libs.prism4j)
@@ -75,6 +75,16 @@ val commonJava by configurations.creating {
 val commonResources by configurations.creating {
     isCanBeResolved = false
     isCanBeConsumed = true
+}
+
+// Older NeoForm targets pin ASM strictly (1.21.5 pins 9.6) on the Minecraft
+// compile classpath, which conflicts with the shared catalog version. ASM is
+// compile-only here; the loader provides it at runtime.
+configurations.named("compileClasspath") {
+    resolutionStrategy.force(
+        libs.asm.core.get().toString(),
+        libs.asm.tree.get().toString()
+    )
 }
 
 // Get the Stonecutter-generated sources directory
@@ -98,7 +108,7 @@ tasks.named("createMinecraftArtifacts") {
 
 val accessTransformerFile = layout.buildDirectory.file("generated/access-transformer/accesstransformer.cfg")
 val accessWidenerFile = rootProject.file(
-    "common/src/main/resources/accesswideners/$minecraft_version-$mod_id.accesswidener"
+    "common/src/main/resources/accesswideners/$minecraft_target.accesswidener"
 )
 val generateAccessTransformer by tasks.registering(Copy::class) {
     from(accessWidenerFile)
@@ -150,8 +160,9 @@ val generateMinecraftReports by tasks.registering(JavaExec::class) {
 }
 tasks.register<MinecraftTypeHints>("generateMinecraftTypeHints") {
     group = "documentation"
-    description = "Generates TypeScript ID and tag completions for Minecraft $minecraft_version"
+    description = "Generates TypeScript ID and tag completions for Minecraft $minecraft_target"
     minecraftVersion.set(minecraft_version)
+    displayVersion.set(minecraft_target)
     minecraftResources.set(minecraftResourcesJar)
     minecraftSources.set(minecraftSourcesJar)
     languageMetadata.set(fetchMinecraftLanguageMetadata.flatMap { it.packMetadata })
@@ -162,7 +173,7 @@ tasks.register<MinecraftTypeHints>("generateMinecraftTypeHints") {
 
 fletchingTable {
     accessConverter.register(sourceSets.main) {
-        add("accesswideners/$minecraft_version-$mod_id.accesswidener")
+        add("accesswideners/$minecraft_target.accesswidener")
     }
 }
 
