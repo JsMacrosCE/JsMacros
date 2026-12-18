@@ -13,7 +13,9 @@ import java.util.Locale
 plugins {
     id("dev.kikugie.stonecutter")
     id("net.neoforged.moddev") apply false
-    id("fabric-loom") apply false
+    // loom-back-compat applies the matching variant based on the Minecraft version.
+    id("net.fabricmc.fabric-loom") apply false
+    id("net.fabricmc.fabric-loom-remap") apply false
     alias(libs.plugins.mod.publish)
 }
 
