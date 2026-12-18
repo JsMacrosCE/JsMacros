@@ -69,10 +69,6 @@ loom {
     accessWidenerPath.set(
         project(":common").file("src/main/resources/accesswideners/${commonMod.fabricAccessWidener}")
     )
-
-    mixin {
-        defaultRefmapName.set("$mod_id.refmap.json")
-    }
 }
 
 fletchingTable {

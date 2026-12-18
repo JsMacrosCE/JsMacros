@@ -93,7 +93,7 @@ value class ModData(private val project: Project) {
         get() {
             val namespace = if (project.stonecutterBuild.eval(target, ">=26.1")) "official" else "named"
             val suffix = if (namespace == "named") "" else "-$namespace"
-            return "$target-${prop("mod_id")}$suffix.accesswidener"
+            return "$target$suffix.accesswidener"
         }
 
     fun propOrNull(key: String): String? = project.findProperty(key)?.toString()

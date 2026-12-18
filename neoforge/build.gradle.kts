@@ -145,7 +145,7 @@ sourceSets.main {
 
 val accessTransformerFile = layout.buildDirectory.file("generated/access-transformer/accesstransformer.cfg")
 val accessWidenerFile = rootProject.file(
-    "common/src/main/resources/accesswideners/$minecraft_target-$mod_id.accesswidener"
+    "common/src/main/resources/accesswideners/$minecraft_target.accesswidener"
 )
 val generateAccessTransformer by tasks.registering(Copy::class) {
     from(accessWidenerFile)
@@ -179,7 +179,7 @@ fletchingTable {
         }
     }
     accessConverter.register(sourceSets.main) {
-        add("accesswideners/$minecraft_target-$mod_id.accesswidener")
+        add("accesswideners/$minecraft_target.accesswidener")
     }
     j52j.register(sourceSets.main) {
         extension(
