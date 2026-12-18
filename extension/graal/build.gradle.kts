@@ -74,7 +74,7 @@ dependencies {
     testImplementation(project(":common:${minecraftVersion}"))
     testImplementation(libs.junit.api)
     testImplementation(libs.jetbrains.annotations)
-    testImplementation(libs.asm.tooling.tree)
+    testImplementation(libs.asm.tree)
     testRuntimeOnly(files(patchChromeInspector))
     testRuntimeOnly(libs.junit.engine)
     testRuntimeOnly(libs.junit.platform.launcher)

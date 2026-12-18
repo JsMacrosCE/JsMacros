@@ -105,7 +105,7 @@ dependencies {
     jarJar("com.neovisionaries:nv-websocket-client:[${libs.versions.nv.websocket.get()},2.15.0)")
 
     implementation(libs.javassist)
-    jarJar("org.javassist:javassist:[${libs.versions.javassist.get()},3.31.0)")
+    jarJar("org.javassist:javassist:[${libs.versions.javassist.get()},3.34.0)")
 
     // For NeoForge < 1.21.9, external libraries need to be added to additionalRuntimeClasspath
     // to be loaded by the modular classloader during dev runs.

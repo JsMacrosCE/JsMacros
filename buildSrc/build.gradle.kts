@@ -21,7 +21,7 @@ dependencies {
     implementation(libs.stonecutter)
     // Build-time bytecode patching for embedded third-party tools (Chrome Inspector).
     // Loom's access-widener transformer needs Java 25 support.
-    implementation(libs.asm.tooling.core)
+    implementation(libs.asm.core)
     testImplementation(gradleTestKit())
 }
 

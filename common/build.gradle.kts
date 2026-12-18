@@ -56,10 +56,9 @@ dependencies {
     compileOnly(libs.mixinextras)
     annotationProcessor(libs.mixinextras)
 
-    // ASM for bytecode manipulation
+    // ASM for bytecode manipulation and bytecode-inspecting tests
     compileOnly(libs.asm.tree)
-    // The adapter checks also inspect Java 25 class files; production ASM is unchanged.
-    testImplementation(libs.asm.tooling.tree)
+    testImplementation(libs.asm.tree)
 
     // Common library dependencies
     compileOnly(libs.prism4j)
@@ -76,6 +75,16 @@ val commonJava by configurations.creating {
 val commonResources by configurations.creating {
     isCanBeResolved = false
     isCanBeConsumed = true
+}
+
+// Older NeoForm targets pin ASM strictly (1.21.5 pins 9.6) on the Minecraft
+// compile classpath, which conflicts with the shared catalog version. ASM is
+// compile-only here; the loader provides it at runtime.
+configurations.named("compileClasspath") {
+    resolutionStrategy.force(
+        libs.asm.core.get().toString(),
+        libs.asm.tree.get().toString()
+    )
 }
 
 // Get the Stonecutter-generated sources directory

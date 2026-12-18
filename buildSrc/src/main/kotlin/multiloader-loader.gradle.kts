@@ -86,8 +86,8 @@ if (stonecutterBuild.eval(minecraft_target, ">=26.3")) {
     val bindingLibraries = configurations.create("mixinBindingCheckLibraries")
     val asmTree = extensions.getByType<VersionCatalogsExtension>()
         .named("libs")
-        .findLibrary("asm-tooling-tree")
-        .orElseThrow { GradleException("Missing libs catalog entry asm-tooling-tree") }
+        .findLibrary("asm-tree")
+        .orElseThrow { GradleException("Missing libs catalog entry asm-tree") }
         .get()
         .toString()
     dependencies.add(bindingLibraries.name, asmTree)
