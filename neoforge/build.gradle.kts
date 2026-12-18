@@ -119,6 +119,7 @@ dependencies {
         "additionalRuntimeClasspath"(libs.joor)
         "additionalRuntimeClasspath"(libs.nv.websocket)
         "additionalRuntimeClasspath"(libs.javassist)
+        "additionalRuntimeClasspath"(libs.jetbrains.annotations)
     }
 
     // Extension jars to embed
